@@ -1,0 +1,645 @@
+<title>Miracle Berry Rig</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F2F0EA; --bg-2:#E9E6DD; --surface:rgba(255,253,248,.86); --ink:#1B201C; --ink-2:#4F574F; --ink-3:#848B82;
+  --line:rgba(27,32,28,.12); --leaf:#2E6B3B; --leaf-2:#4F8A5B; --glow:#D6559F; --water:#3B93A6; --slate:#596271;
+  --signal:#E0962B; --berry:#C8322E; --ok:#3E8E5A; --warn:#D08A1E; --bad:#C8322E;
+  --scene-bg:#ECE9E1; --scene-floor:#D9D5CA; --scene-wall:#E4E1D8;
+  --shadow:0 18px 50px -24px rgba(27,32,28,.35), 0 2px 6px -2px rgba(27,32,28,.12);
+  --r:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121513; --bg-2:#181C19; --surface:rgba(24,28,25,.88); --ink:#ECEBE4; --ink-2:#AEB4AA; --ink-3:#7C837A;
+    --line:rgba(236,235,228,.12); --leaf:#5FA36E; --leaf-2:#7CBE88; --glow:#E66BB2; --water:#58B3C6; --slate:#9AA3AE;
+    --signal:#EBAA4B; --berry:#E04B47; --ok:#5FB47B; --warn:#E6A440; --bad:#E04B47;
+    --scene-bg:#15181A; --scene-floor:#1E2224; --scene-wall:#1A1E20;
+    --shadow:0 18px 50px -24px rgba(0,0,0,.7), 0 2px 6px -2px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121513; --bg-2:#181C19; --surface:rgba(24,28,25,.88); --ink:#ECEBE4; --ink-2:#AEB4AA; --ink-3:#7C837A;
+  --line:rgba(236,235,228,.12); --leaf:#5FA36E; --leaf-2:#7CBE88; --glow:#E66BB2; --water:#58B3C6; --slate:#9AA3AE;
+  --signal:#EBAA4B; --berry:#E04B47; --ok:#5FB47B; --warn:#E6A440; --bad:#E04B47;
+  --scene-bg:#15181A; --scene-floor:#1E2224; --scene-wall:#1A1E20;
+  --shadow:0 18px 50px -24px rgba(0,0,0,.7), 0 2px 6px -2px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 16px 10px;max-width:1280px;margin:0 auto;width:100%}
+header h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.01em;margin:0;line-height:1.1}
+header h1 i{font-style:italic;color:var(--leaf);font-weight:500}
+header .sub{color:var(--ink-2);font-size:13px;margin:0;display:none}
+@media(min-width:640px){header .sub{display:block}}
+
+/* ---------- stage ---------- */
+.stage-wrap{padding:0 16px;max-width:1280px;margin:0 auto;width:100%}
+.stage{position:relative;height:min(78svh,820px);min-height:460px;border-radius:var(--r);overflow:hidden;background:var(--scene-bg);box-shadow:var(--shadow);border:1px solid var(--line)}
+canvas.gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.gl:active{cursor:grabbing}
+.marker{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid var(--line);font:500 10.5px/20px "JetBrains Mono",monospace;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.18);backdrop-filter:blur(6px);transition:transform .15s,background .15s;will-change:transform}
+.marker:hover{transform:translate(-50%,-50%) scale(1.15)}
+.marker.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.marker.dim{opacity:.55}
+.marker.sensor{width:18px;height:18px;line-height:16px;font-size:9.5px}
+.markers.hidden{display:none}
+
+/* top-left stage chips */
+.chips{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink-2);backdrop-filter:blur(8px);transition:background .15s,color .15s}
+.chip[aria-pressed="true"]{color:var(--ink);background:var(--bg);border-color:var(--ink-3)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3)}
+.chip[aria-pressed="true"] .dot{background:var(--glow)}
+
+/* readout */
+.readout{position:absolute;right:12px;top:12px;display:grid;grid-template-columns:auto auto;gap:2px 10px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px);font-size:11.5px;color:var(--ink-2);line-height:1.45}
+.readout b{font-weight:500;color:var(--ink);font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;text-align:right}
+.readout b.warn{color:var(--warn)} .readout b.bad{color:var(--bad)} .readout b.ok{color:var(--ok)}
+@media(max-width:560px){.readout{display:none}}
+
+/* cycle dock */
+.dock{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.caption{align-self:flex-start;max-width:min(520px,100%);padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.caption .k{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.caption .k .led{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);transition:background .3s}
+.caption .k .led.busy{background:var(--signal);animation:led 1s infinite}
+.caption .k .led.bloom{background:var(--glow)}
+@keyframes led{0%,100%{opacity:1}50%{opacity:.3}}
+.caption .t{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:500;line-height:1.2;margin:2px 0 2px}
+.caption .d{font-size:13px;color:var(--ink-2);line-height:1.4}
+.caption .d .mono{color:var(--ink)}
+.steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.steps .seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.steps .seg::-webkit-scrollbar{display:none}
+.steps .seg button{height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:background .15s,color .15s}
+.steps .seg button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.steps .seg button.key{color:var(--glow)}
+.steps .seg button.key[aria-current="true"]{background:var(--glow);color:#fff}
+.steps .play{height:36px;width:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.steps .play svg{width:14px;height:14px;fill:currentColor}
+.hint{position:absolute;left:50%;top:54px;transform:translateX(-50%);font-size:12px;color:var(--ink-3);pointer-events:none;transition:opacity .6s;white-space:nowrap}
+
+/* detail panel */
+.panel{position:absolute;right:12px;top:60px;bottom:120px;width:330px;max-width:calc(100% - 24px);border-radius:var(--r);background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);display:flex;flex-direction:column;transform:translateX(16px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
+.panel.open{transform:none;opacity:1;pointer-events:auto}
+.panel header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line);margin:0;max-width:none}
+.panel .eyebrow{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--ink-3)}
+.panel .eyebrow.sensor{color:var(--signal)} .panel .eyebrow.water{color:var(--water)} .panel .eyebrow.plant{color:var(--leaf)} .panel .eyebrow.power{color:var(--slate)} .panel .eyebrow.phase2{color:var(--ink-3)}
+.panel h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:20px;line-height:1.15;margin:2px 0 0;text-wrap:balance}
+.panel .x{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.panel .x:hover{background:var(--line)}
+.panel .body{padding:12px 16px 16px;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.5}
+.panel .spec{color:var(--ink-2);font-size:12.5px}
+.panel .role{margin:0}
+.targets{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;padding:10px 12px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);font-size:12.5px}
+.targets span{color:var(--ink-2)} .targets b{font-weight:500;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.note{border-left:2px solid var(--glow);padding:2px 0 2px 10px;color:var(--ink-2);font-size:13px;margin:0}
+.note b{color:var(--ink);font-weight:600}
+@media(max-width:700px){
+  .panel{top:auto;right:12px;left:12px;bottom:12px;width:auto;max-height:52%;transform:translateY(20px)}
+  .panel.open{transform:none}
+  .stage.has-panel .dock,.stage.has-panel .hint{opacity:0;pointer-events:none}
+  .caption{padding:8px 12px}.caption .t{font-size:15px}.caption .d{font-size:12px}.hint{top:auto;bottom:118px}
+}
+
+/* ---------- notes below ---------- */
+main{max-width:1280px;margin:0 auto;padding:28px 16px 56px;width:100%}
+.notes-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.notes-head h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(20px,2.2vw,26px);margin:0;letter-spacing:-.01em}
+.notes-head p{margin:0;color:var(--ink-2);font-size:14px;max-width:52ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cell{background:var(--bg);padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.cell .l{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--ink-3)}
+.cell .l.red{color:var(--berry)} .cell .l.amber{color:var(--signal)} .cell .l.teal{color:var(--water)} .cell .l.green{color:var(--leaf)} .cell .l.pink{color:var(--glow)}
+.cell h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:17px;line-height:1.2;margin:0;text-wrap:balance}
+.cell p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.5}
+.cell p b{color:var(--ink);font-weight:500;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0 0;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:0;border-top:2px solid var(--water);display:inline-block}
+.legend i.sig{border-top-style:dashed;border-color:var(--signal)} .legend i.air{border-color:#B9C2CC} .legend i.hard{border-color:var(--berry)}
+footer{max-width:1280px;margin:0 auto;padding:0 16px 32px;color:var(--ink-3);font-size:12px}
+@media (prefers-reduced-motion:reduce){.panel,.marker,.chip{transition:none}.caption .k .led.busy{animation:none}}
+</style>
+
+<header>
+  <h1>Miracle Berry <i>Rig</i></h1>
+  <p class="sub">Static deep-water culture for one <em>Synsepalum dulcificum</em>, run by an ESP32. Drag to orbit, pinch to zoom, tap a number.</p>
+</header>
+
+<div class="stage-wrap">
+<div class="stage" id="stage">
+  <canvas class="gl" id="gl" aria-label="3D model of the hydroponic rig"></canvas>
+  <div class="markers" id="markers"></div>
+
+  <div class="chips">
+    <button class="chip" id="cutBtn" aria-pressed="true"><span class="dot"></span>Cutaway</button>
+    <button class="chip" id="dayBtn" aria-pressed="true"><span class="dot"></span>Light on</button>
+    <button class="chip" id="lblBtn" aria-pressed="true"><span class="dot"></span>Labels</button>
+  </div>
+
+  <div class="readout" id="readout" aria-live="off">
+    <span>Water</span><b id="rLevel">78%</b>
+    <span>Water temp</span><b id="rTemp">70.2 °F</b>
+    <span>pH</span><b id="rPh">5.0</b>
+    <span>EC</span><b id="rEc">620 ppm</b>
+    <span>Air RH</span><b id="rRh">68%</b>
+    <span>Valve</span><b id="rValve">closed</b>
+  </div>
+
+  <div class="hint" id="hint">drag · pinch · tap a number</div>
+
+  <div class="dock">
+    <div class="caption">
+      <div class="k"><span class="led" id="led"></span><span id="capK">Normal</span></div>
+      <div class="t" id="capT">Steady state</div>
+      <div class="d" id="capD">Water at the line, two air stones running, light on its 12 h cycle. Controller idle.</div>
+    </div>
+    <div class="steps">
+      <button class="play" id="playBtn" aria-label="Play cycle"><svg viewBox="0 0 16 16" id="playIco"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+      <div class="seg" role="tablist" id="seg">
+        <button data-s="normal" aria-current="true">Normal</button>
+        <button data-s="sensing">Sensing</button>
+        <button data-s="refill">Refill</button>
+        <button data-s="drought" class="key">Drought</button>
+        <button data-s="drefill" class="key">Rain</button>
+        <button data-s="bloom" class="key">Fruit</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-live="polite">
+    <header>
+      <div><div class="eyebrow" id="pEye">Component</div><h2 id="pName">—</h2></div>
+      <button class="x" id="pClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+    </header>
+    <div class="body">
+      <div class="spec" id="pSpec"></div>
+      <p class="role" id="pRole"></p>
+      <div class="targets" id="pTargets"></div>
+      <p class="note" id="pNote"></p>
+    </div>
+  </aside>
+</div>
+</div>
+
+<main>
+  <div class="notes-head">
+    <h2>Why this is a DIY build</h2>
+    <p>The miracle berry wants conditions no off-the-shelf grow controller will accept. Every odd choice below traces back to one number.</p>
+  </div>
+  <div class="grid">
+    <div class="cell"><div class="l pink">The defining constraint</div><h3>pH 4.5 to 5.5</h3><p>A full point below standard hydro (<b>5.5–6.5</b>) and below the floor most commercial controllers let you set. That is the whole reason the brain is an ESP32 running ESPHome instead of a bought box.</p></div>
+    <div class="cell"><div class="l teal">Water</div><h3>RO or distilled only</h3><p>Tap water's calcium and alkalinity drift pH upward and lock out iron. Start from <b>~0 ppm</b> and build the whole profile yourself.</p></div>
+    <div class="cell"><div class="l green">Nutrients</div><h3>Fe-EDDHA, ammonium-leaning N</h3><p>EDTA-chelated iron falls apart at pH 4–5; EDDHA holds. Keep the plant a light feeder at <b>400–800 ppm</b>.</p></div>
+    <div class="cell"><div class="l red">Rule one</div><h3>Never disturb the roots</h3><p>Top up only. Never dump and refill. The source grower lost a guava tree by lifting it out to clean the barrel.</p></div>
+    <div class="cell"><div class="l amber">Most important sensor</div><h3>Water temp, not pH</h3><p>Above <b>~75 °F</b> root-rot risk climbs sharply. Hold <b>68–72 °F</b>; the oversized air pump is the second line of defense.</p></div>
+    <div class="cell"><div class="l amber">Fail-safe thinking</div><h3>Thirsty is recoverable, flooded is not</h3><p>A dead pump means a dry plant for a day. A stuck-open valve means a flooded bedroom. So a mechanical float switch cuts pump power with no code in the loop.</p></div>
+    <div class="cell"><div class="l green">Pests</div><h3>No soil, no lifecycle</h3><p>Thrips and spider mites need a substrate to pupate in. LECA over water gives them nowhere to go.</p></div>
+    <div class="cell"><div class="l green">Pruning</div><h3>Chop the leader in half</h3><p>Produces vigorous two-branch regrowth. The model's split trunk is that cut, one season on.</p></div>
+    <div class="cell"><div class="l pink">The payoff</div><h3>A 14-day drought sets fruit</h3><p>Draw the water down for two weeks to mimic a tropical dry season, then refill. The flush of water triggers flowering. Step the cycle to <b>Drought → Rain → Fruit</b> to watch it.</p></div>
+  </div>
+  <div class="legend">
+    <span><i></i>Water line</span><span><i class="air"></i>Air line</span><span><i class="sig"></i>ESP32 signal / power</span><span><i class="hard"></i>Hardwired float cutoff</span>
+  </div>
+</main>
+<footer>Modeled on Christopher Brandsdal's documented coffee-tree DWC build, adapted for Synsepalum dulcificum. Readouts are illustrative.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+if(!window.THREE){document.getElementById('capD').textContent='The 3D library failed to load. Check your connection and reload.';return;}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------------- component data ---------------- */
+const C={
+ barrel:{n:'Grow barrel',e:'plant',cat:'Vessel',spec:'30 L opaque dark barrel, lid with one large net cup of LECA clay pebbles. Water held at a fixed line partway up.',role:'The whole root zone. Opaque so no light reaches the water, which keeps algae out. Roots fill the volume and hang into the water; the gap between lid and water is the oxygen-rich zone where the thickest roots sit.',t:[['Volume','30 L'],['Water line','~78 % full'],['Media','LECA, rinsed'],['Refill policy','Top up only']],note:'<b>Never dump and refill.</b> Once established the roots are never lifted.'},
+ tree:{n:'Miracle berry tree',e:'plant',cat:'Plant',spec:'Synsepalum dulcificum. Slow woody shrub to small tree; glossy dark elliptical leaves; small red berries after flowering.',role:'The reason for everything else. An acid-loving, light-feeding tropical understory plant that fruits after a dry-then-wet swing.',t:[['Leaf target','glossy, dark green'],['Air','60–80 % RH, 72–85 °F'],['Light','~150 W LED, 12 h'],['Fruit trigger','14-day drought → refill']],note:'<b>Pruning:</b> chop the leader in half for two-branch regrowth. The split trunk here is that cut.'},
+ reservoir:{n:'Reservoir',e:'water',cat:'Supply',spec:'60 L tank beside the barrel holding RO water plus the nutrient mix. Submersible pump sits on its floor.',role:'Two barrel-fulls of pre-mixed, pH-adjusted top-up water. The pump only runs when the controller opens the valve.',t:[['Volume','60 L'],['Water','RO / distilled, ~0 ppm start'],['Mix','Fe-EDDHA iron, NH4-leaning N'],['Pump','submersible, controller-switched']],note:'Tap water would drift pH up and lock out iron. <b>RO only.</b>'},
+ feed:{n:'Feed line and solenoid',e:'water',cat:'Water path',spec:'Tube from reservoir pump through a normally-closed 12 V solenoid valve into the top of the grow barrel.',role:'The refill path. Valve and pump both have to be on for water to move; the float switch can cut the pump regardless of what the code says.',t:[['Valve','N.C. solenoid, 12 V'],['Opens when','level < threshold'],['Closes when','level at line, or timeout'],['Flow','gentle, onto LECA not roots']],note:'<b>Stuck open = flooded bedroom.</b> Hence normally-closed, a software timeout, and the float switch.'},
+ airpump:{n:'Air pump',e:'power',cat:'Aeration',spec:'Oversized diaphragm pump outside the barrel, airline to two large ball stones at the bottom.',role:'Primary root-rot defense. In static DWC nothing else moves the water, so oxygen has to come from here. It never turns off.',t:[['Type','diaphragm, oversized'],['Duty','24 / 7'],['Stones','2 × large ball'],['Backup','second pump worth adding']],note:'If the bubbles ever stop, roots start dying within hours in warm water.'},
+ stones:{n:'Air stones',e:'power',cat:'Aeration',spec:'Two large ceramic ball stones on the barrel floor, placed either side of the root mass.',role:'Break the airflow into fine bubbles for oxygen transfer and gently stir the column so temperature and nutrients stay even.',t:[['Count','2'],['Position','barrel floor, opposite sides'],['Maintenance','never lift roots to clean']],note:'Visible with the cutaway on, watch the bubble columns rise.'},
+ controller:{n:'ESP32 controller',e:'power',cat:'Brain',spec:'Wall-mounted enclosure running ESPHome. Reads every sensor, drives valve, pump, dosing, light and humidifier. Dashboard over Wi-Fi.',role:'The one thing a store-bought controller cannot do: accept a pH target of 4.5–5.5 and a 14-day deliberate drawdown as normal operation.',t:[['MCU','ESP32, ESPHome'],['Inputs','level, float, temp, pH, EC, RH, leak'],['Outputs','pump, valve, light, humidifier, 3× dosing'],['Light schedule','12 h on / 12 h off']],note:'Dashed amber lines are its signal and power runs. The red line is not its, the float switch bypasses it.'},
+ light:{n:'Grow light',e:'power',cat:'Light',spec:'~150 W full-spectrum LED panel on adjustable hangers, about 18 inches over the canopy.',role:'Twelve hours on, twelve off, switched by the controller. Understory plant, so this is plenty; more light means more heat in the water.',t:[['Power','~150 W'],['Cycle','12 h / 12 h'],['Height','~18 in above canopy'],['Watch','water temp rising on long days']],note:'Toggle <b>Light on</b> above to see the night half of the cycle.'},
+ humid:{n:'Humidifier',e:'power',cat:'Climate',spec:'Small ultrasonic unit on the floor, switched by the controller from the SHT31 reading.',role:'Holds the tropical humidity the leaves want. Dry indoor air browns leaf edges fast.',t:[['Target','60–80 % RH'],['Control','on below 60, off above 75'],['Water','distilled, to avoid white dust']],note:'Mist is a nice-to-have; the air pump and water temp are not.'},
+ level:{n:'Water-level sensor',e:'sensor',cat:'Sensor',spec:'JSN-SR04T waterproof ultrasonic, mounted in the lid facing down. Non-contact.',role:'Measures the air gap to the water surface. Below threshold, the controller opens the valve; at the line, closes it.',t:[['Model','JSN-SR04T'],['Mount','lid, facing down'],['Range used','~5–45 cm'],['Reads','every 60 s']],note:'Non-contact means nothing corrodes in the nutrient water.'},
+ float:{n:'Float switch',e:'sensor',cat:'Safety',spec:'Mechanical float switch at the high-water line, wired in series with the pump power. No microcontroller involved.',role:'If the water ever reaches the float, the pump loses power. Works with the ESP32 crashed, Wi-Fi down or firmware wrong.',t:[['Type','mechanical, N.C.'],['Position','just above the fill line'],['Wiring','in series with pump supply'],['Depends on','nothing']],note:'<b>Thirsty is recoverable. Flooded is not.</b> This is the line that keeps the second from happening.'},
+ temp:{n:'Water temperature probe',e:'sensor',cat:'Sensor',spec:'DS18B20 waterproof probe hanging in the water column.',role:'The single most important reading. Warm water holds less oxygen and grows pythium; the rot starts here long before the pH drifts.',t:[['Model','DS18B20'],['Target','68–72 °F  (20–22 °C)'],['Alarm','> 75 °F'],['Response','light off early, add chiller / frozen bottle']],note:'If you keep one alarm on your phone, make it this one.'},
+ ph:{n:'pH probe',e:'sensor',cat:'Sensor',spec:'Lab-style glass pH electrode with isolated BNC board, calibrated monthly.',role:'Holds the acidity the miracle berry needs. Drives the optional pH-down dosing pump.',t:[['Target','4.5–5.5'],['Standard hydro','5.5–6.5'],['Drift direction','up (RO + evaporation)'],['Calibrate','monthly, 4.0 / 7.0']],note:'<b>This number is why the build exists.</b> Commercial controllers will not go this low.'},
+ ec:{n:'EC / TDS probe',e:'sensor',cat:'Sensor',spec:'Conductivity probe with isolated board. Reads nutrient strength as ppm.',role:'Keeps the feed light. The tree burns easily; low and steady beats strong and corrected.',t:[['Target','400–800 ppm'],['Trend','rises as water evaporates'],['Action','top up with plain RO when high']],note:'Light feeder. When in doubt, dilute.'},
+ sht:{n:'Air temp / humidity',e:'sensor',cat:'Sensor',spec:'SHT31 digital sensor at canopy height.',role:'Switches the humidifier and warns when the room runs hot or dry.',t:[['Model','SHT31'],['RH target','60–80 %'],['Air temp','72–85 °F']],note:'Mounted at leaf height, not at the floor.'},
+ leak:{n:'Leak-detection pad',e:'sensor',cat:'Safety',spec:'Conductive pad on the floor under the reservoir and barrel.',role:'Any water on the floor closes the pump, closes the valve and raises an alert.',t:[['Covers','barrel + reservoir footprint'],['Action','pump off, valve shut, alert']],note:'Second layer behind the float switch, for hoses and seams rather than overfill.'},
+ dosing:{n:'Dosing pumps',e:'phase2',cat:'Optional · Phase 2',spec:'Three peristaltic pumps: pH down, nutrient A, nutrient B. Not installed in phase 1.',role:'Automates the weekly hand adjustment. Worth adding once the sensors have been trusted for a season.',t:[['Count','3 × peristaltic'],['Channels','pH down · Nute A · Nute B'],['Status','optional, phase 2']],note:'Shown faded. Hand-dosing a 30 L barrel is a two-minute weekly job.'}
+};
+const ORDER=['barrel','tree','reservoir','feed','airpump','stones','controller','light','humid','level','float','temp','ph','ec','sht','leak','dosing'];
+const SENSORS=new Set(['level','float','temp','ph','ec','sht','leak','dosing']);
+
+/* ---------------- three setup ---------------- */
+const canvas=document.getElementById('gl');
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.physicallyCorrectLights=false;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.05,60);
+
+/* lights */
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a8f88,0.55);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff4e6,0.9);key.position.set(3,4.5,2.5);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);key.shadow.camera.near=1;key.shadow.camera.far=14;
+key.shadow.camera.left=-3;key.shadow.camera.right=3;key.shadow.camera.top=3.5;key.shadow.camera.bottom=-1;key.shadow.bias=-0.0008;key.shadow.radius=4;
+scene.add(key);
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.35);fill.position.set(-3,2,-1);scene.add(fill);
+const growSpot=new THREE.SpotLight(0xff8fd0,1.15,4.5,0.58,0.7,1.0);growSpot.position.set(0,2.08,0);growSpot.castShadow=false;
+const spotTarget=new THREE.Object3D();spotTarget.position.set(0,1.0,0);scene.add(spotTarget);growSpot.target=spotTarget;scene.add(growSpot);
+
+/* materials */
+const M={
+ floor:new THREE.MeshStandardMaterial({color:0xd9d5ca,roughness:0.95}),
+ wall:new THREE.MeshStandardMaterial({color:0xe4e1d8,roughness:1}),
+ barrel:new THREE.MeshStandardMaterial({color:0x2b3038,roughness:0.55,metalness:0.05,transparent:true,opacity:1}),
+ barrelIn:new THREE.MeshStandardMaterial({color:0x1c2027,roughness:0.9,side:THREE.BackSide,transparent:true,opacity:1}),
+ lid:new THREE.MeshStandardMaterial({color:0x363c45,roughness:0.6}),
+ netcup:new THREE.MeshStandardMaterial({color:0x2a2f36,roughness:0.7}),
+ leca:new THREE.MeshStandardMaterial({color:0x9a6b4a,roughness:0.9}),
+ water:new THREE.MeshPhysicalMaterial({color:0x3b93a6,transparent:true,opacity:0.5,roughness:0.08,metalness:0,clearcoat:1,clearcoatRoughness:0.1,depthWrite:false,side:THREE.DoubleSide}),
+ resWater:new THREE.MeshPhysicalMaterial({color:0x4aa0b2,transparent:true,opacity:0.45,roughness:0.08,clearcoat:1,depthWrite:false}),
+ root:new THREE.MeshStandardMaterial({color:0xefe6d2,roughness:0.9,transparent:true,opacity:0.85}),
+ trunk:new THREE.MeshStandardMaterial({color:0x5b4634,roughness:0.95}),
+ leaf:new THREE.MeshStandardMaterial({color:0x1d4b29,roughness:0.22,metalness:0.0,side:THREE.DoubleSide}),
+ berry:new THREE.MeshStandardMaterial({color:0xc8322e,roughness:0.25,emissive:0x3a0806}),
+ flower:new THREE.MeshStandardMaterial({color:0xfaf6ec,roughness:0.6,emissive:0x444033}),
+ tank:new THREE.MeshPhysicalMaterial({color:0xbfc7cf,transparent:true,opacity:0.32,roughness:0.15,clearcoat:0.8,depthWrite:false,side:THREE.DoubleSide}),
+ tankFrame:new THREE.MeshStandardMaterial({color:0x6a7380,roughness:0.5}),
+ slate:new THREE.MeshStandardMaterial({color:0x596271,roughness:0.5,metalness:0.2}),
+ slateDark:new THREE.MeshStandardMaterial({color:0x3c434d,roughness:0.6}),
+ white:new THREE.MeshStandardMaterial({color:0xe8eaec,roughness:0.5}),
+ tube:new THREE.MeshStandardMaterial({color:0x3b93a6,roughness:0.4}),
+ air:new THREE.MeshStandardMaterial({color:0xcfd6dd,roughness:0.5,transparent:true,opacity:0.8}),
+ stone:new THREE.MeshStandardMaterial({color:0x9ea7a9,roughness:1}),
+ bubble:new THREE.PointsMaterial({color:0xe6f6ff,size:0.016,transparent:true,opacity:0.75,depthWrite:false}),
+ mist:new THREE.PointsMaterial({color:0xffffff,size:0.05,transparent:true,opacity:0.18,depthWrite:false}),
+ flow:new THREE.MeshStandardMaterial({color:0xa8e4f2,emissive:0x2a8aa0,roughness:0.3}),
+ cone:new THREE.MeshBasicMaterial({color:0xff7fcf,transparent:true,opacity:0.028,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),
+ panelLit:new THREE.MeshStandardMaterial({color:0xffd7ee,emissive:0xff8fd0,emissiveIntensity:1.6,roughness:0.4}),
+ sensor:new THREE.MeshStandardMaterial({color:0x2e343c,roughness:0.5}),
+ sensorTip:new THREE.MeshStandardMaterial({color:0xe0962b,roughness:0.5}),
+ led:new THREE.MeshStandardMaterial({color:0x3e8e5a,emissive:0x3e8e5a,emissiveIntensity:1.2}),
+ red:new THREE.LineBasicMaterial({color:0xc8322e}),
+ ghost:new THREE.MeshStandardMaterial({color:0x8e96a0,roughness:0.6,transparent:true,opacity:0.35}),
+ ping:new THREE.MeshBasicMaterial({color:0xe0962b,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}),
+ pad:new THREE.MeshStandardMaterial({color:0x2a2e33,roughness:0.9}),
+ padEdge:new THREE.MeshStandardMaterial({color:0xe0962b,roughness:0.7}),
+};
+const sigMat=new THREE.LineDashedMaterial({color:0xe0962b,dashSize:0.035,gapSize:0.025,transparent:true,opacity:0.9});
+
+/* registry for picking + markers */
+const pick=[];const anchors={};
+function reg(id,obj,anchor){obj.traverse(o=>{if(o.isMesh){o.userData.id=id;pick.push(o);}});if(anchor)anchors[id]=anchor.clone();}
+
+/* ---------- room ---------- */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,14),M.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(14,6),M.wall);wall.position.set(0,3,-1.25);wall.receiveShadow=true;scene.add(wall);
+
+/* ---------- grow barrel ---------- */
+const BR=0.30,BH=0.72;
+const barrel=new THREE.Group();
+const bOut=new THREE.Mesh(new THREE.CylinderGeometry(BR,BR*0.96,BH,48,1,true),M.barrel);bOut.position.y=BH/2;bOut.castShadow=true;bOut.receiveShadow=true;
+const bIn=new THREE.Mesh(new THREE.CylinderGeometry(BR*0.985,BR*0.945,BH-0.01,48,1,true),M.barrelIn);bIn.position.y=BH/2;
+const bBase=new THREE.Mesh(new THREE.CircleGeometry(BR*0.96,48),M.barrelIn);bBase.rotation.x=-Math.PI/2;bBase.position.y=0.006;bBase.material=M.slateDark;
+barrel.add(bOut,bIn,bBase);
+const lid=new THREE.Mesh(new THREE.CylinderGeometry(BR*1.03,BR*1.03,0.03,48),M.lid);lid.position.y=BH+0.015;lid.castShadow=true;barrel.add(lid);
+const lidRim=new THREE.Mesh(new THREE.TorusGeometry(BR*1.02,0.012,10,48),M.lid);lidRim.rotation.x=Math.PI/2;lidRim.position.y=BH+0.03;barrel.add(lidRim);
+// net cup
+const NR=0.13;
+const cup=new THREE.Mesh(new THREE.CylinderGeometry(NR,NR*0.85,0.16,24,1,true),M.netcup);cup.position.y=BH-0.07;cup.material.side=THREE.DoubleSide;barrel.add(cup);
+const cupBottom=new THREE.Mesh(new THREE.CircleGeometry(NR*0.85,24),M.netcup);cupBottom.rotation.x=Math.PI/2;cupBottom.position.y=BH-0.15;barrel.add(cupBottom);
+const cupLip=new THREE.Mesh(new THREE.TorusGeometry(NR,0.008,8,32),M.netcup);cupLip.rotation.x=Math.PI/2;cupLip.position.y=BH+0.03;barrel.add(cupLip);
+// LECA
+const lecaGeo=new THREE.IcosahedronGeometry(0.014,0);
+const leca=new THREE.InstancedMesh(lecaGeo,M.leca,170);
+{const d=new THREE.Object3D();for(let i=0;i<170;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(NR-0.016);d.position.set(Math.cos(a)*r,BH+0.028+Math.random()*0.012-(r>0.06?Math.random()*0.01:0),Math.sin(a)*r);d.rotation.set(Math.random()*3,Math.random()*3,0);const s=0.8+Math.random()*0.5;d.scale.set(s,s*0.85,s);d.updateMatrix();leca.setMatrixAt(i,d.matrix);}}
+leca.castShadow=true;barrel.add(leca);
+// water
+const WATER_R=BR*0.94;
+const water=new THREE.Mesh(new THREE.CylinderGeometry(WATER_R,WATER_R,1,48),M.water);barrel.add(water);
+// water line mark
+const mark=new THREE.Mesh(new THREE.TorusGeometry(BR*1.002,0.003,6,64),new THREE.MeshBasicMaterial({color:0x7fc2cf}));mark.rotation.x=Math.PI/2;mark.position.y=0.78*BH;barrel.add(mark);
+// roots
+{const rootGroup=new THREE.Group();
+ for(let i=0;i<34;i++){const pts=[];const a=Math.random()*Math.PI*2;let x=Math.cos(a)*Math.random()*NR*0.8,z=Math.sin(a)*Math.random()*NR*0.8,y=BH-0.15;const dx=(Math.random()-0.5)*0.05,dz=(Math.random()-0.5)*0.05;const len=0.25+Math.random()*0.42;const n=7;
+  for(let k=0;k<=n;k++){const t=k/n;pts.push(new THREE.Vector3(x,y,z));x+=dx+(Math.random()-0.5)*0.035;z+=dz+(Math.random()-0.5)*0.035;const rr=Math.hypot(x,z);if(rr>WATER_R-0.02){x*=(WATER_R-0.02)/rr;z*=(WATER_R-0.02)/rr;}y-=len/n;if(y<0.03)y=0.03;}
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,0.0035+Math.random()*0.004,5,false),M.root);rootGroup.add(tube);}
+ for(let i=0;i<60;i++){const pts=[];let x=(Math.random()-0.5)*0.3,z=(Math.random()-0.5)*0.3,y=0.1+Math.random()*0.4;for(let k=0;k<4;k++){pts.push(new THREE.Vector3(x,y,z));x+=(Math.random()-0.5)*0.05;z+=(Math.random()-0.5)*0.05;y-=0.03+Math.random()*0.03;}
+  rootGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),6,0.0018,4,false),M.root));}
+ barrel.add(rootGroup);}
+// air stones + bubbles
+const stonesG=new THREE.Group();
+const stonePos=[new THREE.Vector3(-0.15,0.035,0.05),new THREE.Vector3(0.14,0.035,-0.08)];
+stonePos.forEach(p=>{const s=new THREE.Mesh(new THREE.SphereGeometry(0.038,20,14),M.stone);s.position.copy(p);stonesG.add(s);});
+barrel.add(stonesG);
+const NB=220;const bubPos=new Float32Array(NB*3);const bubV=new Float32Array(NB);
+for(let i=0;i<NB;i++){const p=stonePos[i%2];bubPos[i*3]=p.x+(Math.random()-0.5)*0.05;bubPos[i*3+1]=p.y+Math.random()*0.5;bubPos[i*3+2]=p.z+(Math.random()-0.5)*0.05;bubV[i]=0.12+Math.random()*0.18;}
+const bubGeo=new THREE.BufferGeometry();bubGeo.setAttribute('position',new THREE.BufferAttribute(bubPos,3));
+const bubbles=new THREE.Points(bubGeo,M.bubble);barrel.add(bubbles);
+// sensors in lid
+const levelS=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.02,0.035),M.sensor);const c=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.02,16),M.sensorTip);c.position.y=-0.015;levelS.add(b,c);levelS.position.set(0.2,BH+0.04,0.06);}barrel.add(levelS);
+const ping=new THREE.Mesh(new THREE.RingGeometry(0.01,0.014,32),M.ping);ping.rotation.x=-Math.PI/2;ping.position.set(0.2,BH-0.02,0.06);barrel.add(ping);
+const floatS=new THREE.Group();{const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.1,8),M.sensor);stem.position.y=-0.05;const ball=new THREE.Mesh(new THREE.SphereGeometry(0.018,16,12),M.white);ball.position.y=-0.09;const cap=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.02,0.03),M.sensor);floatS.add(stem,ball,cap);floatS.position.set(-0.19,BH+0.04,-0.12);}barrel.add(floatS);
+const probe=(x,z,tipMat,len)=>{const g=new THREE.Group();const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.035,12),M.sensor);cap.position.y=0.02;const wire=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,len,8),M.sensor);wire.position.y=-len/2;const tip=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.006,0.04,12),tipMat);tip.position.y=-len-0.015;g.add(cap,wire,tip);g.position.set(x,BH+0.03,z);return g;};
+const tempS=probe(-0.08,0.22,new THREE.MeshStandardMaterial({color:0xb8bec4,metalness:0.6,roughness:0.3}),0.36);barrel.add(tempS);
+const phS=probe(0.1,0.21,new THREE.MeshStandardMaterial({color:0x7fb6c9,roughness:0.2,transparent:true,opacity:0.9}),0.3);barrel.add(phS);
+const ecS=probe(0.21,-0.14,new THREE.MeshStandardMaterial({color:0x2e343c,roughness:0.5}),0.3);barrel.add(ecS);
+scene.add(barrel);
+reg('barrel',new THREE.Group().add(bOut,lid),new THREE.Vector3(BR*0.98,0.38,0.12));
+barrel.add(bOut,lid); // re-add to barrel (group.add moved them)
+reg('stones',stonesG,new THREE.Vector3(0.14,0.05,-0.08));
+reg('level',levelS,new THREE.Vector3(0.2,BH+0.06,0.06));
+reg('float',floatS,new THREE.Vector3(-0.19,BH+0.06,-0.12));
+reg('temp',tempS,new THREE.Vector3(-0.08,BH+0.06,0.22));
+reg('ph',phS,new THREE.Vector3(0.1,BH+0.06,0.21));
+reg('ec',ecS,new THREE.Vector3(0.21,BH+0.06,-0.14));
+
+/* ---------- tree ---------- */
+const tree=new THREE.Group();tree.position.y=BH+0.03;
+const leafShape=new THREE.Shape();{const w=0.028,h=0.075;leafShape.moveTo(0,-h);leafShape.bezierCurveTo(w*1.3,-h*0.5,w*1.3,h*0.5,0,h);leafShape.bezierCurveTo(-w*1.3,h*0.5,-w*1.3,-h*0.5,0,-h);}
+const leafGeo=new THREE.ShapeGeometry(leafShape,6);leafGeo.rotateX(-Math.PI/2);leafGeo.translate(0,0,0.075);
+const leafTransforms=[];const fruitSpots=[];
+function branch(start,dir,len,rad,depth){
+ const end=start.clone().add(dir.clone().multiplyScalar(len));
+ const geo=new THREE.CylinderGeometry(rad*0.7,rad,len,8);const m=new THREE.Mesh(geo,M.trunk);
+ m.position.copy(start).add(end).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());m.castShadow=true;tree.add(m);
+ if(depth>=2){const n=depth===2?5:9;for(let i=0;i<n;i++){const t=0.25+0.75*(i/n)+Math.random()*0.08;const p=start.clone().lerp(end,t);const yaw=Math.random()*Math.PI*2;const pitch=-0.2+Math.random()*0.9;leafTransforms.push({p,yaw,pitch,s:0.85+Math.random()*0.4});if(Math.random()<0.55)fruitSpots.push(p.clone().add(new THREE.Vector3((Math.random()-0.5)*0.05,-0.02-Math.random()*0.03,(Math.random()-0.5)*0.05)));}}
+ if(depth<3){const kids=depth===0?2:(depth===1?3:2);for(let i=0;i<kids;i++){const ang=(i/kids)*Math.PI*2+Math.random()*0.8+depth;const spread=depth===0?0.42:0.55;const nd=new THREE.Vector3(Math.cos(ang)*spread,1,Math.sin(ang)*spread).normalize();branch(end.clone(),nd,len*(depth===0?0.72:0.68),rad*0.62,depth+1);}}
+ else{for(let i=0;i<3;i++){const p=end.clone();leafTransforms.push({p,yaw:Math.random()*6.28,pitch:0.2+Math.random()*0.6,s:0.9});}}
+}
+branch(new THREE.Vector3(0,-0.02,0),new THREE.Vector3(0,1,0),0.46,0.03,0);
+const leaves=new THREE.InstancedMesh(leafGeo,M.leaf,leafTransforms.length);
+{const d=new THREE.Object3D();leafTransforms.forEach((l,i)=>{d.position.copy(l.p);d.rotation.set(0,l.yaw,0);d.rotateX(-l.pitch);d.rotateZ((Math.random()-0.5)*0.5);d.scale.setScalar(l.s);d.updateMatrix();leaves.setMatrixAt(i,d.matrix);});}
+leaves.castShadow=true;tree.add(leaves);
+const NFR=Math.min(fruitSpots.length,26);
+const berries=new THREE.InstancedMesh(new THREE.SphereGeometry(0.012,14,10),M.berry,NFR);
+const flowers=new THREE.InstancedMesh(new THREE.SphereGeometry(0.007,8,6),M.flower,NFR);
+const fruitPhase=new Float32Array(NFR);for(let i=0;i<NFR;i++)fruitPhase[i]=Math.random();
+tree.add(berries,flowers);
+scene.add(tree);
+reg('tree',tree,new THREE.Vector3(0.1,BH+0.95,0.2));
+let fruitAmt=0,flowerAmt=0;
+function setFruit(f,fl){const d=new THREE.Object3D();for(let i=0;i<NFR;i++){const p=fruitSpots[i];const ph=fruitPhase[i];
+ const sb=THREE.MathUtils.clamp((f-ph*0.6)/0.4,0,1);const eb=1-Math.pow(1-sb,3);d.position.copy(p);d.scale.setScalar(eb*(0.8+ph*0.5)+1e-4);d.updateMatrix();berries.setMatrixAt(i,d.matrix);
+ const sf=THREE.MathUtils.clamp((fl-ph*0.6)/0.4,0,1)*(1-eb);d.position.copy(p).y+=0.012;d.scale.setScalar(sf*1.4+1e-4);d.updateMatrix();flowers.setMatrixAt(i,d.matrix);}
+ berries.instanceMatrix.needsUpdate=true;flowers.instanceMatrix.needsUpdate=true;}
+setFruit(0,0);
+
+/* ---------- grow light ---------- */
+const lightG=new THREE.Group();lightG.position.set(0,2.08,0);
+const housing=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.035,0.42),M.slate);housing.castShadow=true;lightG.add(housing);
+const litPanel=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.36),M.panelLit);litPanel.rotation.x=Math.PI/2;litPanel.position.y=-0.019;lightG.add(litPanel);
+[[-0.25,-0.16],[0.25,-0.16],[-0.25,0.16],[0.25,0.16]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(0.0025,0.0025,0.9,6),M.slateDark);w.position.set(x,0.45,z);lightG.add(w);});
+const cone=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.6,1.0,48,1,true),M.cone);cone.position.y=-0.52;lightG.add(cone);
+scene.add(lightG);
+reg('light',lightG,new THREE.Vector3(0.33,2.08,0.0));
+
+/* ---------- reservoir ---------- */
+const resG=new THREE.Group();resG.position.set(-0.95,0,0.1);
+const RW=0.5,RH=0.5,RD=0.42;
+const tank=new THREE.Mesh(new THREE.BoxGeometry(RW,RH,RD),M.tank);tank.position.y=RH/2;tank.castShadow=false;resG.add(tank);
+const tankEdges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(RW,RH,RD)),new THREE.LineBasicMaterial({color:0x6a7380,transparent:true,opacity:0.7}));tankEdges.position.y=RH/2;resG.add(tankEdges);
+const resLid=new THREE.Mesh(new THREE.BoxGeometry(RW+0.02,0.025,RD+0.02),M.tankFrame);resLid.position.y=RH+0.012;resLid.castShadow=true;resG.add(resLid);
+const resWater=new THREE.Mesh(new THREE.BoxGeometry(RW-0.02,1,RD-0.02),M.resWater);resG.add(resWater);
+const pump=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.07,0.07),M.slateDark);pump.position.set(0.1,0.035,0.05);resG.add(pump);
+const pumpTop=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.03,12),M.slate);pumpTop.position.set(0.1,0.08,0.05);resG.add(pumpTop);
+scene.add(resG);
+reg('reservoir',resG,new THREE.Vector3(-0.95-RW/2,0.3,0.1+RD/2));
+let resLevel=0.72;
+
+/* ---------- feed line + valve ---------- */
+const feedCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-0.85,0.09,0.15),new THREE.Vector3(-0.85,0.56,0.15),new THREE.Vector3(-0.85,0.84,0.12),
+ new THREE.Vector3(-0.62,0.9,0.05),new THREE.Vector3(-0.36,0.9,-0.02),new THREE.Vector3(-0.2,0.86,-0.04),new THREE.Vector3(-0.08,0.78,-0.04)
+]);
+const feedTube=new THREE.Mesh(new THREE.TubeGeometry(feedCurve,80,0.011,10,false),M.tube);feedTube.castShadow=true;scene.add(feedTube);
+const valve=new THREE.Group();{const body=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.045,0.045),M.slateDark);const coil=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.04,16),M.slate);coil.position.y=0.04;const led=new THREE.Mesh(new THREE.SphereGeometry(0.006,8,8),M.led.clone());led.position.set(0.02,0.062,0);led.material.color.set(0x999999);led.material.emissive.set(0x222222);valve.userData.led=led;valve.add(body,coil,led);}
+const vp=feedCurve.getPointAt(0.57);valve.position.copy(vp);scene.add(valve);
+const NFLOW=42;const flow=new THREE.InstancedMesh(new THREE.SphereGeometry(0.0075,8,6),M.flow,NFLOW);flow.visible=false;scene.add(flow);
+reg('feed',new THREE.Group().add(valve),vp.clone().add(new THREE.Vector3(0,0.08,0)));scene.add(valve);
+feedTube.userData.id='feed';pick.push(feedTube);
+
+/* ---------- air pump + airline ---------- */
+const airG=new THREE.Group();airG.position.set(0.72,0,0.42);
+const apBody=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.11,0.13),M.slate);apBody.position.y=0.055;apBody.castShadow=true;airG.add(apBody);
+const apTop=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.02,0.1),M.slateDark);apTop.position.y=0.12;airG.add(apTop);
+for(let i=0;i<5;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.004,0.006),M.slateDark);v.position.set(0,0.04+i*0.016,0.066);airG.add(v);}
+scene.add(airG);
+reg('airpump',airG,new THREE.Vector3(0.72,0.14,0.42));
+const airCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0.63,0.1,0.42),new THREE.Vector3(0.55,0.45,0.4),new THREE.Vector3(0.42,0.78,0.3),new THREE.Vector3(0.26,BH+0.05,0.16),new THREE.Vector3(0.23,BH-0.05,0.14)]);
+const airTube=new THREE.Mesh(new THREE.TubeGeometry(airCurve,40,0.006,8,false),M.air);scene.add(airTube);
+// inside barrel: down to stones
+stonePos.forEach(p=>{const c=new THREE.CatmullRomCurve3([new THREE.Vector3(0.23,BH-0.05,0.14),new THREE.Vector3(0.24,0.35,0.16),new THREE.Vector3(p.x+0.03,0.1,p.z+0.03),p.clone()]);barrel.add(new THREE.Mesh(new THREE.TubeGeometry(c,24,0.005,6,false),M.air));});
+airTube.userData.id='airpump';pick.push(airTube);
+
+/* ---------- humidifier ---------- */
+const humG=new THREE.Group();humG.position.set(0.62,0,-0.62);
+const hBody=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.085,0.2,32),M.white);hBody.position.y=0.1;hBody.castShadow=true;humG.add(hBody);
+const hTop=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.06,0.05,32),M.slate);hTop.position.y=0.225;humG.add(hTop);
+scene.add(humG);
+reg('humid',humG,new THREE.Vector3(0.62,0.27,-0.62));
+const NM=70;const mistPos=new Float32Array(NM*3);const mistT=new Float32Array(NM);
+for(let i=0;i<NM;i++){mistT[i]=Math.random();}
+const mistGeo=new THREE.BufferGeometry();mistGeo.setAttribute('position',new THREE.BufferAttribute(mistPos,3));
+const mist=new THREE.Points(mistGeo,M.mist);mist.position.set(0.62,0.25,-0.62);scene.add(mist);
+
+/* ---------- controller + dosing on wall ---------- */
+const ctlG=new THREE.Group();ctlG.position.set(0.95,1.25,-1.22);
+const ctlBox=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.34,0.07),M.white);ctlBox.castShadow=true;ctlG.add(ctlBox);
+const ctlFace=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.1),M.slateDark);ctlFace.position.set(0,0.07,0.036);ctlG.add(ctlFace);
+const ctlLed=new THREE.Mesh(new THREE.SphereGeometry(0.008,10,8),M.led);ctlLed.position.set(-0.08,-0.06,0.038);ctlG.add(ctlLed);
+const ctlLed2=new THREE.Mesh(new THREE.SphereGeometry(0.008,10,8),new THREE.MeshStandardMaterial({color:0x3b93a6,emissive:0x3b93a6,emissiveIntensity:0.9}));ctlLed2.position.set(-0.05,-0.06,0.038);ctlG.add(ctlLed2);
+for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.03,0.02),M.slate);t.position.set(-0.09+i*0.035,-0.13,0.03);ctlG.add(t);}
+// label plate via canvas texture
+{const cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#2a2f36';g.fillRect(0,0,256,128);g.fillStyle='#e8eaec';g.font='600 44px JetBrains Mono, monospace';g.textAlign='center';g.fillText('ESP32',128,58);g.font='500 26px JetBrains Mono, monospace';g.fillStyle='#e0962b';g.fillText('ESPHome',128,100);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;ctlFace.material=new THREE.MeshStandardMaterial({map:tx,roughness:0.6});}
+scene.add(ctlG);
+reg('controller',ctlG,new THREE.Vector3(0.95,1.45,-1.18));
+const doseG=new THREE.Group();doseG.position.set(1.32,1.2,-1.2);
+for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.09,0.06),M.ghost);b.position.set(i*0.075,0,0);const h=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.015,16),M.ghost);h.rotation.x=Math.PI/2;h.position.set(i*0.075,0.015,0.035);doseG.add(b,h);}
+const shelf=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.012,0.09),M.ghost);shelf.position.set(0.075,-0.05,0.01);doseG.add(shelf);
+scene.add(doseG);
+reg('dosing',doseG,new THREE.Vector3(1.4,1.28,-1.16));
+
+/* ---------- SHT31 + leak pad ---------- */
+const shtG=new THREE.Group();shtG.position.set(0.48,1.35,-1.21);
+{const b=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.035,0.012),M.sensor);const t=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.006),M.sensorTip);t.position.z=0.009;shtG.add(b,t);}
+scene.add(shtG);reg('sht',shtG,new THREE.Vector3(0.48,1.39,-1.2));
+const padG=new THREE.Group();padG.position.set(-0.45,0.004,0.12);
+{const p=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.006,0.95),M.pad);p.receiveShadow=true;const e=new THREE.Mesh(new THREE.BoxGeometry(1.52,0.004,0.97),M.padEdge);e.position.y=-0.002;padG.add(e,p);const tag=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.012,0.04),M.sensor);tag.position.set(0.7,0.008,0.44);padG.add(tag);}
+scene.add(padG);reg('leak',padG,new THREE.Vector3(0.25,0.03,0.56));
+
+/* ---------- signal lines (dashed amber) ---------- */
+const ctlPort=new THREE.Vector3(0.95,1.08,-1.19);
+function sig(points){const c=new THREE.CatmullRomCurve3(points);const g=new THREE.BufferGeometry().setFromPoints(c.getPoints(60));const l=new THREE.Line(g,sigMat);l.computeLineDistances();scene.add(l);return l;}
+const wallDrop=new THREE.Vector3(0.95,0.05,-1.19);
+sig([ctlPort,new THREE.Vector3(0.95,0.6,-1.19),wallDrop,new THREE.Vector3(0.78,0.03,-0.5),new THREE.Vector3(0.72,0.03,0.3)]); // air pump
+sig([ctlPort,new THREE.Vector3(0.95,0.6,-1.19),wallDrop,new THREE.Vector3(0.66,0.03,-0.7),new THREE.Vector3(0.62,0.03,-0.62)]); // humidifier
+sig([ctlPort,new THREE.Vector3(0.9,1.8,-1.2),new THREE.Vector3(0.4,2.2,-0.6),new THREE.Vector3(0.3,2.12,0)]); // light
+sig([ctlPort,new THREE.Vector3(0.7,1.2,-1.2),new THREE.Vector3(0.48,1.33,-1.2)]); // sht
+sig([ctlPort,new THREE.Vector3(1.1,1.12,-1.2),new THREE.Vector3(1.3,1.15,-1.2)]); // dosing
+sig([ctlPort,new THREE.Vector3(0.95,0.6,-1.19),wallDrop,new THREE.Vector3(0.3,0.012,-0.3),new THREE.Vector3(0.25,0.012,0.5)]); // leak pad tag
+// to lid sensors: a bundle
+const lidBundle=[ctlPort,new THREE.Vector3(0.9,1.0,-1.1),new THREE.Vector3(0.5,0.95,-0.5),new THREE.Vector3(0.3,0.86,-0.2)];
+sig([...lidBundle,new THREE.Vector3(0.2,BH+0.05,0.06)]); // level
+sig([...lidBundle,new THREE.Vector3(-0.08,BH+0.05,0.22)]); // temp
+sig([...lidBundle,new THREE.Vector3(0.1,BH+0.05,0.21)]); // ph
+sig([...lidBundle,new THREE.Vector3(0.21,BH+0.05,-0.14)]); // ec
+sig([ctlPort,new THREE.Vector3(0.6,1.0,-1.0),new THREE.Vector3(-0.3,1.02,-0.4),new THREE.Vector3(-0.55,0.98,0.0),vp.clone().add(new THREE.Vector3(0,0.06,0))]); // valve
+sig([ctlPort,new THREE.Vector3(0.95,0.6,-1.19),wallDrop,new THREE.Vector3(-0.6,0.03,-0.6),new THREE.Vector3(-1.0,0.03,-0.15),new THREE.Vector3(-0.85,0.06,0.15)]); // pump power
+// hardwired float → pump (red, solid)
+{const c=new THREE.CatmullRomCurve3([new THREE.Vector3(-0.19,BH+0.05,-0.12),new THREE.Vector3(-0.4,BH+0.02,-0.2),new THREE.Vector3(-0.75,0.45,-0.12),new THREE.Vector3(-0.85,0.09,0.15)]);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(50)),M.red);scene.add(l);}
+
+/* ---------------- camera controls (touch + mouse) ---------------- */
+const ctl={target:new THREE.Vector3(0,1.0,-0.05),theta:0.62,phi:1.33,dist:3.4,auto:!reduced,ptrs:new Map(),lastPinch:0,lastMid:null,moved:0};
+const goal={target:ctl.target.clone()};
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;const a=w/h;camera.aspect=a;ctl.dist=a>=1?3.3:3.3*Math.pow(1/a,0.6);if(!selected)goal.target.set(0,a>=1?1.0:0.82,-0.05);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+function applyCam(){const sp=Math.sin(ctl.phi);camera.position.set(ctl.target.x+ctl.dist*sp*Math.sin(ctl.theta),ctl.target.y+ctl.dist*Math.cos(ctl.phi),ctl.target.z+ctl.dist*sp*Math.cos(ctl.theta));camera.lookAt(ctl.target);}
+let userTouched=false;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ctl.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});ctl.moved=0;if(ctl.ptrs.size===2){const [a,b]=[...ctl.ptrs.values()];ctl.lastPinch=Math.hypot(a.x-b.x,a.y-b.y);ctl.lastMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};}});
+canvas.addEventListener('pointermove',e=>{const p=ctl.ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;ctl.moved+=Math.abs(dx)+Math.abs(dy);
+ if(ctl.ptrs.size===1){ctl.theta-=dx*0.006;ctl.phi=THREE.MathUtils.clamp(ctl.phi-dy*0.006,0.25,1.52);stopAuto();}
+ else if(ctl.ptrs.size===2){const [a,b]=[...ctl.ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(ctl.lastPinch){ctl.dist=THREE.MathUtils.clamp(ctl.dist*(ctl.lastPinch/d),1.2,8);}if(ctl.lastMid)pan(mid.x-ctl.lastMid.x,mid.y-ctl.lastMid.y);ctl.lastPinch=d;ctl.lastMid=mid;stopAuto();}});
+const endPtr=e=>{const p=ctl.ptrs.get(e.pointerId);ctl.ptrs.delete(e.pointerId);ctl.lastPinch=0;ctl.lastMid=null;if(p&&ctl.moved<6&&e.type==='pointerup')tap(e.clientX,e.clientY);};
+canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
+canvas.addEventListener('wheel',e=>{e.preventDefault();ctl.dist=THREE.MathUtils.clamp(ctl.dist*Math.exp(e.deltaY*0.0012),1.2,8);stopAuto();},{passive:false});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+function pan(dx,dy){const right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0);const up=new THREE.Vector3().setFromMatrixColumn(camera.matrix,1);const k=ctl.dist*0.0012;ctl.target.addScaledVector(right,-dx*k).addScaledVector(up,dy*k);goal.target.copy(ctl.target);}
+function stopAuto(){if(!userTouched){userTouched=true;document.getElementById('hint').style.opacity=0;}ctl.auto=false;}
+
+/* ---------------- picking + panel ---------------- */
+const ray=new THREE.Raycaster();const ndc=new THREE.Vector2();
+function tap(cx,cy){const r=canvas.getBoundingClientRect();ndc.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);const hits=ray.intersectObjects(pick,false);const h=hits.find(h=>h.object.visible&&!(h.object===bOut&&cutaway&&hits.length>1));if(h&&h.object.userData.id)select(h.object.userData.id);else select(null);}
+let selected=null;
+const panel=document.getElementById('panel');
+function select(id){selected=id;document.querySelectorAll('.marker').forEach(m=>m.classList.toggle('on',m.dataset.id===id));if(!id){panel.classList.remove('open');stage.classList.remove('has-panel');return;}
+ const c=C[id];document.getElementById('pEye').textContent=c.cat;document.getElementById('pEye').className='eyebrow '+c.e;document.getElementById('pName').textContent=c.n;document.getElementById('pSpec').textContent=c.spec;document.getElementById('pRole').textContent=c.role;
+ document.getElementById('pTargets').innerHTML=c.t.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');document.getElementById('pNote').innerHTML=c.note;panel.classList.add('open');stage.classList.add('has-panel');
+ const a=anchors[id];if(a){goal.target.set(a.x*0.45,THREE.MathUtils.clamp(a.y*0.6+0.35,0.5,1.4),a.z*0.45);}}
+document.getElementById('pClose').addEventListener('click',()=>{select(null);goal.target.set(0,camera.aspect>=1?1.0:0.82,-0.05);});
+
+/* markers */
+const markersEl=document.getElementById('markers');const markerEls={};
+ORDER.forEach((id,i)=>{const b=document.createElement('button');b.className='marker'+(SENSORS.has(id)?' sensor':'')+(id==='dosing'?' dim':'');b.textContent=i+1;b.dataset.id=id;b.setAttribute('aria-label',C[id].n);b.addEventListener('click',()=>{select(selected===id?null:id);stopAuto();});markersEl.appendChild(b);markerEls[id]=b;});
+const v3=new THREE.Vector3();
+function placeMarkers(){const w=stage.clientWidth,h=stage.clientHeight;for(const id of ORDER){const a=anchors[id];v3.copy(a).project(camera);const el=markerEls[id];if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){el.style.display='none';continue;}el.style.display='';el.style.transform=`translate(${((v3.x+1)/2*w).toFixed(1)}px,${((1-v3.y)/2*h).toFixed(1)}px) translate(-50%,-50%)`;}}
+
+/* ---------------- state machine ---------------- */
+const STATES={
+ normal:{k:'Normal',t:'Steady state',d:'Water at the line, two air stones running, light on its 12 h cycle. Controller idle.',level:0.78,valve:false,ping:false,led:'',dur:5},
+ sensing:{k:'Sensing',t:'Level has dropped',d:'The ultrasonic sensor pings every minute. Air gap has grown past the threshold: <span class="mono">62 %</span> of the line. Controller arms the refill.',level:0.62,valve:false,ping:true,led:'busy',dur:5},
+ refill:{k:'Refill',t:'Valve open, pump on',d:'RO nutrient water runs from the reservoir into the top of the barrel. Level rises until the sensor sees the line, then the valve closes. The float switch sits just above as a hard stop.',level:0.78,valve:true,ping:true,led:'busy',dur:7},
+ drought:{k:'Drought · 14 days',t:'Deliberate dry season',d:'No refills. The controller lets the level fall for two weeks, down to about <span class="mono">20 %</span>, mimicking the tropical dry season the tree evolved with. Roots stay wet at the tips; the canopy slows.',level:0.2,valve:false,ping:false,led:'busy',dur:9,days:true},
+ drefill:{k:'Rain',t:'The rains come',d:'Refill after drought. The barrel fills back to the line in one long pour. Flower buds will set along the branches.',level:0.78,valve:true,ping:true,led:'busy',dur:8},
+ bloom:{k:'Flower → Fruit',t:'The payoff',d:'Small white flowers open along the wood, then swell into red berries over a few weeks. Eat one, then taste a lemon.',level:0.78,valve:false,ping:false,led:'bloom',dur:10}
+};
+const SEQ=['normal','sensing','refill','drought','drefill','bloom'];
+let state='normal',level=0.78,playing=false,stateT=0,droughtDay=0;
+const capK=document.getElementById('capK'),capT=document.getElementById('capT'),capD=document.getElementById('capD'),led=document.getElementById('led');
+function setState(s,fromPlay){state=s;stateT=0;const S=STATES[s];capK.textContent=S.k;capT.textContent=S.t;capD.innerHTML=S.d;led.className='led '+S.led;
+ document.querySelectorAll('#seg button').forEach(b=>{const cur=b.dataset.s===s;b.setAttribute('aria-current',cur?'true':'false');if(cur)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});});
+ if(s==='drought'){droughtDay=0;}
+ if(s==='normal'&&!fromPlay){/* keep fruit if already there */}
+ if(s==='sensing'||s==='refill'||s==='drought'){/* no fruit change */}
+ valve.userData.led.material.color.set(S.valve?0x3b93a6:0x999999);valve.userData.led.material.emissive.set(S.valve?0x3b93a6:0x222222);
+ document.getElementById('rValve').textContent=S.valve?'open':'closed';document.getElementById('rValve').className=S.valve?'warn':'';
+ if(s==='bloom'){bloomStart=clock.getElapsedTime();}
+}
+let bloomStart=-1;
+document.getElementById('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s==='bloom'&&state!=='bloom'){level=0.78;}if(b.dataset.s==='drefill'&&state!=='drefill'&&level>0.3)level=0.2;setState(b.dataset.s);setPlaying(false);});
+const playBtn=document.getElementById('playBtn'),playIco=document.getElementById('playIco');
+function setPlaying(p){playing=p;playIco.innerHTML=p?'<path d="M3 2.5h3.5v11H3zM9.5 2.5H13v11H9.5z"/>':'<path d="M4 2.5v11l9-5.5z"/>';playBtn.setAttribute('aria-label',p?'Pause cycle':'Play cycle');}
+playBtn.addEventListener('click',()=>{if(!playing&&state==='bloom'){setState('normal');}setPlaying(!playing);});
+
+/* toggles */
+let cutaway=true,dayOn=true;
+const cutBtn=document.getElementById('cutBtn'),dayBtn=document.getElementById('dayBtn'),lblBtn=document.getElementById('lblBtn');
+function applyCut(){M.barrel.opacity=cutaway?0.18:1;M.barrelIn.opacity=cutaway?0.12:1;M.barrel.depthWrite=!cutaway;M.barrelIn.depthWrite=!cutaway;bOut.renderOrder=cutaway?2:0;bIn.renderOrder=cutaway?2:0;water.renderOrder=1;bubbles.visible=cutaway;cutBtn.setAttribute('aria-pressed',cutaway);}
+cutBtn.addEventListener('click',()=>{cutaway=!cutaway;applyCut();});
+function applyDay(){dayOn=dayOn;growSpot.intensity=dayOn?1.15:0;cone.visible=dayOn;M.panelLit.emissiveIntensity=dayOn?1.6:0.0;M.panelLit.color.set(dayOn?0xffd7ee:0x3a3f45);hemi.intensity=dayOn?0.55:0.22;key.intensity=dayOn?0.9:0.28;fill.intensity=dayOn?0.35:0.12;renderer.toneMappingExposure=dayOn?1.05:0.75;dayBtn.setAttribute('aria-pressed',dayOn);dayBtn.lastChild.textContent=dayOn?'Light on':'Lights off';}
+dayBtn.addEventListener('click',()=>{dayOn=!dayOn;applyDay();});
+lblBtn.addEventListener('click',()=>{const on=lblBtn.getAttribute('aria-pressed')!=='true';lblBtn.setAttribute('aria-pressed',on);markersEl.classList.toggle('hidden',!on);});
+applyCut();applyDay();
+
+/* theme → scene colors */
+function applyTheme(){const bg=new THREE.Color(css('--scene-bg')),fl=new THREE.Color(css('--scene-floor')),wl=new THREE.Color(css('--scene-wall'));scene.background=bg;scene.fog=new THREE.Fog(bg,7,14);M.floor.color.copy(fl);M.wall.color.copy(wl);const dark=bg.getHSL({}).l<0.4;hemi.groundColor.set(dark?0x30363a:0x8a8f88);sigMat.color.set(css('--signal'));M.red.color.set(css('--berry'));}
+applyTheme();
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+/* readouts */
+const rLevel=document.getElementById('rLevel'),rTemp=document.getElementById('rTemp'),rPh=document.getElementById('rPh'),rEc=document.getElementById('rEc'),rRh=document.getElementById('rRh');
+let roT=0;
+function readouts(t){rLevel.textContent=Math.round(level*100)+'%';rLevel.className=level<0.3?'warn':'';if(t-roT<1.5)return;roT=t;const temp=(dayOn?70.4:68.9)+Math.sin(t*0.13)*0.5;rTemp.textContent=temp.toFixed(1)+' °F';rTemp.className=temp>75?'bad':'ok';const ph=5.0+Math.sin(t*0.07)*0.15+(level<0.4?0.2:0);rPh.textContent=ph.toFixed(2);rPh.className=ph>5.5?'warn':'';const ec=620+Math.sin(t*0.05)*40+(level<0.4?160*(0.4-level)/0.2:0);rEc.textContent=Math.round(ec)+' ppm';rEc.className=ec>800?'warn':'';rRh.textContent=Math.round(68+Math.sin(t*0.11)*5)+'%';}
+
+/* ---------------- animation ---------------- */
+const clock=new THREE.Clock();
+const tmpM=new THREE.Matrix4(),tmpO=new THREE.Object3D();
+const bubAttr=bubGeo.getAttribute('position'),mistAttr=mistGeo.getAttribute('position');
+function frame(){
+ const dt=Math.min(clock.getDelta(),0.05),t=clock.getElapsedTime();
+ const S=STATES[state];stateT+=dt;
+ // water level easing
+ const rate=S.valve?0.11:(state==='drought'?0.075:0.3);
+ if(Math.abs(level-S.level)>0.001){const dir=Math.sign(S.level-level);level+=dir*rate*dt;if((dir>0&&level>S.level)||(dir<0&&level<S.level))level=S.level;}
+ const reached=Math.abs(level-S.level)<0.002;
+ if(state==='drought'){droughtDay=Math.min(14,Math.round((1-(level-0.2)/0.58)*14));capK.textContent='Drought · day '+droughtDay+' of 14';}
+ if(state==='refill'&&reached){capK.textContent='Refill · complete';}
+ // reservoir level
+ const resTarget=S.valve?0.56:0.72;resLevel+=(resTarget-resLevel)*Math.min(1,dt*(S.valve?0.25:0.6));
+ // fruit
+ if(state==='bloom'){const e=t-bloomStart;flowerAmt=THREE.MathUtils.clamp(e/2.5,0,1);fruitAmt=THREE.MathUtils.clamp((e-2.2)/4,0,1);setFruit(fruitAmt,flowerAmt);
+  M.panelLit.emissiveIntensity=dayOn?1.6+Math.max(0,1-e)*1.4:0;}
+ else if(state==='drought'||state==='drefill'||state==='sensing'||state==='refill'){if(fruitAmt>0||flowerAmt>0){fruitAmt=Math.max(0,fruitAmt-dt*0.6);flowerAmt=Math.max(0,flowerAmt-dt*0.6);setFruit(fruitAmt,flowerAmt);}}
+ // auto-play advance
+ if(playing){const needReach=S.valve||state==='drought';if(stateT>S.dur&&(!needReach||reached)){const i=SEQ.indexOf(state);if(i<SEQ.length-1)setState(SEQ[i+1],true);else{setPlaying(false);}}}
+ // geometry updates
+ const wh=Math.max(0.01,level*BH);water.scale.y=wh;water.position.y=wh/2;
+ const rh=Math.max(0.01,resLevel*RH);resWater.scale.y=rh;resWater.position.y=rh/2;
+ // float ball follows water near the top
+ floatS.children[1].position.y=THREE.MathUtils.clamp(wh-(BH+0.04),-0.12,-0.02);
+ // bubbles
+ const top=wh-0.005;for(let i=0;i<NB;i++){let y=bubAttr.getY(i)+bubV[i]*dt;const x=bubAttr.getX(i)+Math.sin(t*3+i)*0.0006;if(y>top){const p=stonePos[i%2];y=p.y+0.02;bubAttr.setX(i,p.x+(Math.random()-0.5)*0.05);bubAttr.setZ(i,p.z+(Math.random()-0.5)*0.05);}else bubAttr.setX(i,x);bubAttr.setY(i,y);}bubAttr.needsUpdate=true;
+ // mist
+ for(let i=0;i<NM;i++){mistT[i]+=dt*0.25;if(mistT[i]>1)mistT[i]-=1;const u=mistT[i];mistAttr.setXYZ(i,Math.sin(i*1.7+t*0.4)*0.08*u,u*0.5,Math.cos(i*2.3+t*0.3)*0.08*u);}mistAttr.needsUpdate=true;M.mist.opacity=0.2*(1-Math.min(1,Math.abs(Math.sin(t*0.2))*0.3));
+ // flow particles
+ flow.visible=S.valve;if(S.valve){for(let i=0;i<NFLOW;i++){const u=((i/NFLOW)+t*0.22)%1;feedCurve.getPointAt(u,tmpO.position);tmpO.scale.setScalar(0.8+0.3*Math.sin(u*40));tmpO.updateMatrix();flow.setMatrixAt(i,tmpO.matrix);}flow.instanceMatrix.needsUpdate=true;}
+ // ping
+ if(S.ping){const u=(t*0.9)%1;ping.scale.setScalar(1+u*8);ping.position.y=BH-0.02-u*(BH-0.02-wh);M.ping.opacity=(1-u)*0.9;}else M.ping.opacity=0;
+ // controller LED
+ M.led.emissiveIntensity=S.led==='busy'?(Math.sin(t*8)>0?1.6:0.2):1.2;M.led.color.set(S.led==='bloom'?0xd6559f:S.led==='busy'?0xe0962b:0x3e8e5a);M.led.emissive.copy(M.led.color);
+ // gentle leaf sway
+ tree.rotation.z=Math.sin(t*0.7)*0.004;tree.rotation.x=Math.cos(t*0.5)*0.004;
+ // camera
+ if(ctl.auto)ctl.theta+=dt*0.12;
+ ctl.target.lerp(goal.target,Math.min(1,dt*3));
+ applyCam();
+ renderer.render(scene,camera);
+ placeMarkers();readouts(t);
+ requestAnimationFrame(frame);
+}
+fit();applyCam();
+new ResizeObserver(()=>{fit();}).observe(stage);
+frame();
+})();
+</script>
