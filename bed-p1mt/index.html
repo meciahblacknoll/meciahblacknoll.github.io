@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Murphy Bed Build</title>
+<meta name="description" content="Buildable 3D model of Meciah's rev G.1 floor-pivot Murphy bed: exploded parts, build order, lift cycle, actuator loads, cut list, hardware, cost.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3EFE7; --bg-2:#EAE4D8; --surface:rgba(255,252,246,.88); --ink:#231E19; --ink-2:#5A5048; --ink-3:#8C8178;
+  --line:rgba(35,30,25,.12); --oak:#A86A2E; --oak-2:#C98A47; --cedar:#9C4F2B; --steel:#4F5E6E; --steel-2:#6F8196;
+  --accent:#B4552A; --ok:#3E7F4E; --warn:#C7891B; --bad:#B8362F; --open:#7B5CB8;
+  --scene-bg:#E8E2D6; --shadow:0 18px 50px -24px rgba(35,30,25,.38), 0 2px 6px -2px rgba(35,30,25,.12); --r:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130F; --bg-2:#1C1915; --surface:rgba(28,25,21,.9); --ink:#EEE8DE; --ink-2:#B5AB9E; --ink-3:#7F766C;
+    --line:rgba(238,232,222,.12); --oak:#D49A5A; --oak-2:#E2B37A; --cedar:#D27A51; --steel:#8FA0B3; --steel-2:#A9B8C9;
+    --accent:#E07A48; --ok:#6DB07E; --warn:#E3A93F; --bad:#E0574E; --open:#A98BE0;
+    --scene-bg:#1B1915; --shadow:0 18px 50px -24px rgba(0,0,0,.75), 0 2px 6px -2px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130F; --bg-2:#1C1915; --surface:rgba(28,25,21,.9); --ink:#EEE8DE; --ink-2:#B5AB9E; --ink-3:#7F766C;
+  --line:rgba(238,232,222,.12); --oak:#D49A5A; --oak-2:#E2B37A; --cedar:#D27A51; --steel:#8FA0B3; --steel-2:#A9B8C9;
+  --accent:#E07A48; --ok:#6DB07E; --warn:#E3A93F; --bad:#E0574E; --open:#A98BE0;
+  --scene-bg:#1B1915; --shadow:0 18px 50px -24px rgba(0,0,0,.75), 0 2px 6px -2px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.15;margin:0}
+
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 16px 10px;max-width:1280px;margin:0 auto;width:100%;flex-wrap:wrap}
+header.top h1{font-size:clamp(24px,2.6vw,30px)}
+header.top h1 i{font-style:italic;color:var(--oak)}
+header.top .sub{color:var(--ink-2);font-size:13px;margin:0}
+header.top .sub b{color:var(--ink);font-weight:500}
+
+.stage-wrap{padding:0 16px;max-width:1280px;margin:0 auto;width:100%}
+.stage{position:relative;height:min(78svh,820px);min-height:520px;border-radius:var(--r);overflow:hidden;background:var(--scene-bg);box-shadow:var(--shadow);border:1px solid var(--line)}
+canvas.gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.gl:active{cursor:grabbing}
+
+.chips{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;max-width:calc(100% - 24px)}
+.chips .row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;white-space:nowrap;flex:none;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink-2);backdrop-filter:blur(8px);transition:background .15s,color .15s}
+.chip[aria-pressed="true"]{color:var(--ink);background:var(--bg);border-color:var(--ink-3)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3)}
+.chip[aria-pressed="true"] .dot{background:var(--accent)}
+.chip.small{height:28px;padding:0 10px;font-size:12px}
+
+.readout{position:absolute;right:12px;top:12px;display:grid;grid-template-columns:auto auto;gap:2px 12px;padding:9px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px);font-size:11.5px;color:var(--ink-2);line-height:1.45;min-width:190px}
+.readout b{font-weight:500;color:var(--ink);font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;text-align:right}
+.readout b.warn{color:var(--warn)} .readout b.bad{color:var(--bad)} .readout b.ok{color:var(--ok)}
+.readout .hd{grid-column:1/-1;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:2px}
+@media(max-width:600px){.readout{display:none} .chips .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:8px} .chips .row::-webkit-scrollbar{display:none} .chips{max-width:calc(100% - 12px)} .stage .caption .d{max-height:4.3em;font-size:12.5px} .stage .caption{max-width:100%}}
+
+.marker{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid var(--line);font:500 11px/22px "JetBrains Mono",monospace;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.18);backdrop-filter:blur(6px);transition:transform .15s,background .15s,opacity .2s;will-change:transform;touch-action:manipulation}
+.marker::after{content:"";position:absolute;inset:-8px}
+.marker:hover{transform:translate(-50%,-50%) scale(1.15)}
+.marker.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.marker.open{background:var(--open);color:#fff;border-color:var(--open)}
+.marker.hide{opacity:0;pointer-events:none}
+.markers.hidden{display:none}
+
+.dock{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.caption{align-self:flex-start;max-width:min(560px,100%);padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.caption .k{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;flex-wrap:wrap}
+.caption .k .led{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.caption .k .led.busy{background:var(--warn);animation:led 1s infinite}
+.caption .k .led.room{background:var(--accent)}
+@keyframes led{0%,100%{opacity:1}50%{opacity:.3}}
+.caption .k .badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;letter-spacing:.06em}
+.caption .t{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:500;line-height:1.2;margin:2px 0 2px}
+.caption .d{font-size:13px;color:var(--ink-2);line-height:1.42;max-height:7.2em;overflow:auto}
+.caption .d b{color:var(--ink);font-weight:600}
+.caption .d .mono{color:var(--ink)}
+.caption .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.caption .meta span b{color:var(--ink-2);font-weight:500}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{height:32px;min-width:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:background .15s,color .15s}
+.seg button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.seg button.room{color:var(--accent)}
+.seg button.room[aria-current="true"]{background:var(--accent);color:#fff}
+.rbtn{height:38px;width:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.rbtn svg{width:14px;height:14px;fill:currentColor}
+.rbtn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.slider{display:flex;align-items:center;gap:10px;height:38px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px);flex:1;min-width:200px;position:relative}
+.slider label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.slider input{flex:1;accent-color:var(--accent);height:28px;margin:0;min-width:90px}
+.slider .v{font-family:"JetBrains Mono",monospace;font-size:12.5px;min-width:46px;text-align:right}
+.slider .tick{position:absolute;top:6px;width:2px;height:6px;background:var(--warn);border-radius:1px;pointer-events:none}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12.5px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:999px;pointer-events:none;transition:opacity .6s;white-space:nowrap;backdrop-filter:blur(6px)}
+
+.panel{position:absolute;right:12px;top:60px;bottom:120px;width:340px;max-width:calc(100% - 24px);border-radius:var(--r);background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);display:flex;flex-direction:column;transform:translateX(16px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s;z-index:5}
+.panel.open{transform:none;opacity:1;pointer-events:auto}
+.panel .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.panel .eyebrow{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--ink-3)}
+.panel .eyebrow.box{color:var(--oak)} .panel .eyebrow.deck{color:var(--cedar)} .panel .eyebrow.pivot,.panel .eyebrow.lift{color:var(--steel)} .panel .eyebrow.wall{color:var(--ink-2)} .panel .eyebrow.power{color:var(--warn)} .panel .eyebrow.open{color:var(--open)}
+.panel h2{font-size:20px;text-wrap:balance}
+.panel .x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.panel .x:hover{background:var(--line)}
+.panel .body{padding:12px 16px 16px;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.5}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;padding:10px 12px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);font-size:12.5px}
+.spec span{color:var(--ink-2)} .spec b{font-weight:500;color:var(--ink)}
+.spec b.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.04em}
+.pill.owned{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.free{background:color-mix(in srgb,var(--oak) 18%,transparent);color:var(--oak)}
+.pill.buy{background:color-mix(in srgb,var(--steel) 18%,transparent);color:var(--steel)}
+.pill.open{background:color-mix(in srgb,var(--open) 18%,transparent);color:var(--open)}
+.note{border-left:2px solid var(--accent);padding:2px 0 2px 10px;color:var(--ink-2);font-size:13px;margin:0}
+.note b{color:var(--ink);font-weight:600}
+.note.open{border-color:var(--open)}
+@media(max-width:600px){.panel{top:auto;bottom:12px;height:min(56%,420px);width:auto;left:12px;right:12px;transform:translateY(16px)} .panel.open{transform:none}}
+
+main{max-width:1280px;margin:0 auto;padding:22px 16px 48px;width:100%}
+.tabs{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--bg-2);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-bottom:18px;width:max-content;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+section[hidden]{display:none}
+section h2{font-size:22px;margin-bottom:4px}
+section .lead{color:var(--ink-2);font-size:14px;margin:0 0 14px;max-width:70ch}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;background:var(--bg-2);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--ink-3);font-size:12px;line-height:1.35;margin-top:2px}
+tr.group td{background:var(--bg-2);font-family:Fraunces,Georgia,serif;font-size:15px;color:var(--ink);padding-top:10px}
+tr.total td{font-weight:600;background:var(--bg-2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.card h3{font-size:16px;margin-bottom:4px}
+.card p{margin:0;color:var(--ink-2);font-size:13.5px}
+.card.open{border-left:3px solid var(--open)}
+.card.room{border-left:3px solid var(--accent)}
+.card .num{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+ol.order{padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px;margin:0}
+ol.order li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+ol.order li .n{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink-3);padding-top:2px}
+ol.order li b{display:block;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:16px;margin-bottom:2px}
+ol.order li p{margin:0;color:var(--ink-2);font-size:13.5px}
+ol.order li.room{border-left:3px solid var(--accent)}
+ol.order li .why{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.06em;margin-left:6px;vertical-align:middle}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0;font-size:12.5px;color:var(--ink-2)}
+footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;color:var(--ink-3);font-size:12.5px;line-height:1.5}
+@media print{.stage-wrap,header.top .sub,.tabs{display:none} section[hidden]{display:block} body{background:#fff;color:#000} .wrap{border:0} table{min-width:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Murphy Bed <i>Build</i></h1>
+  <p class="sub">Rev G.1 · 26 Nov 2026 · floor-pivot queen tray · room <b class="mono">127 × 154 × 108</b> · drag to orbit, pinch to zoom, two fingers to pan, tap a part</p>
+</header>
+
+<div class="stage-wrap">
+<div class="stage" id="stage">
+  <canvas class="gl" id="gl"></canvas>
+  <div class="markers" id="markers"></div>
+  <div class="chips">
+    <div class="row" id="modes">
+      <button class="chip" data-mode="assembled" aria-pressed="true"><span class="dot"></span>Assembled</button>
+      <button class="chip" data-mode="exploded" aria-pressed="false"><span class="dot"></span>Exploded</button>
+      <button class="chip" data-mode="build" aria-pressed="false"><span class="dot"></span>Build order</button>
+      <button class="chip" data-mode="lift" aria-pressed="false"><span class="dot"></span>Lift cycle</button>
+      <button class="chip" data-mode="cutaway" aria-pressed="false"><span class="dot"></span>Cutaway</button>
+    </div>
+    <div class="row">
+      <button class="chip small" id="roomBtn" aria-pressed="true"><span class="dot"></span><span id="roomLbl">Room: ghost</span></button>
+      <button class="chip small" id="lblBtn" aria-pressed="true"><span class="dot"></span>Numbers</button>
+      <button class="chip small" id="themeBtn" aria-pressed="false"><span class="dot"></span>Dark</button>
+    </div>
+  </div>
+  <div class="readout" id="readout">
+    <span class="hd">Actuators · live</span>
+    <span>Bed angle</span><b id="rAng">0°</b>
+    <span>Pin to pin</span><b id="rLen">42.4 in</b>
+    <span>Stroke used</span><b id="rStk">0.0 in</b>
+    <span>Load each</span><b id="rF">601 lb</b>
+    <span>Of 6000 N</span><b id="rPct">45 %</b>
+    <span>Mode</span><b id="rMode">tension</b>
+  </div>
+  <div class="hint" id="hint">drag to orbit · pinch to zoom · tap a number</div>
+
+  <aside class="panel" id="panel" aria-live="polite">
+    <div class="ph"><div><div class="eyebrow" id="pEye">Part</div><h2 id="pTitle">—</h2></div><button class="x" id="pClose" aria-label="Close">✕</button></div>
+    <div class="body" id="pBody"></div>
+  </aside>
+
+  <div class="dock">
+    <div class="caption" id="caption">
+      <div class="k"><span class="led" id="led"></span><span id="capK">Assembled</span></div>
+      <div class="t" id="capT">Rev G.1, bed down</div>
+      <div class="d" id="capD">A 63.5 × 83.5 × 9.25 in 2x10 box on two 1 in stubs 21 in from the drywall. The queen sits inside the rails on cedar slats; one OSB layer under the rails is the tray floor and, standing, the face.</div>
+      <div class="meta" id="capM"></div>
+    </div>
+    <div class="ctrl" id="ctrl"></div>
+  </div>
+</div>
+</div>
+
+<main>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" aria-selected="true" data-tab="cut">Cut list</button>
+    <button role="tab" aria-selected="false" data-tab="hw">Hardware</button>
+    <button role="tab" aria-selected="false" data-tab="cost">Cost</button>
+    <button role="tab" aria-selected="false" data-tab="kin">Kinematics</button>
+    <button role="tab" aria-selected="false" data-tab="order">Build order</button>
+    <button role="tab" aria-selected="false" data-tab="open">Open questions</button>
+  </div>
+
+  <section id="tab-cut">
+    <h2>Cut list</h2>
+    <p class="lead">Every wood, sheet and steel piece in the bed, by stock. <span class="pill owned">owned</span> is already in Meciah's pile, <span class="pill free">free</span> comes from the pergola/deck tear-out or the cull cart, <span class="pill buy">buy</span> must be bought. Numbers in the first column match the 3D model.</p>
+    <div class="wrap"><table id="cutTable"><thead><tr><th>#</th><th>Part</th><th class="n">Qty</th><th>Cut size</th><th>Stock</th><th>Source</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+    <div class="legend"><span>Stock summary:</span><span><b>3</b> × 2x10 × 12 ft new (83.5 + 60.5 = 144 exactly, so the third board covers kerf, a bad end and the four pad layers)</span><span><b>7</b> × 2x6 × 8 ft free (2 uprights, 5 sleepers; arms from the sleeper offcuts)</span><span><b>2</b> × 7/16 OSB 4×8</span><span><b>14</b> cedar 1x8 × 4 ft owned</span><span><b>2</b> straight 2x4 × 8 ft + <b>60 in</b> of 2x4 owned</span><span>one steel bed frame</span></div>
+  </section>
+
+  <section id="tab-hw" hidden>
+    <h2>Fastener and hardware schedule</h2>
+    <p class="lead">Priced live at Home Depot S OKC, Amazon and eBay on 26–27 Nov 2026. "Boxed" is the pack the website sells; "bins" is loose from the hardware aisle or reclaimed. Where the piece goes is in the last column.</p>
+    <div class="wrap"><table id="hwTable"><thead><tr><th>Item</th><th class="n">Need</th><th>Where it goes</th><th class="n">Boxed</th><th class="n">Bins</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="tab-cost" hidden>
+    <h2>Cost rollup</h2>
+    <p class="lead">Three honest columns. <b>Online</b> is everything bought boxed as the websites sell it. <b>Sensible</b> is the normal trip: bins for small hardware, Marketplace lumber, the actuator pair at the 27 Nov promo. <b>Floor</b> is every free or reclaimed line landing at once, which is luck, not a plan. Price is the go/no-go, so the totals are the ones verified in the session; the floor column's line items were never itemised in the sources and are not invented here.</p>
+    <div class="wrap"><table id="costTable"><thead><tr><th>Line</th><th class="n">Online</th><th class="n">Sensible</th><th class="n">Floor</th></tr></thead><tbody></tbody></table></div>
+    <p class="lead" style="margin-top:12px">Dead numbers you may still see elsewhere: $250–280 (relied on an $80 hardware line that prices at $190 and a free ATX supply that was withdrawn), $440/$340 (before the actuator promo), $465 (before the promo and the bins pass). Rev F all-new was $514 for comparison.</p>
+  </section>
+
+  <section id="tab-kin" hidden>
+    <h2>Actuator kinematics</h2>
+    <p class="lead">Anchor pin on each upright's inner face <span class="mono">10.5 in</span> behind and <span class="mono">36 in</span> above the axle; box pin <span class="mono">12 in</span> out from the axle at axle height on the end rail. The same three numbers live in <span class="mono">sim/actuator_geom.txt</span> and drove the clean actuator clash sweep on 17 Nov. Bed weight <span class="mono">308 lb</span> (box plus queen and topper), centre of gravity <span class="mono">39.75 in</span> out from the axle; its height is set so gravity goes over-center at about <span class="mono">84°</span>, the figure the session quoted. Rating <span class="mono">6000 N = 1,349 lb</span>.</p>
+    <div class="cards" style="margin-bottom:14px">
+      <div class="card"><div class="num">STROKE</div><h3 class="mono">42.4 → 26.2 in</h3><p>16.3 in of travel inside the 18 in (450 mm) stroke, 25.7 in retracted to 43.3 in extended: about 0.5 in spare each end. A 16 in unit does not fit; a 20 in unit needs the anchors moved.</p></div>
+      <div class="card"><div class="num">DIRECTION</div><h3>Lift is the retract stroke</h3><p>The anchor is high and behind, the pin low and out, so raising the bed shortens the actuator: the lifting load is <b>tension</b>, not push. Past over-center the actuator extends against the lean and holds the bed off the wall in compression. The session called the ~600 lb figure "push"; the geometry says pull. Same magnitude, worth knowing when you read the listing's push/pull ratings.</p></div>
+      <div class="card"><div class="num">PEAK</div><h3 class="mono" id="kPeak">601 lb each at 0°</h3><p>Force is highest at the very start, flat on the floor, where gravity's lever arm is longest and the actuator's is shortest, then falls the whole way up. There is no mid-swing surprise.</p></div>
+      <div class="card"><div class="num">OVER-CENTER</div><h3 class="mono" id="kOver">84.0°</h3><p>Past this angle gravity leans the box into the wall. The actuator load flips sign (compression) and stays small; the keeper arms and stop blocks take the lean, the hasps lock it, the actuators are self-locking so a power cut leaves it where it is.</p></div>
+      <div class="card"><div class="num">TIME</div><h3 class="mono">≈ 92 s</h3><p>414 mm of travel at 4.5 mm/s. The bed moves slowest in angle near the bottom and fastest near the top, because the same inch of stroke turns the box further as it stands up.</p></div>
+      <div class="card"><div class="num">REACTIONS AT 0°</div><h3 class="mono" id="kReact">—</h3><p>Computed from the same geometry. The tabs pull toward the room and down on the uprights; the box pin pulls up on the end rail; the pivot sees uplift, which is why the pads are Tapcon-anchored, not just bearing. The session's rev F figure was "~570 lb uplift + 275 lb toward the wall per side"; treat both as the order of magnitude and bolt accordingly.</p></div>
+    </div>
+    <div class="wrap"><table id="kinTable"><thead><tr><th class="n">Angle</th><th class="n">Pin to pin</th><th class="n">Stroke used</th><th class="n">Gravity torque</th><th class="n">Actuator arm</th><th class="n">Load each</th><th class="n">Of rating</th><th>Mode</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="tab-order" hidden>
+    <h2>Build order, and why</h2>
+    <p class="lead">A 63.5 × 83.5 box cannot be flipped end over end under a 108 in ceiling in a 127 in room, and the standing bed reaches 85.9 in. So the box is built right side up in its final spot, lifted bare, and skinned while it stands. Steps marked <span class="why">room forces this</span> exist only because of that. The same sequence is animated under <b>Build order</b> above.</p>
+    <ol class="order" id="orderList"></ol>
+  </section>
+
+  <section id="tab-open" hidden>
+    <h2>Open questions</h2>
+    <p class="lead">Things the sources never settled. They are drawn in the model as <span class="pill open">?</span> markers or as guesses labelled as guesses, never as measured facts.</p>
+    <div class="cards" id="openCards"></div>
+    <h2 style="margin-top:26px;font-size:18px">Where the older files disagree with this model</h2>
+    <p class="lead">Found while cross-reading <span class="mono">build3d_g.html</span>, <span class="mono">sourcing_g.html</span>, the room model and the session. This model follows the latest statement in each case.</p>
+    <div class="cards" id="staleCards"></div>
+  </section>
+</main>
+<footer>Geometry from the rev G.1 room and build models and <span class="mono">sim/check_bed.py</span> / <span class="mono">check_actuator.py</span>; prices from the 26–27 Nov 2026 live reads. Loads are quasi-static from the same planar torque balance the checker uses, with an estimated centre-of-gravity height. The whiteboard is drawn full height and fades with its wall. Nothing here replaces the tape: confirm studs, slab, outlets and the 127 in wall before the first cut.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* ---------- geometry constants (rev G.1, inches; plan x right, y into the room toward the rear wall, z up) ---------- */
+const R={X:127,Y:154,Z:108};
+const boxAlong=63.5, boxOut=83.5, boxH=9.25, gap=3, upT=1.5, upD=5.5, padH=3.0;
+const bedX0=(R.X-boxAlong)/2;              // 31.75
+const ledgY=R.Y-1.5, upY0=ledgY-upD;       // ledgers 1.5 thick on the drywall; uprights against them
+const axY=R.Y-21, axZ=padH+1.44, axIn=2.0, axUp=axZ-0.5;   // axle 21 in from the drywall, 4.44 above the slab, 3.94 up the rail, 2 in in from the end
+const xUpL=bedX0-gap-upT, xUpR=bedX0+boxAlong+gap;
+const pbXL=bedX0-1.1-1.5, pbXR=bedX0+boxAlong+1.1;
+const padXL=pbXL+1.5-10, padXR=pbXR;
+const actBack=10.5, actUp=36, actOut=12;
+const actX=[bedX0-1.5, bedX0+boxAlong+1.5];
+const OVER=84.0, W=308, cgOut=boxOut/2-axIn, cgUp=cgOut*Math.tan((90-OVER)*Math.PI/180);
+const RATING=1349;   // 6000 N in lbf
+const L0=Math.hypot(12+10.5,36), L90=Math.hypot(10.5,36-12);
+
+function kin(deg){ const t=deg*Math.PI/180; const Bo=actOut*Math.cos(t), Bu=actOut*Math.sin(t); const Ao=-actBack, Au=actUp;
+  const dx=Ao-Bo, dy=Au-Bu, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+  const arm=Bo*uy-Bu*ux;                                   // lever arm of the actuator line about the axle
+  const Tg=W*(cgOut*Math.cos(t)-cgUp*Math.sin(t));         // lb-in, positive = toward the floor
+  const F=Tg/(2*arm);                                      // per actuator; positive = tension (pulling pin toward anchor)
+  return {L,stroke:L0-L,arm,Tg,F,ux,uy}; }
+
+/* ---------- renderer / scene ---------- */
+const P=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const canvas=document.getElementById('gl'), stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.96;
+renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,2,3000);
+const dark=()=>{const t=document.documentElement.getAttribute('data-theme'); return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);};
+function sceneBg(){ scene.background=new THREE.Color(dark()?0x1b1915:0xe8e2d6); scene.fog=null; }
+
+/* ---------- materials: warm woods, cool hardware ---------- */
+function woodTex(base,dark,w=512,h=512,streak=0.045){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=2){g.globalAlpha=0.04+0.12*Math.abs(Math.sin(y*streak)+0.4*Math.sin(y*0.17)+0.2*Math.sin(y*0.61));g.fillStyle=dark;g.fillRect(0,y,w,1+Math.random()*2);}
+  g.globalAlpha=0.07; for(let i=0;i<60;i++){g.fillStyle=dark;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,2+Math.random()*4,10+Math.random()*30,0,0,Math.PI*2);g.fill();}
+  g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
+function flakeTex(base,w=512){const c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,w);
+  for(let i=0;i<2600;i++){g.fillStyle=`rgba(${60+Math.random()*80|0},${40+Math.random()*50|0},${20+Math.random()*20|0},${0.12+Math.random()*0.25})`;g.save();g.translate(Math.random()*w,Math.random()*w);g.rotate(Math.random()*Math.PI);g.fillRect(-6-Math.random()*14,-2-Math.random()*3,12+Math.random()*28,4+Math.random()*6);g.restore();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;}
+function noiseTex(base,grain,w=256){const c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,w);for(let i=0;i<w*w*0.3;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*grain})`;g.fillRect(Math.random()*w,Math.random()*w,1,1);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return t;}
+const std=o=>new THREE.MeshStandardMaterial(o);
+const M={
+  pine:std({map:woodTex('#c28f55','#6e3f16'),roughness:.78}),                 // new SYP 2x10 rails
+  pine2:std({map:woodTex('#a6855a','#5a4028',512,512,0.06),roughness:.9}),    // reclaimed 2x6
+  fir:std({map:woodTex('#977750','#4e361e',512,512,0.05),roughness:.95}),    // his old 2x4s
+  cedar:std({map:woodTex('#a85a31','#5c2a12',512,512,0.05),roughness:.75}),
+  osb:std({map:flakeTex('#b99a63'),roughness:.9}),
+  steel:std({color:0x56626f,roughness:.42,metalness:.65}),
+  zinc:std({color:0xb3bbc3,roughness:.35,metalness:.8}),
+  black:std({color:0x24282c,roughness:.6,metalness:.2}),
+  rubber:std({color:0x1b1b1b,roughness:.95}),
+  matt:std({color:0xe4ded2,roughness:.95}),
+  topper:std({color:0xf7f4ec,roughness:1}),
+  strap:std({color:0x2c4d7f,roughness:.8}),
+  carpet:std({map:noiseTex('#a89b86',0.25),roughness:1}),
+  wall:std({color:0xe2dcd0,roughness:1,transparent:true,opacity:0.4,depthWrite:false}),
+  wallSolid:std({color:0xe9e4d9,roughness:1}),
+  board:std({color:0xf8f8f5,roughness:.35,transparent:true,opacity:0.4,depthWrite:false}),
+  trim:std({color:0x5a4030,roughness:.8,transparent:true,opacity:0.4,depthWrite:false}),
+  glass:std({color:0xcfe3ea,roughness:.1,metalness:.1,transparent:true,opacity:0.4,depthWrite:false}),
+  chalk:new THREE.LineBasicMaterial({color:0x3b6ea8}),
+  arc:new THREE.LineDashedMaterial({color:0xb4552a,dashSize:2,gapSize:1.5}),
+  ghost:std({color:0xe07a48,emissive:0xe07a48,emissiveIntensity:.35,transparent:true,opacity:.38,depthWrite:false}),
+  hole:std({color:0x111111,roughness:1}),
+};
+const roomMats=[M.wall,M.board,M.trim,M.glass];
+function shadowMesh(geo,mat){const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;return m;}
+function pbox(parent,x,y,z,dx,dy,dz,mat,pid){const m=shadowMesh(new THREE.BoxGeometry(dx,dz,dy),mat);m.position.copy(P(x+dx/2,y+dy/2,z+dz/2));if(pid)m.userData.pid=pid;parent.add(m);return m;}
+
+/* ---------- lights ---------- */
+const hemi=new THREE.HemisphereLight(0xfff6ea,0x5e564c,0.42); scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff1dd,1.0); key.position.copy(P(-120,-40,230)); key.target.position.copy(P(63,100,30)); scene.add(key,key.target);
+key.castShadow=true; key.shadow.mapSize.set(2048,2048); const sc=key.shadow.camera; sc.left=-170;sc.right=170;sc.top=170;sc.bottom=-170;sc.near=20;sc.far=900; key.shadow.bias=-0.0006; key.shadow.radius=3;
+const fill=new THREE.DirectionalLight(0xdbe6ff,0.28); fill.position.copy(P(260,40,120)); scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffe2c2,0.25); rim.position.copy(P(60,-200,60)); scene.add(rim);
+
+/* ---------- room shell ---------- */
+const room=new THREE.Group(); scene.add(room);
+const floor=shadowMesh(new THREE.PlaneGeometry(R.X+80,R.Y+80),M.carpet); floor.rotation.x=-Math.PI/2; floor.position.copy(P(R.X/2,R.Y/2,0)); floor.castShadow=false; scene.add(floor);
+const walls=new THREE.Group(); room.add(walls);
+const wT=0.6;
+// rear wall (drywall the ledgers lag into) — kept more opaque than the others so the ledgers read against it
+const wRear=new THREE.Group(), wLeft=new THREE.Group(), wRight=new THREE.Group(), wEntry=new THREE.Group(); walls.add(wRear,wLeft,wRight,wEntry);
+pbox(wRear,0,R.Y,0,R.X,wT,R.Z,M.wall).castShadow=false;
+// left (bathroom) wall with its door and the FULL-HEIGHT whiteboard as part of the wall group
+pbox(wLeft,-wT,0,0,wT,R.Y,R.Z,M.wall).castShadow=false;
+pbox(wLeft,-wT-0.2,46.25,0,wT,27.5,81.25,M.trim).castShadow=false;                 // bathroom door leaf, swings out
+pbox(wLeft,-0.4,79,10,0.8,36,98,M.board).castShadow=false;                          // whiteboard: ~36 wide, 10 in off the floor to the ceiling, fades with the wall
+// right wall with closet door and window
+pbox(wRight,R.X,0,0,wT,R.Y,R.Z,M.wall).castShadow=false;
+pbox(wRight,R.X-0.2,24.75,0,wT,24,81.25,M.trim).castShadow=false;
+pbox(wRight,R.X-0.2,105,R.Z-8-70.5,wT,35,70.5,M.glass).castShadow=false;
+// entry wall with the door
+pbox(wEntry,0,-wT,0,R.X,wT,R.Z,M.wall).castShadow=false;
+pbox(wEntry,3.25,-wT-0.2,0,27.5,wT,81.25,M.trim).castShadow=false;
+function cullWalls(){ const c=camera.position; wEntry.visible=!(c.z>0); wRear.visible=!(c.z<-R.Y); wLeft.visible=!(c.x<0); wRight.visible=!(c.x>R.X); }   // a wall between the camera and the bed is dropped, so the model is never seen through a tinted pane
+// stud guesses behind the rear wall, 16 in from the left wall (a guess until marked)
+const studs=new THREE.Group(); walls.add(studs); for(let x=16;x<R.X;x+=16) pbox(studs,x-0.75,R.Y+wT,0,1.5,3.5,R.Z,M.trim).castShadow=false;
+
+/* ---------- parts registry ---------- */
+const parts={}, ORDER=[];
+function part(id,o){ const g=new THREE.Group(); g.userData.id=id; o.build(g); (o.space==='bed'?bed:scene).add(g); g.userData.final=g.position.clone(); g.userData.explode=new THREE.Vector3(...o.explode); g.traverse(m=>{ if(m.isMesh){ m.userData.pid=id; m.userData.mat=m.material; } }); parts[id]=Object.assign({g,id},o); ORDER.push(id); return g; }
+
+/* swinging frame: pivot at the axle, bed local x along, y up, z out */
+const pivot=new THREE.Group(); pivot.position.copy(P(bedX0,axY,axZ)); scene.add(pivot);
+const bed=new THREE.Group(); bed.position.set(0,-axUp,-axIn); pivot.add(bed);
+function bbox(g,x,y,z,dx,dy,dz,mat){const m=shadowMesh(new THREE.BoxGeometry(dx,dy,dz),mat);m.position.set(x+dx/2,y+dy/2,z+dz/2);g.add(m);return m;}
+function prism(g,pts,x0,len,mat){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false});const m=shadowMesh(geo,mat);m.rotation.y=-Math.PI/2;m.position.x=x0+len;g.add(m);return m;}   // profile in (out z, up y), extruded along x
+function hole(g,pos,axis,d,len){const h=new THREE.Mesh(new THREE.CylinderGeometry(d/2,d/2,len,16),M.hole);h.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...axis).normalize());h.position.set(...pos);g.add(h);return h;}
+const bevA=1.0, bevB=0.38;
+const endRail=[[0,bevA],[axIn,bevB],[axIn,0],[boxOut,0],[boxOut,boxH],[0,boxH]];
+const wallRail=[[0,bevA],[1.5,bevA-(bevA-bevB)*1.5/axIn],[1.5,boxH],[0,boxH]];
+
+// ---- BOX ----
+part('railL',{n:1,cat:'box',name:'End rail, left',space:'bed',explode:[-16,0,0],qty:1,size:'2x10 × 83.5 in',stock:'buy',src:'new 2x10 × 12 ft, Newalla FB 4632526520303579, $15',cost:'$15 of $45',step:6,
+  role:'One of the two long sides of the box. It carries the flange bearing, the axle hole and the actuator pin, so it is the one stick that must be new and straight: 2x8 is the minimum (2x6 breaks out the upper flange bolt), 2x10 preferred.',
+  notes:'1-1/16 in axle hole 2 in from the wall-side end, 3-15/16 in up. Two 1/2 in flange-bolt holes at 2 and 5-7/8 in up. Relief bevel on the wall-side bottom corner: 1 in up the end face to 3/8 in at 2 in in (a chord inside the 3.57 in clearance circle).',
+  build:g=>{ prism(g,endRail,0,1.5,M.pine); hole(g,[0.75,axUp,axIn],[1,0,0],1.0625,1.7); for(const u of [axUp-1.95,axUp+1.95]) hole(g,[0.75,u,axIn],[1,0,0],0.5,1.7); }});
+part('railR',{n:2,cat:'box',name:'End rail, right',space:'bed',explode:[16,0,0],qty:1,size:'2x10 × 83.5 in',stock:'buy',src:'same board as the left rail',cost:'$15 of $45',step:6,
+  role:'Mirror of the left end rail. Same axle hole, flange bolts, bevel and actuator angle.',notes:'Cut both end rails first and finish them on sawhorses before the frame goes together on the carpet.',
+  build:g=>{ prism(g,endRail,boxAlong-1.5,1.5,M.pine); hole(g,[boxAlong-0.75,axUp,axIn],[1,0,0],1.0625,1.7); for(const u of [axUp-1.95,axUp+1.95]) hole(g,[boxAlong-0.75,u,axIn],[1,0,0],0.5,1.7); }});
+part('railW',{n:3,cat:'box',name:'Wall rail',space:'bed',explode:[0,0,-16],qty:1,size:'2x10 × 60.5 in',stock:'buy',src:'offcut of the 12 ft 2x10 (83.5 + 60.5 = 144)',cost:'in the $45',step:6,
+  role:'The head-end rail, nearest the drywall when the bed is down. Its bottom outer edge is ripped with the same relief bevel so the corner clears the carpet through the whole swing.',notes:'Three strap-eye holes in the top at 14, 32 and 50 in from the left end.',
+  build:g=>{ prism(g,wallRail,1.5,boxAlong-3,M.pine); }});
+part('railF',{n:4,cat:'box',name:'Far rail',space:'bed',explode:[0,0,16],qty:1,size:'2x10 × 60.5 in',stock:'buy',src:'offcut of the second 12 ft 2x10',cost:'in the $45',step:6,
+  role:'The foot-end rail. With the mattress inside, 3 in of this rail stands above the slats and is the rim that keeps the mattress in; the straps are only a backup.',notes:'Three strap-eye holes at 14, 32 and 50 in. Glue and three 3 in structural screws per corner.',
+  build:g=>{ bbox(g,1.5,0,boxOut-1.5,boxAlong-3,boxH,1.5,M.pine); for(const x of [14,32,50]) hole(g,[x,boxH-0.5,boxOut-0.75],[0,1,0],0.5,1.2); }});
+part('gussets',{n:5,cat:'box',name:'Corner gussets',space:'bed',explode:[0,-9,0],qty:4,size:'2x4 × 15 in, 45° ends',stock:'owned',src:"Meciah's old 2x4s, any dry piece",cost:'$0',step:6,
+  role:'Flat across each bottom corner, glued and screwed. The bare frame is lifted to vertical before the sheet goes on, and a plain rectangle on two pins racks; the gussets stop that. After the sheet is on they do little.',notes:'Only matter for the first lift. Keep them under the sheet so they never show.',
+  build:g=>{ for(const [cx,cz,rot] of [[1.5,1.5,-Math.PI/4],[boxAlong-1.5,1.5,Math.PI/4],[1.5,boxOut-1.5,Math.PI/4],[boxAlong-1.5,boxOut-1.5,-Math.PI/4]]){ const m=shadowMesh(new THREE.BoxGeometry(15,1.5,3.5),M.fir); m.rotation.y=rot; m.position.set(cx+(cx<40?5.3:-5.3),0.75,cz+(cz<40?5.3:-5.3)); g.add(m);} }});
+part('osb',{n:6,cat:'box',name:'OSB tray floor / face',space:'bed',explode:[0,-20,0],qty:'1 layer, 2 pieces',size:'7/16 in × 48 × 81.5 and 15.5 × 81.5',stock:'buy',src:'two 7/16 OSB 4×8 at $10, FB 1070002889179463',cost:'$20',step:9,
+  role:'One layer of OSB screwed under the rails. Bed down, it is the floor of the tray the sleepers stand on. Bed up, it is the room-facing face, filled and primed. There is no second sheet in rev G.',
+  notes:'Held back 2 in from the wall-side edge so the bevel strip stays bare. Two pieces because the box is 63.5 wide and a sheet is 48: a 48 in piece and a 15.5 in strip from the second sheet, seam filled. Goes on while the frame stands, 1-5/8 in screws every 6 in plus construction adhesive. The sources say "one sheet" for the single layer and buy two sheets for it: both are true.',
+  build:g=>{ bbox(g,0,-0.44,axIn,48,0.44,boxOut-axIn,M.osb); bbox(g,48,-0.44,axIn,boxAlong-48,0.44,boxOut-axIn,M.osb); }});
+// ---- DECK ----
+part('sleepers',{n:7,cat:'deck',name:'Sleepers',space:'bed',explode:[0,13,0],qty:5,size:'2x6 × 60.5 in, on edge',stock:'free',src:'pergola/deck tear-out pile, FB 28924434203905054 (or the $4 SYP lot)',cost:'$0–20',step:10,
+  role:'Five 2x6 on edge running ACROSS the box at 1.5, 21, 40.5, 60 and 80.5 in from the wall rail. They are not beams: they stand on the sheet and bear straight down into the floor, so any dry 1.5 in scrap works.',
+  notes:'Rev G.1 turned them to run across (26 Nov) so the 4 ft cedar planks could be the slats. Screw down into the sheet every 12 in, toe-screw the ends into the end rails.',
+  build:g=>{ for(const z of [1.5,21.0,40.5,60.0,80.5]) bbox(g,1.5,0,z,boxAlong-3,5.5,1.5,M.pine2); }});
+part('slats',{n:8,cat:'deck',name:'Cedar slats',space:'bed',explode:[0,27,0],qty:14,size:'cedar 1x8 × 40 in',stock:'owned',src:"Meciah's cedar 1x8 × 4 ft planks",cost:'$0',step:10,
+  role:'Seven rows across the 60.5 in, each row two 40 in pieces running out from the wall and meeting on the middle sleeper. 7-1/4 in wide with 1-1/2 in gaps. Slat top at 6-1/4 in; the rails stand 3 in proud all round.',notes:'One screw into every sleeper. Replaced the ten fence pickets, which came off the sourcing list.',
+  build:g=>{ for(let i=0;i<7;i++){ const x=1.5+i*(7.25+1.54); bbox(g,x,5.5,1.5,7.25,0.75,39.75,M.cedar); bbox(g,x,5.5,41.25,7.25,0.75,40.75,M.cedar);} }});
+part('eyes',{n:9,cat:'deck',name:'Strap eyes and cam straps',space:'bed',explode:[0,46,0],qty:'6 eyes, 3 straps',size:'3/8 eye lag screws; 1 in × 6 ft cam straps 400 lb',stock:'buy',src:'Prime-Line 10-pack $11.03; Keeper straps or three Harbor Freight singles',cost:'$11.03 + ~$12',step:12,
+  role:'Three straps wall rail to far rail over the mattress. With the 3 in rim they are a backup, not the retention. Snug after the mattress is in; unclip nothing to lower, they ride with the bed.',notes:'Eyes at 14, 32 and 50 in along both the wall rail and the far rail tops.',
+  build:g=>{ for(const x of [14,32,50]) for(const z of [0.75,boxOut-0.75]){ const e=shadowMesh(new THREE.TorusGeometry(0.6,0.14,8,16),M.zinc); e.rotation.x=Math.PI/2; e.position.set(x,boxH+0.6,z); g.add(e);} const mu=6.25+10; for(const x of [14,32,50]){ bbox(g,x-0.5,mu+0.05,0.75,1,0.15,boxOut-1.5,M.strap); bbox(g,x-0.5,boxH,0.75,1,mu-boxH,0.15,M.strap); bbox(g,x-0.5,boxH,boxOut-0.9,1,mu-boxH,0.15,M.strap);} }});
+part('mattress',{n:10,cat:'deck',name:'Queen mattress and topper',space:'bed',explode:[0,46,0],qty:1,size:'60 × 80 × 8 in + 2 in topper',stock:'owned',src:'his existing queen, head to the wall',cost:'$0',step:12,
+  role:'Drops inside the rails onto the slats, long side running out from the wall. Sleep height about 17 in. Box plus mattress about 308 lb, which is the number every actuator figure comes from.',notes:'Blue comforter in the room model; pillows against the wall rail, no headboard in this version.',
+  build:g=>{ const mu=6.25; bbox(g,1.75,mu,1.75,boxAlong-3.5,8,80,M.matt); bbox(g,1.75,mu+8,1.75,boxAlong-3.5,2,80,M.topper); }});
+// ---- PIVOT (bed side) ----
+part('flanges',{n:11,cat:'pivot',name:'Flange bearings and stubs',space:'bed',explode:[0,0,0],qty:'2 + 2',size:'UCFL205-16 2-bolt flange; 1 in × 6 in cold-rolled stub',stock:'buy',src:'Amazon B07QMDRLHC $19.69 pair; eBay 204252152276 bar $12.17 + $10 ship, or a steel-yard drop',cost:'$19.69 + ~$22',step:7,
+  role:'A UCFL205 on each end rail over the axle hole, lobes VERTICAL so the bolts land at 2 and 5-7/8 in up with 1.6 in of wood all round, 1/4 in backer plate inside. The 1 in stub slides in from outside through pillow block and flange, 1.5 in into the rail, set screws on filed flats.',
+  notes:'1 in stubs are safety factor 6; 3/4 in was 2.5 and was rejected. The pivot sees about 1,000 lb at the worst moment.',
+  build:g=>{ for(const x of [-1.1,boxAlong]){ bbox(g,x,axUp-2.55,axIn-1.3,1.1,5.1,2.6,M.steel); } for(const x of [1.5,boxAlong-1.75]) bbox(g,x,axUp-3,axIn-1.5,0.25,6,3,M.zinc); for(const x of [-2.7,boxAlong-1.3]){ const s=shadowMesh(new THREE.CylinderGeometry(0.5,0.5,6,18),M.zinc); s.rotation.z=Math.PI/2; s.position.set(x+1.5,axUp,axIn); g.add(s);} }});
+part('angles',{n:12,cat:'lift',name:'Actuator box angles',space:'bed',explode:[0,0,0],qty:2,size:'steel angle ~8 in with a 1/2 in clevis pin',stock:'free',src:'cut from a $10–25 Marketplace bed frame (1-1/2 × 1-1/2 × 1/8 angle)',cost:'in the $15 steel line',step:7,
+  role:'Bolted to each end rail\'s outer face with the pin 12 in out from the axle at axle height, through-bolted with a backer plate inside. The lower end of each actuator pins here.',
+  notes:'The tutorial says 1/4 in steel; the sourcing page cuts everything from 1/8 in bed-frame angle. Decide before cutting; 1/8 angle doubled or a 1/4 plate are both fine for a 600 lb pin load, a single 1/8 strip is marginal.',
+  build:g=>{ for(const x of [-1.5,boxAlong]){ bbox(g,x,axUp-2,axIn+actOut-2,1.5,4,4,M.steel); const pin=shadowMesh(new THREE.CylinderGeometry(0.3,0.3,2.4,10),M.zinc); pin.rotation.z=Math.PI/2; pin.position.set(x<0?x-0.4:x+1.9,axUp,axIn+actOut); g.add(pin);} }});
+
+// ---- WALL / FIXED ----
+const ex=(x,y,z)=>[x,z,-y];   // explode vector in plan dirs → three
+part('ledgers',{n:13,cat:'wall',name:'Ledgers',space:'world',explode:ex(0,14,0),qty:2,size:'2x4 × 96 in',stock:'owned',src:"Meciah's two straightest old 2x4s (or pieces spanning at least three studs)",cost:'$0 + $18.23 lags',step:1,
+  role:'Two 2x4 lagged flat to the rear wall with the top edges at 49.5 and 87.5 in, centred 15.75 to 111.75 in. One 3/8 × 4 lag pilot-drilled into every stud. Because the uprights bolt to these and not to the studs, nothing about the box depends on where the studs fall.',
+  notes:'If an outlet sits behind a ledger, notch the ledger around it, never cover it. Receptacle positions on this wall were never measured.',
+  build:g=>{ for(const z of [46,84]) pbox(g,15.75,ledgY,z,96,1.5,3.5,M.fir); }});
+part('uprights',{n:14,cat:'wall',name:'Uprights',space:'world',explode:ex(0,0,0),qty:2,size:'2x6 × 90 in',stock:'free',src:'pergola pile or the $4 SYP lot',cost:'$0–8',step:2,
+  role:'Stand on edge against the ledgers, tight to the floor, inner faces 72.5 in apart (3 in gap each side of the box). Two 1/2 in carriage bolts per ledger per upright. They carry the actuator anchor tabs, the keeper arms, the power supply and the switch.',notes:'Plumb in both directions; the 3 in gap has no slack to give.',
+  build:g=>{ for(const x of [xUpL,xUpR]) pbox(g,x,upY0,0,upT,upD,90,M.pine2); }});
+// explode uprights sideways individually
+part('pads',{n:15,cat:'pivot',name:'Slab pads',space:'world',explode:ex(0,-18,0),qty:'2 (4 layers)',size:'two 2x8/2x10 × 10 in glued and screwed, 3 in tall',stock:'free',src:'offcuts of the third 2x10',cost:'$0 + $18.97 Tapcons',step:3,
+  role:'The pillow blocks sit on these, 21 in from the drywall on the chalk line, ending flush with the pillow blocks so nothing is under the box end. Carpet and pad cut away so they sit on bare slab. Six 1/4 × 4 Tapcons per pad, 1-3/4 in into concrete.',
+  notes:'The pads are in UPLIFT, not just bearing: the actuators pull the box up at the pins. Tap the slab for post-tension first; if it is post-tensioned, the fallback is 1/4 in angle brackets off the uprights (about $20 more, less rigid).',
+  build:g=>{ for(const x of [padXL,padXR]){ pbox(g,x,axY-3.625,0,10,7.25,1.5,M.pine); pbox(g,x,axY-3.625,1.5,10,7.25,1.5,M.pine); for(const dx of [1.5,5,8.5]) for(const dy of [-2.4,2.4]){ const t=shadowMesh(new THREE.CylinderGeometry(0.28,0.28,0.3,10),M.zinc); t.position.copy(P(x+dx,axY+dy,padH+0.1)); g.add(t);} } }});
+part('pillows',{n:16,cat:'pivot',name:'Pillow blocks',space:'world',explode:ex(0,-18,8),qty:2,size:'UCP205-16, 1 in bore',stock:'buy',src:'Amazon B07MWGF35D $19.95 pair',cost:'$19.95',step:4,
+  role:'Bolted to each pad with the bore centred on the chalk line, 1.1 in outside where the box end will be, 4.44 in above the slab. A string through both bores must be level and parallel to the wall or the stubs bind.',notes:'Leave the bolts snug until the stubs are in, then tighten.',
+  build:g=>{ for(const x of [pbXL,pbXR]){ pbox(g,x,axY-2.75,padH,1.5,5.5,1.6,M.steel); const h=shadowMesh(new THREE.CylinderGeometry(1.6,1.6,1.5,22),M.steel); h.rotation.z=Math.PI/2; h.position.copy(P(x+0.75,axY,axZ)); g.add(h); for(const dy of [-2.06,2.06]){ const b=shadowMesh(new THREE.CylinderGeometry(0.3,0.3,0.4,10),M.zinc); b.position.copy(P(x+0.75,axY+dy,padH+1.8)); g.add(b);} } }});
+part('tabs',{n:17,cat:'lift',name:'Actuator anchor tabs',space:'world',explode:ex(0,0,14),qty:2,size:'steel tab ~12 in, 1/2 in clevis pin 1.5 in off the upright',stock:'free',src:'same bed frame as the angles',cost:'in the $15 steel line',step:5,
+  role:'On each upright\'s inner face with the pin 40-1/2 in above the slab and 10-1/2 in behind the axle line, projecting 1.5 in so it sits mid-gap. Two 1/2 in bolts through the upright. The retracted (motor) end of each actuator pins here.',notes:'Both pins at the same height and the same distance from the chalk line within 1/16 in: a string between them is level and parallel to the wall.',
+  build:g=>{ for(const [k,x] of actX.entries()){ const fx=k===0? xUpL+upT : xUpR-0.25; pbox(g,fx,axY+actBack-2,axZ+actUp-2,0.25,4,12,M.steel); const pin=shadowMesh(new THREE.CylinderGeometry(0.3,0.3,1.7,10),M.zinc); pin.rotation.z=Math.PI/2; pin.position.copy(P(k===0?fx+1.0:fx-0.6,axY+actBack,axZ+actUp)); g.add(pin);} }});
+part('actuators',{n:18,cat:'lift',name:'Linear actuators',space:'world',explode:ex(0,0,0),qty:2,size:'6000 N, 450 mm (18 in) stroke, 25.7 → 43.3 in, 4.5 mm/s',stock:'buy',src:'eBay 113241300262, 450 mm option; $51.99 + $46.79 with the seller promo (27 Nov)',cost:'$98.78 the pair',step:7,
+  role:'Two 12 V actuators in the 3 in gaps, motor end on the upright tab, rod end on the box angle. They lift on the retract stroke (about 600 lb tension each at the start, 45 % of rating), are self-locking, and stop themselves at the ends of the stroke. About 92 s per lift.',
+  notes:'The one Amazon unit that is cheaper is 16 in stroke and does not fit the 16.3 in of travel. Never cut from the budget.',
+  build:g=>{ g.userData.noExplodeHide=true; }});
+part('keepers',{n:19,cat:'wall',name:'Keeper arms, stops, hasps',space:'world',explode:ex(0,0,14),qty:'4 arms, 4 stops, 2 hasps',size:'2x6 × 22 in; hockey pucks; 6 in safety hasps',stock:'free',src:'arms from the sleeper offcuts; pucks from any sporting-goods aisle; hasps Everbilt $10.93 each',cost:'$21.86 + $0',step:8,
+  role:'Four arms on the uprights\' inner faces at 58 and 78 in projecting about 9 in into the room beside the box ends, set on the FIRST LIFT so the standing rim lands on the rubber stops just as the actuators reach their own end stop. A hasp on each end rail drops over a staple on the arm.',notes:'The actuators hold the bed; the blocks take the lean past over-center; the hasps are the lock.',
+  build:g=>{ const deckY=axY+(boxH-axUp)+0.75; for(const x of [xUpL+upT,xUpR-1.5]) for(const z of [58,78]) pbox(g,x,deckY-10.15,z,1.5,ledgY-(deckY-10.15),5.5,M.pine2); for(const x of [xUpL+upT+1.5,xUpR-1.5-2.75]) for(const z of [59,79]) pbox(g,x,deckY,z,2.75,2,3.5,M.rubber); for(const x of [xUpL+upT+1.5,xUpR-1.5-0.25]) pbox(g,x,deckY-8,60.5,0.25,1.5,2.5,M.zinc); }});
+part('power',{n:20,cat:'power',name:'12 V power and switch',space:'world',explode:ex(16,0,0),qty:1,size:'12 V 30 A 360 W enclosed supply; two 15 A inline fuses; momentary DPDT rocker; 25 ft 16/2',stock:'buy',src:'ALITOVE B06XJVYDDW $21.35; rocker B0BWRMCHHD $8.95; fuses ~$8; Cerrowire ~$12 by the foot',cost:'$21.35 + $8 + $8.95 + ~$12',step:5,
+  role:'Supply on the right upright at 30 in, one 15 A fuse per actuator, the rocker at 46 in bedside height, both actuators wired in parallel with the same polarity. The free ATX supply and the 10 A brick were withdrawn in the 23 Nov room review (dust and fire under a bed).',
+  notes:'The supply plugs into a receptacle on the rear wall whose position was NEVER measured. The outlet drawn here is a guess and is marked as one.',open:true,
+  build:g=>{ const x=xUpR+upT; pbox(g,x,upY0+0.5,30,2.8,3.2,8,M.black); pbox(g,x,upY0+1.2,46,1,1.4,1.8,M.black); for(const z of [27,25]) pbox(g,x+0.5,upY0+1,z,1.2,0.8,1.5,M.zinc);
+    const cord=new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(x+1.4,upY0+2,34),P(x+1.4,upY0+2,38),P(x+1.4,upY0+2,46),P(x+1.4,upY0+2,52),P(actX[1],axY+actBack,axZ+actUp+2)]),new THREE.LineBasicMaterial({color:0x222222})); g.add(cord);
+    const cord2=new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(x+1.4,upY0+2,52),P(R.X/2,ledgY-1,88),P(actX[0],axY+actBack,axZ+actUp+2)]),new THREE.LineBasicMaterial({color:0x222222})); g.add(cord2); }});
+part('outlet',{n:21,cat:'open',name:'Receptacle (position unknown)',space:'world',explode:ex(0,8,0),qty:'?',size:'standard duplex, drawn at 14 in up near the right upright',stock:'open',src:'never measured',cost:'—',step:0,
+  role:'The supply\'s cord has to reach a live outlet. Nobody has recorded where the rear-wall receptacles are. This one is a placeholder so the question stays visible.',
+  notes:'Measure before the ledgers go up: an outlet behind a ledger means a notch; one behind the standing bed is unreachable once the box is in. Leave access cut-outs if it lands behind anything.',open:true,
+  build:g=>{ const m=pbox(g,xUpR+gap+6,R.Y-0.4,12,3,0.4,4.6,std({color:0xa98be0,transparent:true,opacity:0.7,emissive:0x7b5cb8,emissiveIntensity:.35})); m.castShadow=false; }});
+part('safety',{n:22,cat:'wall',name:'Safety straps',space:'world',explode:ex(0,0,10),qty:2,size:'1/4 in braided rope or 1 in webbing with spring snaps',stock:'buy',src:'Everbilt 1/4 × 20 ft $11.43; stainless snaps $6.57',cost:'$18',step:11,
+  role:'Two slack straps from eye screws on the uprights to the standing box, clipped after the hasps are thrown, unclipped before lowering. With the hasps open and the straps clipped the standing bed cannot lean more than a few degrees.',notes:'2 in of slack when latched.',
+  build:g=>{ for(const x of [xUpL+upT+0.5,xUpR-0.5]) pbox(g,x-0.4,upY0+3,66,0.8,0.8,10,M.strap); }});
+
+/* chalk line + pad footprints for the layout step */
+const layout=new THREE.Group(); scene.add(layout); layout.visible=false;
+layout.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(2,axY,0.3),P(R.X-2,axY,0.3)]),M.chalk));
+for(const x of [padXL,padXR]){ const m=pbox(layout,x-1,axY-5.6,0.05,12,11.2,0.2,std({color:0x3b6ea8,transparent:true,opacity:.35})); m.castShadow=false; }
+
+/* actuators: computed each frame from the anchor and the box pin */
+const actTubes=[],actRods=[],actCaps=[];
+for(const x of actX){ const t=shadowMesh(new THREE.CylinderGeometry(1.15,1.15,19,18),M.black); const r=shadowMesh(new THREE.CylinderGeometry(0.55,0.55,1,14),M.zinc); const c=shadowMesh(new THREE.BoxGeometry(2.6,4.5,2.6),M.steel); [t,r,c].forEach(o=>{o.userData.pid='actuators';parts.actuators.g.add(o);}); actTubes.push(t);actRods.push(r);actCaps.push(c);}
+let actShift=0;
+function updateActuators(){ bed.updateWorldMatrix(true,false); for(const [k,x] of actX.entries()){ const sx=(k===0?-1:1)*actShift; const A=P(x+sx,axY+actBack,axZ+actUp); const B=bed.localToWorld(new THREE.Vector3((k===0?-0.75:boxAlong+0.75)+sx,axUp,axIn+actOut)); const d=B.clone().sub(A); const L=d.length(); const u=d.clone().normalize();
+  actTubes[k].position.copy(A.clone().add(u.clone().multiplyScalar(9.5))); actTubes[k].quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),u);
+  actCaps[k].position.copy(A.clone().add(u.clone().multiplyScalar(-1.5))); actCaps[k].quaternion.copy(actTubes[k].quaternion);
+  const rl=Math.max(0.5,L-19); actRods[k].scale.set(1,rl,1); actRods[k].position.copy(A.clone().add(u.clone().multiplyScalar(19+rl/2))); actRods[k].quaternion.copy(actTubes[k].quaternion); } }
+
+/* pivot arc trace (top far corner of the far rail) */
+const arcPts=[]; for(let a=0;a<=90;a+=2){ const t=a*Math.PI/180; const o=boxOut-axIn, u=boxH-axUp; const oo=o*Math.cos(t)-u*Math.sin(t), uu=o*Math.sin(t)+u*Math.cos(t); arcPts.push(P(bedX0+boxAlong/2,axY-oo,axZ+uu)); }
+const arc=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts),M.arc); arc.computeLineDistances(); arc.visible=false; scene.add(arc);
+const arcDot=new THREE.Mesh(new THREE.SphereGeometry(1.1,14,10),std({color:0xb4552a,emissive:0xb4552a,emissiveIntensity:.5})); arcDot.visible=false; scene.add(arcDot);
+const overLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(bedX0-6,axY,axZ),P(bedX0-6,axY-(boxOut-axIn)*Math.cos(OVER*Math.PI/180),axZ+(boxOut-axIn)*Math.sin(OVER*Math.PI/180))]),new THREE.LineDashedMaterial({color:0xc7891b,dashSize:1.5,gapSize:1.5})); overLine.computeLineDistances(); overLine.visible=false; scene.add(overLine);
+
+/* ---------- camera controller (hand-rolled: orbit, pinch zoom, two-finger pan, wheel, tap) ---------- */
+const ctl={target:P(63,100,12),theta:-0.75,phi:1.15,dist:235,ptrs:new Map(),lastPinch:0,lastMid:null,moved:0,anim:null};
+function applyCam(){const sp=Math.sin(ctl.phi);camera.position.set(ctl.target.x+ctl.dist*sp*Math.sin(ctl.theta),ctl.target.y+ctl.dist*Math.cos(ctl.phi),ctl.target.z+ctl.dist*sp*Math.cos(ctl.theta));camera.lookAt(ctl.target);}
+function pan(dx,dy){const right=new THREE.Vector3(),up=new THREE.Vector3();camera.matrix.extractBasis(right,up,new THREE.Vector3());const k=ctl.dist*0.0016;ctl.target.addScaledVector(right,-dx*k).addScaledVector(up,dy*k);}
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ctl.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});ctl.moved=0;ctl.anim=null;if(ctl.ptrs.size===2){const [a,b]=[...ctl.ptrs.values()];ctl.lastPinch=Math.hypot(a.x-b.x,a.y-b.y);ctl.lastMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};}hideHint();});
+canvas.addEventListener('pointermove',e=>{const p=ctl.ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;ctl.moved+=Math.abs(dx)+Math.abs(dy);
+  if(ctl.ptrs.size===1){ if(e.shiftKey||e.buttons===4||e.buttons===2) pan(dx,dy); else {ctl.theta-=dx*0.006;ctl.phi=THREE.MathUtils.clamp(ctl.phi-dy*0.006,0.12,1.56);} }
+  else if(ctl.ptrs.size===2){const [a,b]=[...ctl.ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(ctl.lastPinch)ctl.dist=THREE.MathUtils.clamp(ctl.dist*(ctl.lastPinch/d),40,700);if(ctl.lastMid)pan(mid.x-ctl.lastMid.x,mid.y-ctl.lastMid.y);ctl.lastPinch=d;ctl.lastMid=mid;}});
+const endPtr=e=>{const p=ctl.ptrs.get(e.pointerId);ctl.ptrs.delete(e.pointerId);ctl.lastPinch=0;ctl.lastMid=null;if(p&&ctl.moved<6&&e.type==='pointerup')tap(e.clientX,e.clientY);};
+canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
+canvas.addEventListener('wheel',e=>{e.preventDefault();ctl.dist=THREE.MathUtils.clamp(ctl.dist*Math.exp(e.deltaY*0.0012),40,700);},{passive:false});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+function flyTo(eye,tgt){ const e=P(...eye), t=P(...tgt); const d=e.clone().sub(t); const dist=d.length(); const phi=Math.acos(THREE.MathUtils.clamp(d.y/dist,-1,1)); const theta=Math.atan2(d.x,d.z); ctl.anim={t0:performance.now(),d:900,from:{theta:ctl.theta,phi:ctl.phi,dist:ctl.dist,target:ctl.target.clone()},to:{theta:unwrap(theta,ctl.theta),phi,dist,target:t}}; }
+function unwrap(a,ref){ while(a-ref>Math.PI)a-=2*Math.PI; while(a-ref<-Math.PI)a+=2*Math.PI; return a; }
+const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function hideHint(){const h=document.getElementById('hint');h.style.opacity=0;}
+setTimeout(hideHint,6000);
+
+/* ---------- picking + markers ---------- */
+const ray=new THREE.Raycaster(); const pickables=[]; Object.values(parts).forEach(p=>p.g.traverse(m=>{if(m.isMesh)pickables.push(m);}));
+function tap(cx,cy){ const r=canvas.getBoundingClientRect(); const v=new THREE.Vector2(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1); ray.setFromCamera(v,camera); const hits=ray.intersectObjects(pickables.filter(m=>m.visible&&m.parent.visible&&m.material!==M.hole),false); const h=hits.find(h=>{let o=h.object;while(o){if(o.visible===false)return false;o=o.parent;}return true;}); if(h&&h.object.userData.pid) openPart(h.object.userData.pid); else closePanel(); }
+const markersEl=document.getElementById('markers'); const markerEls={};
+ORDER.forEach(id=>{ const p=parts[id]; const b=document.createElement('button'); b.className='marker'+(p.open?' open':''); b.textContent=p.open&&id==='outlet'?'?':p.n; b.title=p.name; b.setAttribute('aria-label',p.name); b.addEventListener('click',()=>openPart(id)); markersEl.appendChild(b); markerEls[id]=b;
+  // local centre for projection
+  p.g.updateWorldMatrix(true,true); const bb=new THREE.Box3().setFromObject(p.g); const c=bb.getCenter(new THREE.Vector3()); p.center=p.g.worldToLocal(c.clone()); if(id==='actuators'){ p.center=new THREE.Vector3(); p.centerFn=()=>actTubes[1].position.clone(); } });
+let selected=null;
+function openPart(id){ selected=id; const p=parts[id]; document.getElementById('pEye').textContent=({box:'Box',deck:'Deck and mattress',pivot:'Pivot',lift:'Lift',wall:'Wall and floor',power:'Power',open:'Open question'})[p.cat]; document.getElementById('pEye').className='eyebrow '+p.cat; document.getElementById('pTitle').textContent=(p.n?p.n+'. ':'')+p.name;
+  const pill=p.stock==='owned'?'<span class="pill owned">owned</span>':p.stock==='free'?'<span class="pill free">free / reclaimed</span>':p.stock==='buy'?'<span class="pill buy">buy</span>':'<span class="pill open">unresolved</span>';
+  document.getElementById('pBody').innerHTML=`<div class="spec"><span>Qty</span><b class="mono">${p.qty}</b><span>Size</span><b>${p.size}</b><span>Stock</span><b>${pill}</b><span>Source</span><b>${p.src}</b><span>Cost</span><b class="mono">${p.cost}</b>${p.step?`<span>Step</span><b class="mono">${p.step}</b>`:''}</div><p class="role">${p.role}</p>${p.notes?`<p class="note${p.open?' open':''}"><b>${p.open?'Open: ':'Note: '}</b>${p.notes}</p>`:''}`;
+  document.getElementById('panel').classList.add('open'); Object.entries(markerEls).forEach(([k,el])=>el.classList.toggle('on',k===id)); }
+function closePanel(){ selected=null; document.getElementById('panel').classList.remove('open'); Object.values(markerEls).forEach(el=>el.classList.remove('on')); }
+document.getElementById('pClose').addEventListener('click',closePanel);
+const tmpV=new THREE.Vector3();
+function updateMarkers(){ const r=canvas.getBoundingClientRect(); const show=document.getElementById('lblBtn').getAttribute('aria-pressed')==='true'; markersEl.classList.toggle('hidden',!show); if(!show)return;
+  ORDER.forEach(id=>{ const p=parts[id], el=markerEls[id]; const vis=p.g.visible&&!(mode==='build'&&!p.visibleInStep); if(!vis){el.classList.add('hide');return;}
+    const w=p.centerFn?p.centerFn():p.g.localToWorld(p.center.clone()); tmpV.copy(w).project(camera); if(tmpV.z>1){el.classList.add('hide');return;} el.classList.remove('hide'); el.style.transform=`translate(${((tmpV.x+1)/2*r.width).toFixed(1)}px,${((1-tmpV.y)/2*r.height).toFixed(1)}px) translate(-50%,-50%)`; }); }
+
+/* ---------- state ---------- */
+let mode='assembled', angle=0, angleT=0, explode=0, explodeT=0, cutX=1, cutT=1, playing=false, buildStep=0;
+const cutPlane=new THREE.Plane(new THREE.Vector3(-1,0,0),0);
+const bedMats=[M.pine,M.pine2,M.fir,M.cedar,M.osb,M.matt,M.topper,M.strap,M.steel,M.zinc];
+function setClip(on){ bedMats.forEach(m=>{ m.clippingPlanes=on?[cutPlane]:null; m.side=on?THREE.DoubleSide:THREE.FrontSide; m.needsUpdate=true; }); }
+function ghostify(g,on){ g.traverse(m=>{ if(m.isMesh&&m.material!==M.hole&&m.userData.mat) m.material=on?M.ghost:m.userData.mat; }); }
+
+/* ---------- build steps ---------- */
+const STEPS=[
+ {t:'Check the room first',k:'Before buying',parts:[],ghost:['ledgers'],angle:0,layout:true,people:'1',tools:'stud finder, tape, 4 ft level, hammer',
+  d:'Mark every stud on the rear wall floor to 104 in (the translucent studs are a 16 in guess). Tap the slab on the pad footprints (chalk line 21 in from the drywall, pads at <span class="mono">20.7–30.7</span> and <span class="mono">96.4–106.4</span> in from the left wall) for a post-tension stamp. Find the receptacles: none are recorded. Confirm 127 in wall, 108 in ceiling, light glass 86 in or higher.',cam:[[63,-70,80],[63,120,40]]},
+ {t:'Ledgers',k:'Step 1',parts:['ledgers'],ghost:['uprights'],angle:0,people:'1–2',tools:'level, drill, 9/32 pilot, 3/8 × 4 lags, socket',
+  d:'Two of your old 2x4s, 96 in, lagged flat into every stud, top edges at 49.5 and 87.5 in, centred 15.75–111.75. Level end to end, parallel within 1/16 in. A lag that spins has missed the stud: move 3/4 in sideways.',cam:[[20,40,70],[63,150,60]]},
+ {t:'Uprights',k:'Step 2',parts:['uprights'],ghost:['pads'],angle:0,people:'2',tools:'level, 1/2 in bit, carriage bolts, clamps',
+  d:'Two 2x6 × 90 on edge against the ledgers, tight to the floor, inner faces 72.5 in apart. Clamp, plumb both ways, two carriage bolts per ledger per upright. Diagonals top-of-one to foot-of-the-other equal.',cam:[[30,20,70],[63,150,50]]},
+ {t:'Pads on the slab',k:'Step 3',parts:['pads'],ghost:['pillows'],angle:0,layout:true,people:'1',tools:'chalk line, utility knife, hammer drill, 3/16 masonry bit, Tapcons, shop vac',
+  d:'Snap the axle line 21 in from the drywall. Cut carpet and pad away under each 10 in pad so it sits on bare slab (cut out to the flange sweep too). Two 2x8/2x10 layers glued and screwed, six 1/4 × 4 Tapcons per pad. Stop at once if the bit hits steel. Pad tops level with each other within 1/16 in.',cam:[[40,70,40],[63,133,5]]},
+ {t:'Pillow blocks',k:'Step 4',parts:['pillows'],ghost:['tabs','power','outlet'],angle:0,layout:true,people:'1',tools:'string line, 1/2 in bolts, square',
+  d:'A UCP205-16 on each pad, bore on the chalk line 1.1 in outside where the box end will be, 4.44 in above the slab. A string through both bores: level, parallel to the wall, collinear or the stubs bind. Bolts snug, not tight, until the stubs are in.',cam:[[20,100,30],[35,133,6]]},
+ {t:'Anchor tabs and power',k:'Step 5',parts:['tabs','power','outlet'],ghost:['railL','railR','railW','railF','gussets'],angle:0,people:'1',tools:'1/2 in bit, steel tabs, 1/2 × 3 bolts, wire strippers',
+  d:'A tab on each upright\'s inner face, pin 40-1/2 in up and 10-1/2 in behind the axle line, 1.5 in off the face. Supply at 30 in and rocker at 46 in on the right upright, a 15 A fuse per actuator, both actuators in parallel. Run an actuator both ways on the bench before anything is attached. <b>The receptacle is a guess</b>: find the real one now.',cam:[[120,60,70],[100,145,40]]},
+ {t:'Box frame, built in place',k:'Step 6',room:true,parts:['railL','railR','railW','railF','gussets'],ghost:['flanges','angles','actuators'],angle:0,people:'2',tools:'circular saw, jigsaw, 1-1/16 spade bit, 3 in structural screws, glue, framing square',
+  d:'Finish the two end rails on sawhorses first (axle hole, flange holes, bevel), rip the wall rail\'s bevel, then assemble the rectangle <b>right side up on the carpet in its final spot</b>: end rails at 31.75 and 93.75 in from the left wall, wall rail face 19 in from the drywall. Glue, three screws per corner, gussets flat in the bottom corners. The room cannot flip this box, so it is never built upside down and carried in.',cam:[[-45,-20,95],[63,95,5]]},
+ {t:'Bearings, stubs and actuators',k:'Step 7',parts:['flanges','angles','actuators'],ghost:['keepers'],angle:0,people:'1–2',tools:'1/2 in bit, backer plates, steel angles, file, hex key, car jack',
+  d:'Flange over each axle hole, lobes vertical, backer inside. Lift the wall end 4 in and slide each 1 in × 6 in stub in from outside through pillow block and flange, 1.5 in into the rail; set screws on the flats; now tighten the pillow blocks. Angles on the end rails with the pin 12 in out. Pin the actuators: motor end up on the tab, rod end on the angle, no side strain. Lift the far edge by hand: free swing, bevel clear of the carpet.',cam:[[-20,80,30],[32,133,8]]},
+ {t:'First lift: keepers, stops, hasps',k:'Step 8',room:true,parts:['keepers'],ghost:['osb'],angle:90,people:'2 spotters',tools:'clamps, level, lags, hasps, hockey pucks',
+  d:'Press UP. The bare frame stands in about 90 s; spot from the sides, never under. Past about 84° gravity leans it into the wall and the actuators hold it back. Clamp the four arms, set the stops so the rim lands on them just as the actuators reach their own end stop, lag the arms, fit the hasps. Press DOWN: it comes out past over-center under control. Up and down several times; both actuators within a second of each other.',cam:[[-40,40,60],[63,140,45]]},
+ {t:'Sheet goes on while it stands',k:'Step 9',room:true,parts:['osb'],ghost:['sleepers','slats'],angle:90,people:'2',tools:'construction adhesive, 1-5/8 in screws, filler, primer',
+  d:'The underside is now a vertical wall at working height, which is the only way to skin a box you cannot flip. Glue and screw the 48 in piece and the 15.5 in strip (81.5 tall) to the rail bottoms and gussets, screws every 6 in, flush with the rail edges, the 2 in bevel strip left bare. Fill the seam, prime. This sheet is the tray floor and the face.',cam:[[20,-10,60],[63,130,45]]},
+ {t:'Sleepers and cedar slats',k:'Step 10',parts:['sleepers','slats'],ghost:['safety'],angle:0,people:'1',tools:'1-5/8 and 2-1/2 in screws, circular saw',
+  d:'Lower the frame. Five 2x6 × 60.5 on edge across the box on the sheet, one against each rail and three between at about 20 in centres, screwed down every 12 in and toe-screwed into the end rails. Fourteen cedar planks at 40 in, seven rows, two per row meeting on the middle sleeper, one screw per sleeper. Slat top 6-1/4 in, rim 3 in all round. Lift test: the heaviest dry run.',cam:[[20,40,70],[63,100,8]]},
+ {t:'Safety straps',k:'Step 11',parts:['safety'],ghost:['eyes','mattress'],angle:90,people:'1',tools:'rope or webbing, snaps, eye screws',
+  d:'Two slack straps from eye screws on the uprights to the standing box, 2 in of slack when latched. Clip after the hasps, unclip before lowering. With the hasps open and the straps clipped the bed cannot lean more than a few degrees.',cam:[[-30,30,60],[63,140,50]]},
+ {t:'Mattress, straps, full-weight test',k:'Step 12',parts:['eyes','mattress'],ghost:[],angle:0,people:'2',tools:'cam-buckle straps, 1/2 in bit, eye lags',
+  d:'Six eye lags in the rail tops at 14, 32, 50. Your queen and topper drop inside the rails onto the slats, long side out from the wall. Three cam straps over the mattress, snug: with the 3 in rim they are backup. Full-weight lift with spotters; both actuators reach their stops together; the bed holds standing with the power unplugged; nothing touches the fan.',cam:[[-30,-30,70],[63,100,20]]},
+];
+
+/* ---------- order list (text) ---------- */
+const ORDERTXT=[
+ ['Check the room','Stud marks, slab post-tension tap on the pad footprints, receptacle positions, 127/108/86 confirmations. None of this is optional and two of them (outlets, slab) have no recorded answer.',false],
+ ['Ledgers from your old 2x4s','Lagged into every stud; the uprights bolt to them, so no upright depends on a stud.',false],
+ ['Uprights','2x6 × 90, 72.5 in apart inside, plumb.',false],
+ ['Pads and Tapcons','Carpet cut, two layers, six Tapcons each. They are in uplift once the actuators pull.',false],
+ ['Pillow blocks','Collinear bores on a string, snug until the stubs are in.',false],
+ ['Anchor tabs, supply, switch','Tabs 10.5 behind / 36 above the axle. 30 A supply, 15 A fuse each, rocker at 46 in. Receptacle still a guess.',false],
+ ['Box frame right side up, in its final spot','A 63.5 × 83.5 box cannot be flipped under a 108 in ceiling in a 127 in room, so it is never built upside down and carried in. Finish the end rails on sawhorses, assemble the rectangle on the carpet where it lives, gussets in.',true],
+ ['Flanges, stubs, box angles, actuators','Jack the wall end 4 in, slide the stubs in from outside, pin the actuators.',false],
+ ['First lift of the bare frame','Only the frame and gussets go up first: light, and it lets you set the keeper stops and hasps against the real end-of-stroke before anything heavy is in. Two spotters, nobody under it.',true],
+ ['Skin the OSB while it stands','The underside is a vertical wall at working height. This is the only way to put the sheet on a box you cannot turn over. Screws every 6 in, seam filled, primed.',true],
+ ['Lower; sleepers and cedar slats','Five across, fourteen 40 in planks in seven rows. Lift test with the deck in.',false],
+ ['Safety straps','Eye screws on the uprights, two slack straps to the standing box.',false],
+ ['Eyes, mattress, cam straps, full-weight test','Both actuators reach their stops together; holds standing unplugged; lowers under control; nothing near the fan.',false],
+];
+
+/* ---------- mode handling ---------- */
+const ctrlEl=document.getElementById('ctrl');
+function setChip(m){ document.querySelectorAll('#modes .chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.mode===m))); }
+function cap(k,t,d,meta,led){ document.getElementById('capK').textContent=k; document.getElementById('capT').textContent=t; document.getElementById('capD').innerHTML=d; document.getElementById('capM').innerHTML=meta||''; const l=document.getElementById('led'); l.className='led'+(led?' '+led:''); }
+function allVisible(){ ORDER.forEach(id=>{ const p=parts[id]; p.g.visible=true; p.visibleInStep=true; ghostify(p.g,false); }); layout.visible=false; }
+function setMode(m){ mode=m; setChip(m); closePanel(); playing=false; actShift=0; setClip(false); arc.visible=arcDot.visible=overLine.visible=false; ctrlEl.innerHTML=''; allVisible();
+  if(m==='assembled'){ explodeT=0; angleT=0; cap('Assembled','Rev G.1, bed down','A 63.5 × 83.5 × 9.25 in 2x10 box on two 1 in stubs 21 in from the drywall. The queen sits inside the rails on cedar slats; one OSB layer under the rails is the tray floor and, standing, the face. Tap any number for the part.','');
+    ctrlEl.innerHTML=`<div class="seg"><button data-a="0" aria-current="true">Bed down</button><button data-a="90" aria-current="false">Bed up</button></div>`; ctrlEl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ angleT=+b.dataset.a; ctrlEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',String(x===b))); if(angleT>45) flyTo([-40,20,70],[63,135,45]); else flyTo([-50,-45,85],[63,100,12]); })); flyTo([-50,-45,85],[63,100,12]); }
+  if(m==='exploded'){ angleT=0; explodeT=1; actShift=8; cap('Exploded','Every part, numbered','Bed parts fly along their own axes: rails out, sheet down, sleepers, slats and mattress up. Wall parts step away from the wall. Numbers match the cut list below. Slide to re-assemble.','');
+    ctrlEl.innerHTML=`<div class="slider"><label>Explode</label><input id="exp" type="range" min="0" max="100" value="100"><span class="v mono" id="expV">100%</span></div>`; const s=ctrlEl.querySelector('#exp'); s.addEventListener('input',()=>{ explodeT=+s.value/100; actShift=8*explodeT; ctrlEl.querySelector('#expV').textContent=s.value+'%'; }); flyTo([-70,-50,105],[63,96,22]); }
+  if(m==='build'){ explodeT=0; goStep(buildStep); }
+  if(m==='lift'){ explodeT=0; arc.visible=arcDot.visible=overLine.visible=true; cap('Lift cycle','Raise and lower','Drag the angle or press play. The dashed arc is the path of the top far corner; the amber dashed line is <b>over-center at about 84°</b>, past which gravity leans the bed into the wall and the actuator load flips from tension to a small compression. Load peaks at 0°, flat on the floor, and falls the whole way up.','','busy');
+    ctrlEl.innerHTML=`<button class="rbtn" id="play" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M3 2l11 6-11 6z"/></svg></button><div class="slider"><label>Angle</label><input id="ang" type="range" min="0" max="90" value="${Math.round(angle)}"><span class="v mono" id="angV">${Math.round(angle)}°</span><span class="tick" style="left:calc(14px + 58px + (100% - 14px - 58px - 14px - 56px) * ${OVER/90})"></span></div>`;
+    const s=ctrlEl.querySelector('#ang'); s.addEventListener('input',()=>{ playing=false; angleT=angle=+s.value; setPlayIcon(); }); ctrlEl.querySelector('#play').addEventListener('click',()=>{ playing=!playing; if(playing&&angle>=89.9){angle=angleT=0;} setPlayIcon(); }); flyTo([-95,20,60],[63,120,35]); }
+  if(m==='cutaway'){ angleT=0; setClip(true); cutT=0.5; cap('Cutaway','Inside the tray','The box is sliced across its width so you can see the stack: OSB under the rails, 2x6 sleepers standing on it, cedar slats on the sleepers, the mattress inside the 2x10 rim. Slide to move the cut; walls are ghosted so the ledgers and uprights still read.','');
+    ctrlEl.innerHTML=`<div class="slider"><label>Cut</label><input id="cut" type="range" min="5" max="100" value="50"><span class="v mono" id="cutV">50%</span></div>`; const s=ctrlEl.querySelector('#cut'); s.addEventListener('input',()=>{ cutT=+s.value/100; ctrlEl.querySelector('#cutV').textContent=s.value+'%'; }); flyTo([175,35,38],[66,92,6]); }
+}
+function setPlayIcon(){ const b=document.getElementById('play'); if(!b)return; b.innerHTML=playing?'<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>':'<svg viewBox="0 0 16 16"><path d="M3 2l11 6-11 6z"/></svg>'; }
+let dropAnim=null;
+function goStep(i){ buildStep=Math.max(0,Math.min(STEPS.length-1,i)); const s=STEPS[buildStep]; const built=new Set(); for(let k=0;k<buildStep;k++) STEPS[k].parts.forEach(id=>built.add(id)); s.parts.forEach(id=>built.add(id));
+  const ghost=new Set(s.ghost);
+  ORDER.forEach(id=>{ const p=parts[id]; const on=built.has(id)||ghost.has(id); p.g.visible=on; p.visibleInStep=on; ghostify(p.g,ghost.has(id)); if(p.g.userData.final) p.g.position.copy(p.g.userData.final); });
+  layout.visible=!!s.layout; angleT=s.angle; actShift=0;
+  // drop-in animation for this step's parts
+  const now=performance.now(); dropAnim={t0:now,d:900,ids:s.parts.slice()}; dropAnim.ids.forEach(id=>{ const p=parts[id]; const off=p.space==='bed'?new THREE.Vector3(0,22,0):new THREE.Vector3(0,22,0); p.g.position.copy(p.g.userData.final).add(off); });
+  cap(s.k+(s.room?' · the room forces this':''),s.t,s.d,`<span>People <b>${s.people}</b></span><span>Tools <b>${s.tools}</b></span>`,s.room?'room':'');
+  if(s.room){ document.getElementById('capK').innerHTML=`${s.k} <span class="badge">room forces this</span>`; }
+  ctrlEl.innerHTML=`<button class="rbtn ghost" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16"><path d="M10 2L4 8l6 6z"/></svg></button><div class="seg" id="stepSeg">${STEPS.map((st,k)=>`<button data-i="${k}" aria-current="${k===buildStep}" class="${st.room?'room':''}" title="${st.t}">${k===0?'0':k}</button>`).join('')}</div><button class="rbtn" id="next" aria-label="Next step"><svg viewBox="0 0 16 16"><path d="M6 2l6 6-6 6z"/></svg></button>`;
+  ctrlEl.querySelector('#prev').addEventListener('click',()=>goStep(buildStep-1)); ctrlEl.querySelector('#next').addEventListener('click',()=>goStep(buildStep+1)); ctrlEl.querySelectorAll('#stepSeg button').forEach(b=>b.addEventListener('click',()=>goStep(+b.dataset.i)));
+  const cur=ctrlEl.querySelector('#stepSeg button[aria-current="true"]'); if(cur) cur.scrollIntoView({inline:'center',block:'nearest'});
+  if(s.cam) flyTo(s.cam[0],s.cam[1]); }
+document.querySelectorAll('#modes .chip').forEach(c=>c.addEventListener('click',()=>setMode(c.dataset.mode)));
+
+/* room shell: ghost → solid → off */
+let roomState=1; const roomBtn=document.getElementById('roomBtn');
+function applyRoom(){ const names=['off','ghost','solid']; document.getElementById('roomLbl').textContent='Room: '+names[roomState]; roomBtn.setAttribute('aria-pressed',String(roomState>0)); walls.visible=roomState>0; const op=roomState===2?1:0.4; roomMats.forEach(m=>{ m.opacity=op; m.transparent=roomState!==2; m.depthWrite=roomState===2; m.needsUpdate=true; }); studs.visible=roomState===1; }
+roomBtn.addEventListener('click',()=>{ roomState=(roomState+1)%3; applyRoom(); }); applyRoom();
+document.getElementById('lblBtn').addEventListener('click',e=>{ const b=e.currentTarget; b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')); });
+const themeBtn=document.getElementById('themeBtn'); function applyTheme(){ themeBtn.setAttribute('aria-pressed',String(dark())); sceneBg(); }
+themeBtn.addEventListener('click',()=>{ document.documentElement.setAttribute('data-theme',dark()?'light':'dark'); applyTheme(); }); applyTheme();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
+
+/* ---------- readout ---------- */
+function updateReadout(){ const k=kin(angle); const F=k.F; const tension=F>=0; document.getElementById('rAng').textContent=angle.toFixed(0)+'°'; document.getElementById('rLen').textContent=k.L.toFixed(1)+' in'; document.getElementById('rStk').textContent=k.stroke.toFixed(1)+' in';
+  const rF=document.getElementById('rF'); rF.textContent=Math.abs(F).toFixed(0)+' lb'; const pct=Math.abs(F)/RATING*100; const rP=document.getElementById('rPct'); rP.textContent=pct.toFixed(0)+' %'; rP.className=pct>80?'bad':pct>60?'warn':'ok'; document.getElementById('rMode').textContent=tension?'tension (lifting)':'compression (holding)'; }
+
+/* ---------- resize / loop ---------- */
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+let last=performance.now();
+function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(ctl.anim){ const a=ctl.anim; const u=Math.min(1,(now-a.t0)/a.d), e=ease(u); ctl.theta=a.from.theta+(a.to.theta-a.from.theta)*e; ctl.phi=a.from.phi+(a.to.phi-a.from.phi)*e; ctl.dist=a.from.dist+(a.to.dist-a.from.dist)*e; ctl.target.lerpVectors(a.from.target,a.to.target,e); if(u>=1)ctl.anim=null; }
+  applyCam(); cullWalls();
+  if(playing){ // constant actuator speed: 4.5 mm/s over 414 mm → 92 s; scaled 12x for the screen
+    const k=kin(angle); let stroke=k.stroke+ (4.5/25.4)*dt*12; if(stroke>=L0-L90){stroke=L0-L90;playing=false;setPlayIcon();} // invert stroke→angle by bisection
+    let lo=0,hi=90; for(let i=0;i<24;i++){const mid=(lo+hi)/2; if(kin(mid).stroke<stroke)lo=mid;else hi=mid;} angle=angleT=(lo+hi)/2; const s=document.getElementById('ang'); if(s){s.value=Math.round(angle);document.getElementById('angV').textContent=Math.round(angle)+'°';} }
+  else angle+=(angleT-angle)*Math.min(1,dt*4);
+  explode+=(explodeT-explode)*Math.min(1,dt*5); cutX+=(cutT-cutX)*Math.min(1,dt*6);
+  pivot.rotation.x=angle*Math.PI/180;
+  ORDER.forEach(id=>{ const p=parts[id]; if(!p.g.userData.final)return; if(dropAnim&&dropAnim.ids.includes(id)){ const u=Math.min(1,(now-dropAnim.t0)/dropAnim.d); const off=new THREE.Vector3(0,22*(1-ease(u)),0); p.g.position.copy(p.g.userData.final).add(off); if(u>=1&&id===dropAnim.ids[dropAnim.ids.length-1]) dropAnim=null; } else p.g.position.copy(p.g.userData.final).addScaledVector(p.g.userData.explode,explode); });
+  cutPlane.constant=bedX0+boxAlong*cutX;
+  updateActuators();
+  if(arcDot.visible){ const t=angle*Math.PI/180; const o=boxOut-axIn,u=boxH-axUp; arcDot.position.copy(P(bedX0+boxAlong/2,axY-(o*Math.cos(t)-u*Math.sin(t)),axZ+(o*Math.sin(t)+u*Math.cos(t)))); }
+  if(mode==='lift'){ const k=kin(angle); document.getElementById('capM').innerHTML=`<span>Angle <b class="mono">${angle.toFixed(0)}°</b></span><span>Pin to pin <b class="mono">${k.L.toFixed(1)} in</b></span><span>Load each <b class="mono">${Math.abs(k.F).toFixed(0)} lb</b></span><span><b>${k.F>=0?'tension':'compression'}</b></span><span>Of rating <b class="mono">${(Math.abs(k.F)/RATING*100).toFixed(0)} %</b></span>`; }
+  updateReadout(); renderer.render(scene,camera); updateMarkers(); }
+requestAnimationFrame(loop);
+
+/* ---------- tables ---------- */
+const $=s=>document.querySelector(s);
+document.getElementById('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='tab-'+b.dataset.tab); });
+const pill=s=>s==='owned'?'<span class="pill owned">owned</span>':s==='free'?'<span class="pill free">free</span>':s==='buy'?'<span class="pill buy">buy</span>':'<span class="pill open">open</span>';
+const CUT=[
+ ['Box, 2x10 new'],
+ ['1–2','End rails',2,'2x10 × 83.5 in','buy','three new 2x10 × 12 ft at $15 (Newalla)','1-1/16 axle hole 2 in from the wall end, 3-15/16 up; flange bolt holes at 2 and 5-7/8 up; relief bevel 1 → 3/8 in on the wall-side bottom corner'],
+ ['3','Wall rail',1,'2x10 × 60.5 in','buy','offcut of board 1 (83.5 + 60.5 = 144)','rip the same bevel along the bottom outer edge; 3 eye holes at 14/32/50'],
+ ['4','Far rail',1,'2x10 × 60.5 in','buy','offcut of board 2','3 eye holes at 14/32/50 in the top'],
+ ['15','Pad layers',4,'2x10 × 10 in','free','board 3 offcut (or any 2x8 scrap)','two glued-and-screwed layers per pad, 3 in tall'],
+ ['Your stock'],
+ ['5','Corner gussets',4,'2x4 × 15 in, 45° ends','owned','old 2x4s, any dry piece','flat in the bottom corners under the sheet'],
+ ['13','Ledgers',2,'2x4 × 96 in','owned','the two straightest old 2x4s','or pieces spanning at least three studs each'],
+ ['8','Cedar slats',14,'1x8 × 40 in','owned','cedar 1x8 × 4 ft planks','seven rows, two per row, meet on the middle sleeper'],
+ ['Free 2x6, tear-out pile'],
+ ['14','Uprights',2,'2x6 × 90 in','free','pergola/deck pile, or $4 SYP 8-footers','straight; they carry the tabs, arms, supply and switch'],
+ ['7','Sleepers',5,'2x6 × 60.5 in','free','pergola/deck pile','on edge across the box; any dry 1.5 in stock'],
+ ['19','Keeper arms',4,'2x6 × 22 in','free','sleeper offcuts (96 − 60.5 = 35.5)','one arm per offcut'],
+ ['Sheet'],
+ ['6','OSB tray floor / face',2,'7/16 × 48 × 81.5 and 7/16 × 15.5 × 81.5','buy','two 4×8 sheets at $10','one layer; 32.5 × 96 left over from sheet 2'],
+ ['Steel'],
+ ['17','Anchor tabs',2,'~12 in of angle, 1/2 in pin hole','free','$10–25 bed frame, 1-1/2 × 1-1/2 × 1/8 angle','tutorial says 1/4 in plate: double the 1/8 angle or use plate'],
+ ['12','Box angles',2,'~8 in of angle, 1/2 in pin hole','free','same frame','pin 12 in out from the axle at axle height'],
+ ['11','Backer plates',4,'~6 in of angle or flat','free','same frame','inside the rails behind the flange and the box angle'],
+ ['11','Axle stubs',2,'1 in × 6 in cold-rolled, filed flats','buy','eBay 204252152276, 12 in bar $12.17 + $10; a steel-yard drop is often under $10','1.5 in into the rail; set screws on the flats'],
+ ['19','Stop blocks',4,'hockey pucks','buy','any sporting-goods aisle, ~$5, or scrap rubber','the HD door bumpers are too thin'],
+];
+{ const tb=$('#cutTable tbody'); CUT.forEach(r=>{ const tr=document.createElement('tr'); if(r.length===1){ tr.className='group'; tr.innerHTML=`<td colspan="7">${r[0]}</td>`; } else tr.innerHTML=`<td class="mono">${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td><td>${pill(r[4])}</td><td>${r[5]}</td><td><small style="margin:0">${r[6]}</small></td>`; tb.appendChild(tr); }); }
+const HW=[
+ ['Pivot and lift'],
+ ['Linear actuators 6000 N, 450 mm','2','upright tab to box angle','$103.98','$98.78','eBay 113241300262, both in one cart for the promo'],
+ ['UCP205-16 pillow block','2','pads','$19.95','$19.95','Amazon B07MWGF35D'],
+ ['UCFL205-16 flange bearing','2','end rails, lobes vertical','$19.69','$19.69','Amazon B07QMDRLHC'],
+ ['1 in × 12 in cold-rolled bar','1','two 6 in stubs','$22.17','~$10','eBay 204252152276 or a steel-yard drop'],
+ ['Fasteners'],
+ ['Tapcon 1/4 × 4','12','pads into the slab, 1-3/4 in in','$18.97 (25)','$18.97','HD; the 4 in length is not cheap anywhere else'],
+ ['Lag screws 3/8 × 4','24','ledgers into studs; keeper arms into uprights','$18.23 (25)','$18.23','HD Everbilt 25-pack'],
+ ['Carriage bolts 3/8 × 7','8','uprights through the ledgers','$40.46 (25)','~$12','HD bins; the tutorial draws 1/2 in, the sourcing list prices 3/8 — either holds, pick one before drilling'],
+ ['Hex bolts 1/2 × 3','16','flange bearings, pillow blocks, actuator pins and tabs','$25.67 (25)','~$20','HD bins'],
+ ['Nylock nuts 1/2','16','same','$9.14','$9.14','HD 10-pack × 2'],
+ ['Flat washers 1/2','32','same','$15.62 (50)','~$5','HD bins'],
+ ['3 in deck screws','~150','rail corners, sleepers, arms','$29.97 (5 lb)','$0–10','reclaimed from the tear-out, or 1 lb'],
+ ['1-5/8 in screws','1 lb','OSB sheet, slats','$10.98','$10.98','HD Grip-Rite'],
+ ['Construction adhesive','1','pads, sheet','$7.48','$7.48','Loctite PL Premium'],
+ ['Retention and safety'],
+ ['Eye lag screws 3/8','6','rail tops for the cam straps','$11.03 (10)','$11.03','Prime-Line'],
+ ['Safety hasps 6 in','2','end rails to keeper arms','$21.86','$21.86','Everbilt $10.93 each'],
+ ['Cam straps 1 in × 6 ft, 400 lb','3','over the mattress','$33.44 (2 × 2-pk)','~$12','Keeper, or three Harbor Freight singles'],
+ ['Spring snaps','2','safety straps','$6.57','$6.57','stainless 4-pack, Amazon'],
+ ['Rope 1/4 in × 20 ft','1','safety straps','$11.43','$0–11.43','Everbilt braided nylon or reclaimed cord'],
+ ['Hockey pucks','4','stop blocks on the arm tips','~$5','$0','scrap rubber works'],
+ ['Power'],
+ ['12 V 30 A 360 W enclosed supply','1','right upright at 30 in','$21.35','$21.35','ALITOVE B06XJVYDDW; the 10 A brick and the free ATX supply are out'],
+ ['Inline fuse holders, 15 A','2','one per actuator','~$8','~$8','auto-parts aisle'],
+ ['Momentary DPDT rocker 20 A','1','right upright at 46 in','$8.95','$8.95','Amazon B0BWRMCHHD'],
+ ['16/2 wire','25 ft','supply to switch to both actuators','$25.00 (50 ft)','~$12','Cerrowire, or by the foot'],
+ ['Finish'],
+ ['Primer, 1 qt','1','OSB face','$12.98','$1–5','Kilz 2, or the oops rack / ReStore'],
+];
+{ const tb=$('#hwTable tbody'); HW.forEach(r=>{ const tr=document.createElement('tr'); if(r.length===1){ tr.className='group'; tr.innerHTML=`<td colspan="6">${r[0]}</td>`; } else tr.innerHTML=`<td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td><small style="margin:0">${r[5]}</small></td>`; tb.appendChild(tr); }); }
+const COST=[
+ ['Wood, OSB, steel','Three new 2x10 × 12 ft, free 2x6, your 2x4s and cedar, two OSB sheets, one bed frame for the steel.','$110','$80','—'],
+ ['Pivot and lift','Two actuators, both bearing pairs, the 1 in bar. Never cut.','$166','$161','—'],
+ ['Small hardware and power','Tapcons, lags, bolts, screws, adhesive, eyes, hasps, straps, snaps, rope, pucks, 30 A supply, fuses, rocker, wire, primer.','$317','$190','—'],
+];
+{ const tb=$('#costTable tbody'); COST.forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${r[0]}<small>${r[1]}</small></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td>`; tb.appendChild(tr); }); const tr=document.createElement('tr'); tr.className='total'; tr.innerHTML=`<td>Murphy bed, rev G.1<small>Totals as verified 27 Nov 2026. The floor assumes tear-out rails, reclaimed screws and cord, gate hooks for eyes, scrap stops, oops primer and a yard-drop bar, all at once; its lines were not itemised in the sources.</small></td><td class="n">≈ $600</td><td class="n">≈ $435</td><td class="n">≈ $330</td>`; tb.appendChild(tr); }
+{ const tb=$('#kinTable tbody'); let peak=0,peakA=0; for(let a=0;a<=90;a+=10){ const k=kin(a); if(Math.abs(k.F)>peak){peak=Math.abs(k.F);peakA=a;} const tr=document.createElement('tr'); tr.innerHTML=`<td class="n">${a}°</td><td class="n">${k.L.toFixed(1)} in</td><td class="n">${k.stroke.toFixed(1)} in</td><td class="n">${Math.round(k.Tg).toLocaleString()} lb·in</td><td class="n">${k.arm.toFixed(1)} in</td><td class="n">${Math.abs(k.F).toFixed(0)} lb</td><td class="n">${(Math.abs(k.F)/RATING*100).toFixed(0)} %</td><td>${k.F>=0?'tension, lifting':'compression, holding off the wall'}</td>`; tb.appendChild(tr); }
+  const k0=kin(0); $('#kPeak').textContent=`${k0.F.toFixed(0)} lb each at 0°`; $('#kOver').textContent=`${OVER.toFixed(1)}° (CG height ≈ ${cgUp.toFixed(1)} in above the axle, estimated)`;
+  const vert=k0.F*k0.uy, horiz=k0.F*Math.abs(k0.ux); const pivUp=2*vert-W; $('#kReact').textContent=`tab: ${vert.toFixed(0)} lb down, ${horiz.toFixed(0)} lb toward the room · pivot: ${(pivUp/2).toFixed(0)} lb uplift + ${horiz.toFixed(0)} lb toward the wall per side`; }
+{ const ol=$('#orderList'); ORDERTXT.forEach((r,i)=>{ const li=document.createElement('li'); if(r[2])li.className='room'; li.innerHTML=`<span class="n">${i===0?'0':i}</span><div><b>${r[0]}${r[2]?'<span class="why">room forces this</span>':''}</b><p>${r[1]}</p></div>`; ol.appendChild(li); }); }
+const OPENQ=[
+ ['Receptacle positions on the rear wall','Never measured. The supply needs one near the right upright; any outlet behind a ledger means a notch, and one behind the standing bed is unreachable once the box is in. Drawn as a purple ? at a guessed spot.',true],
+ ['Is the slab post-tensioned at the pad spots?','Untested. Tapcons are the plan; if a tap or a stamp says post-tension, the pillow blocks move onto 1/4 in angle brackets off the uprights (~$20 more, less rigid). Decide before the first hole.',true],
+ ['Stud positions','The model shows 16 in from the left wall as a guess. The ledgers make exact positions unimportant for the uprights, but every lag still has to hit one. A reported 8 in spacing is probably a finder artifact.',true],
+ ['Steel thickness for the tabs and angles','The tutorial says 1/4 in plate; the sourcing list cuts everything from 1/8 in bed-frame angle. 600 lb on a 1/2 in pin wants more than a single 1/8 strip: double it or use plate.',true],
+ ['Carriage bolt size','Tutorial step 2 draws 1/2 in carriage bolts; the priced list has 3/8 × 7. Either carries the load; pick one before drilling the uprights.',true],
+ ['Centre-of-gravity height','Not in any source. Over-center is set to the session\'s "about 84°", which implies a CG about 4 in above the axle. The lift-load numbers barely move with it; the hold-off load past over-center does.',true],
+ ['Light-kit glass height','The checker assumes glass at 86 in or higher; the room notes say the existing fan sits at 88 in and must become a hugger. Confirm nothing in the swing reaches it before the first lift.',true],
+ ['Window sill, door hinge sides','Room questions, not bed questions, but they are still blocking the closet and are listed on the room model.',false],
+];
+{ const el=$('#openCards'); OPENQ.forEach(q=>{ const d=document.createElement('div'); d.className='card'+(q[2]?' open':''); d.innerHTML=`<div class="num">OPEN</div><h3>${q[0]}</h3><p>${q[1]}</p>`; el.appendChild(d); }); }
+const STALE=[
+ ['build3d_g step 1 still says "winch plate and brace cleat"','Dead rev E text. Rev G.1 has no winch, no rope, no pulley arm, no plate. This model draws none.'],
+ ['build3d_g step 5 says a 12 V 10 A supply and "no fuse block"','Superseded 23 Nov: 12 V 30 A enclosed supply, a 15 A fuse per actuator. The free ATX idea is also dead.'],
+ ['build3d_g step 0 / step 3 pad positions are KING numbers','"12.7–22.7 and 104.6–114.6" and "16–28 and 99–111" come from the 79.5 in box. For the 63.5 in queen box the pads are 20.7–30.7 and 96.4–106.4 in from the left wall, computed here from the same constants.'],
+ ['"One OSB sheet" vs "two sheets"','Both are said. It is one 7/16 LAYER covering 63.5 × 81.5, which needs a 48 in piece and a 15.5 in strip, so two 4×8 sheets are bought.'],
+ ['"Push about 600 lb each"','The anchor is above and behind the axle and the pin is below and out, so the bed rises as the actuator shortens: the lifting load is tension. Magnitude matches (601 lb here, 45 % of 1,349 lb).'],
+ ['Room model calls the whiteboard 36 × 48','It is about that wide and thickness but runs from about 10 in off the floor to the ceiling. Drawn full height here as part of the wall, so it fades with the wall.'],
+ ['build3d_g step 11 mentions barrel bolts','Rev F+ uses two 6 in safety hasps on the end rails, not barrel bolts.'],
+ ['build3d_g last step: "paint the rainy street"','The mural was dropped 17 Nov ("safe and cheap, not pretty"). Face is filled and primed OSB.'],
+];
+{ const el=$('#staleCards'); STALE.forEach(q=>{ const d=document.createElement('div'); d.className='card'; d.innerHTML=`<div class="num">SUPERSEDED</div><h3>${q[0]}</h3><p>${q[1]}</p>`; el.appendChild(d); }); }
+
+setMode('assembled');
+})();
+</script>
+</body>
+</html>
