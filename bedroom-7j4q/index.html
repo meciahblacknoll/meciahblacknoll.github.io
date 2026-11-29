@@ -179,7 +179,7 @@ footer a{color:inherit}
       <select id="tier">
         <option value="1">Tier 1 · full pull-out, all bays on slides · $630-645</option>
         <option value="2">Tier 2 · slides on the three coat bays · $500-515</option>
-        <option value="3">Tier 3 · fixed rods, plywood · $435-450 ($375 FB ply)</option>
+        <option value="3" selected>Tier 3 · fixed rods, plywood · $435-450 ($375 FB ply)</option>
         <option value="s">Shoji tier · fixed rods, canvas panels, cardboard skins · $215-270</option>
         <option value="4">Tier 4 · fixed rods, open bays, painted canvas · ~$165</option>
       </select></p>
@@ -533,12 +533,13 @@ const fmt=v=>(Math.round(v*10)/10).toString();
 function computeChecks(){ const bedDown=T.bed<0.5, rackOut=T.rack>0.5, pulled=T.closet>0.5; const C=[];
   /* 1 rack vs bed */
   { const o=ovAmt(bedDownBox,platesBox); const ol=ovAmt(bedDownBox,lifterBox); const live=bedDown&&rackOut;
-    C.push({s:live?'bad':'warn',t:'Rack is a bed-up station only',d:`With the bed down (foot at <span class=num>${fmt(bedDownBox.y0)} in</span> from the entry wall, right edge at <span class=num>${fmt(bedDownBox.x1)}</span>) the racked plates overlap it by <span class=num>${fmt(o.x)} in</span> in x and the lifter's floor by <span class=num>${fmt(ol.x)} in</span>. ${live?'In this state both are out: CONFLICT.':'Fine in this state; the rule stands: never deploy the gates with the bed down.'}`}); }
+    const vClear=platesBox.z0-bedDownBox.z1;
+    C.push({s:live?'bad':'warn',t:'Rack is a bed-up station only',d:`With the bed down (foot at <span class=num>${fmt(bedDownBox.y0)} in</span> from the entry wall, right edge at <span class=num>${fmt(bedDownBox.x1)}</span>) the racked plate rims overhang that edge by <span class=num>${fmt(o.x)} in</span> in plan but sit <span class=num>${fmt(vClear)} in</span> above the lowered bed, so nothing touches (the 23 Nov session called the plates "4 in short of the bed box"). The real block is the lifter: the squat and walk-out floor overlaps the bed by <span class=num>${fmt(ol.x)} in</span>. ${live?'In this state both are out: CONFLICT.':'Fine in this state; the rule stands: never deploy the gates with the bed down.'}`}); }
   /* 2 closet pull vs bed foot */
   { const gapY=bedDownBox.y0-(bD+24); C.push({s:gapY>6?'ok':gapY>0?'warn':'bad',t:'Pulled closet rack vs lowered bed',d:`A bay pulled 24 in reaches <span class=num>${bD+24} in</span> from the entry wall; the bed foot is at <span class=num>${fmt(bedDownBox.y0)}</span>: <span class=num>${fmt(gapY)} in</span> of air. Works, but only sideways access to that bay with the bed down.`}); }
   /* 3 closet cols 3-4 vs plates */
   { const col=(c)=>({x0:cx0+c*bCol,x1:cx0+(c+1)*bCol,y0:bD,y1:bD+24}); const o2=ovAmt(col(2),platesBox), o3=ovAmt(col(3),platesBox); const live=rackOut&&pulled;
-    C.push({s:live?'bad':'warn',t:'Closet columns 3 and 4 vs the racked bar',d:`Pulled, columns 3 and 4 overlap the plate stack by <span class=num>${fmt(Math.max(o2.y,o3.y))} in</span> in depth (column 3 by <span class=num>${fmt(o2.x)} in</span> across, column 4 by <span class=num>${fmt(o3.x)}</span>). ${live?'Both out in this state: CONFLICT.':'Rule from the 23 Nov review: never pull columns 3-4 with the bar racked; press from the rack side.'}`}); }
+    C.push({s:live?'bad':'warn',t:'Closet columns 3 and 4 vs the racked bar',d:`Pulled, columns 3 and 4 overlap the plate stack by <span class=num>${fmt(Math.max(o2.y,o3.y))} in</span> in depth by this model's bar position (column 3 by <span class=num>${fmt(o2.x)} in</span> across, column 4 by <span class=num>${fmt(o3.x)}</span>); the 24 Nov room review stated 7 in without showing its geometry. Either number means the same rule. ${live?'Both out in this state: CONFLICT.':'Rule from the 23 Nov review: never pull columns 3-4 with the bar racked; press from the rack side.'}`}); }
   /* 4 entry door hinge */
   { const clearL=cx0-(3.25+doorW); const blockedDeg=Math.asin(Math.min(1,(cx0-30.75)/doorW))*180/Math.PI;
     C.push({s:'open',t:'Entry door hinge side (not recorded)',d:`Hinged on the bathroom-wall side (drawn), the open leaf lies along the left wall and clears the closet carcass at x 34 by <span class=num>${fmt(clearL)} in</span>. Hinged on the other side it hits the carcass at <span class=num>${fmt(blockedDeg)}°</span>. Check the hinge before cutting closet parts: if it is on the right, the carcass must start at x ≥ ${fmt(30.75+doorW+1)} in or the door gets re-hung.`}); }
@@ -564,7 +565,7 @@ function computeChecks(){ const bedDown=T.bed<0.5, rackOut=T.rack>0.5, pulled=T.
   /* 14 rings */
   { C.push({s:'open',t:'Where the rings hang',d:`Block 1 moved pull-ups, chin-ups and leg raises to the gymnastic rings "on their own mount" after the doorway bar broke (28 Nov). The mount location is not in any plan. From the 82.5 in pull-up pipe the rings would hang at about 64 in: bent-knee hangs only.`}); }
   /* 15 closet tier */
-  { C.push({s:'open',t:'Closet build tier and the open-frame idea',d:`Modeled: concept B, full carcass, every bay on slides (tier 1). Tiers 2-4 and the shoji tier are priced; Meciah's 25 Nov open-frame version (drywall as the back, 2x6 ribs) is neither modeled nor decided. The Cost tab lets you pick a tier.`}); }
+  { C.push({s:'open',t:'Closet build tier and the open-frame idea',d:`Modeled: concept B, full carcass, every bay on slides (tier 1). Kai's 24 Nov next step was "pick tier 3 or tier 4" after the cheapening pass, so the Cost tab defaults to tier 3; Meciah's 25 Nov open-frame version (drywall as the back, 2x6 ribs) is neither modeled nor decided. The Cost tab lets you pick a tier.`}); }
   /* 16 slab */
   { C.push({s:'open',t:'Slab, studs, fan height',d:`Pads are Tapcon-anchored at 20.7-30.7 and 96.4-106.4 in from the left wall: verify the slab is not post-tensioned there (else brackets off the uprights), stud marks for the ledgers and stringers, and the real fan glass height.`}); }
   return C; }
@@ -577,7 +578,7 @@ function renderChecks(){ const C=computeChecks(); const ul=document.getElementBy
 const TIERS={1:[630,645],2:[500,515],3:[435,450],s:[215,270],4:[165,165]};
 function renderCost(){ const tier=document.getElementById('tier').value; const cl=TIERS[tier]; const mid=a=>(a[0]+a[1])/2;
   const rows=[
-    ['Murphy bed, rev G.1','Three 2x10x12 new, free 2x6, his 2x4s and cedar, OSB, pair of actuators, pivot, 12 V 30 A supply. Reconciled 24-26 Nov; the old $250-280 relied on an $80 hardware line that prices at $190.',600,440,340],
+    ['Murphy bed, rev G.1','Three 2x10x12 new, free 2x6, his 2x4s and cedar, OSB, pair of actuators, pivot, 12 V 30 A supply. Reconciled 24-26 Nov; the old $250-280 relied on an $80 hardware line that prices at $190. 27 Nov check: actuator pair $98.78 with the seller promo.',600,435,330],
     ['Fold-flat squat rack','Posts, 2x6 stringers and arms, 2x8 spotter cheeks, pipe, pins, bed-frame steel. Free wood at the low end.',257,[105,166],105],
     ['Storage: peg, hooks, cup','Flange + nipple peg, six lag hooks, PVC cap.',53,53,53],
     ['Gym kit','Used bar + ~200 lb, loadable dumbbell handles, bands, lat bar, pin (23 Nov) less the ~$60 DIY cable dropped 28 Nov. Tib bar, clubbells, jump rope from the 28 Nov audit not yet priced here.',[269,319],[223,273],223],
@@ -599,13 +600,13 @@ const OPENS=[
  ['Closet door hinge side','Not recorded. Affects which way the open leaf rests and whether column 3 can be pulled with the door open.'],
  ['Receptacles and light switch','Rear-wall outlets end up behind the ledgers; the switch beside the entry door ends up behind the closet carcass. Cut-outs needed; positions unknown.'],
  ['Slab and studs','Post-tensioned slab at the pad spots would move the pillow blocks onto brackets. Stud marks for ledgers and stringers not yet taken. Reported 8 in stud spacing is probably a finder artifact.'],
- ['Closet build tier','Tiers 1-4 and the shoji tier are priced ($165 to $645); none chosen. The 25 Nov open-frame variant (drywall back, 2x6 ribs, ~$280-490) is not modeled.'],
+ ['Closet build tier','Tiers 1-4 and the shoji tier are priced ($165 to $645); none chosen, though the 24 Nov pass narrowed it to "tier 3 or tier 4". The 25 Nov open-frame variant (drywall back, 2x6 ribs, ~$280-490) is not modeled.'],
  ['Ring mount','Block 1 hangs pull-ups, chin-ups and leg raises from the rings on "their own mount". No location in any plan; the 82.5 in pipe gives only a 64 in ring height.'],
  ['Fan replacement','The hugger (no light kit, blades ~100 in) is required for the projector and is budgeted, but the model and the room still carry the 88 in fan.'],
  ['Gym kit price after the 28 Nov audit','Cable dropped (−$60); tib bar PVC parts, clubbells, jump rope and the Nordic-bench question added; owned: rings, bench, two 5-25 lb adjustable dumbbells. Not re-priced on the sourcing page.'],
 ];
 const STALE=[
- ['Bed is rev G.1, not plain rev G','On 26 Nov the five 2x6 x 60.5 sleepers were turned to run ACROSS the box so Meciah\'s own 4 ft cedar 1x8 planks become the fourteen slats (seven rows). Pickets dropped; his old 2x4s cover the ledgers and gussets. Sensible total ~$440, floor $340; not $250-280.'],
+ ['Bed is rev G.1, not plain rev G','On 26 Nov the five 2x6 x 60.5 sleepers were turned to run ACROSS the box so Meciah\'s own 4 ft cedar 1x8 planks become the fourteen slats (seven rows). Pickets dropped; his old 2x4s cover the ledgers and gussets. Sensible total ~$435 after the 27 Nov actuator promo, floor $330; not $250-280.'],
  ['The DIY cable is gone','On 28 Nov the cable pulldown/pulley rig was removed from the room model and the rack page: a full equipment audit found no Block 1 exercise needs it. Bands and the stall mat were never owned; the doorway pull-up bar is broken and not being replaced; rings and two adjustable dumbbells are owned.'],
  ['The program presses from the floor','Block 1 (training-8dv7) uses floor press, barbell row, back squat, RDL, Bulgarian split squat, Nordic curl, ring work, tib bar, HSPU/planche/bridge ladders, splits, clubbells, jump rope. The rack\'s "bench arm" heights (19.5-27 in) serve the Nordic anchor and rows more than a bench press.'],
  ['Rack has spotter arms and no barrel bolts','Independent review 23 Nov: 24 in 2x8 spotter cheeks on both post faces with a 2x4 leg to a pinned foot, drop pins top and bottom, 19 in gate arms (21 overlapped when folded), 1-1/2 in sched 40 pipe. Removable before folding.'],
