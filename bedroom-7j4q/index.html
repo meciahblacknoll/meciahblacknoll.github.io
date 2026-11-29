@@ -208,7 +208,7 @@ footer a{color:inherit}
 <script>
 /* ============================ data ============================ */
 const R={X:127,Y:154,Z:108};
-const OPEN={ entryHinge:'left', closetHinge:'entry', sillTop:R.Z-8, winH:70.5, fanLow:88 };   // assumptions for the unresolved numbers
+const OPEN={ entryHinge:'left', closetHinge:'entry', sillTop:R.Z-8, winH:70.5, fanLow:88, wbFloor:10 };   // wbFloor: Meciah's guess, not a measurement   // assumptions for the unresolved numbers
 const PARTS={
  rails:{name:'2x10 box rails',dims:'63.5 x 83.5 in box, 9.25 in tall; four rails from three 2x10 x 12 ft',mat:'SYP 2x10, new (2x8 is the minimum: 2x6 breaks out the upper flange bolt)',cost:'$45 (three 2x10x12 at $15, Newalla FB 4632526520303579)',note:'Bevel relief 1 in to 3/8 in on the wall-side bottom edge, skin held back 2 in.'},
  osb:{name:'OSB tray floor and face',dims:'one 7/16 x 48 x 96 sheet screwed under the rails',mat:'7/16 OSB, bare primed (no hardboard, no mural budget: decided 17 Nov 08:23)',cost:'$10 a sheet (FB 1070002889179463) to $20',note:'Floor of the tray when the bed is down; the room-facing face when it stands.'},
@@ -237,7 +237,7 @@ const PARTS={
  doorEntry:{name:'Entry door',dims:'27.5 in leaf at x 3.25-30.75 with 2.25 in casing to 33; swings in; 90.5 in from its far casing to the right wall',mat:'dark brown casing; door top 81.25, casing top 83.5',cost:'',note:'HINGE SIDE UNRESOLVED. Drawn hinged on the bathroom-wall side. Hinged on the other side it would hit the closet carcass at about 7 degrees.',open:true},
  doorBath:{name:'Bathroom door',dims:'27.5 in leaf, y 46.25-73.75 on the left wall, casing 44-76; swings OUT into the bathroom',mat:'',cost:'',note:'No swing arc in the bedroom. The 31.75 in walkway beside the lowered bed leads to it. Doorway pull-up bar here is BROKEN and not being replaced (28 Nov).'},
  doorCloset:{name:'Existing closet door',dims:'24 in leaf, y 24.75-48.75 on the right wall, casing 22.5-51; swings in',mat:'',cost:'',note:'Hinge side not recorded. Drawn hinged on the entry side; either way the leaf stops at about 90 degrees against the stringers or the carcass end.',open:true},
- whiteboard:{name:'Whiteboard',dims:'36 x 48 in portrait on the bathroom wall between the door casing (76) and the rear wall',mat:'',cost:'',note:''},
+ whiteboard:{name:'Whiteboard (part of the wall)',dims:'36 in wide, about 98 in tall: from roughly 10 in off the floor to the 108 in ceiling, on the bathroom wall between the door casing (76) and the rear wall (y 79-115)',mat:'thin panel, treated as part of the wall: it hides and fades with the wall, never floats inside it',cost:'',note:'The 10 in floor gap is Meciah\'s guess, not a measurement (violet bar). Corrected 28 Nov from the old 36 x 48 portrait panel.',open:true},
  rug:{name:'Rug',dims:'about 80 x 36 in, mostly green with small floral notes, in front of the bed',mat:'',cost:'',note:'Lies under the bed-down footprint: moves or lives under the mattress tray.'},
  tib:{name:'Gym kit (28 Nov audit)',dims:'barbell + plates; owned: flat bench, gymnastic rings, two 5-25 lb adjustable dumbbells, cedar/2x4 offcuts for the DIY tib bar',mat:'to buy: bar + plates $150-200, loadable dumbbell handles $48.44, clubbells, jump rope, tib bar pipe parts; the doorway bar is broken, bands and the stall mat were never owned',cost:'gym kit $283-333 sensible on 23 Nov, less the ~$60 cable dropped 28 Nov',note:'The DIY cable pulldown was removed from the plan on 28 Nov: no exercise in Block 1 needs it.'},
 };
@@ -317,7 +317,8 @@ box(win,R.X-0.6,winY0-2,sill-2,0.6,39,winH+4,M.trim); { const gl=box(win,R.X-0.8
 box(wallsGrp,0,0,0,0.5,R.Y,3.5,M.trim,false); box(wallsGrp,R.X-0.5,0,0,0.5,R.Y,3.5,M.trim,false);
 /* whiteboard, projector shelf, curtains, rug */
 const decor=new THREE.Group(); scene.add(decor);
-{ const wb=new THREE.Group(); decor.add(wb); tag(wb,'whiteboard'); box(wb,-0.4,79,34,0.6,36,48,M.white,false); box(wb,-0.6,78.5,33.5,0.6,37,49,M.black,false); }
+{ const wb=new THREE.Group(); wallsGrp.add(wb); tag(wb,'whiteboard'); const wbH=R.Z-OPEN.wbFloor; box(wb,-0.4,79,OPEN.wbFloor,0.6,36,wbH,M.white,false); box(wb,-0.6,78.5,OPEN.wbFloor-0.5,0.6,37,wbH+0.5,M.black,false);
+  box(wb,-0.2,78.5,OPEN.wbFloor-0.5,0.9,37,1,M.clear.door,false); }   /* whiteboard is part of the bathroom wall (28 Nov): 36 wide, floor gap ~10 in GUESSED, runs to the ceiling; violet bar marks the guessed bottom edge */
 const proj=new THREE.Group(); decor.add(proj); tag(proj,'projector');
 box(proj,75,R.Y-10,96,16,10,0.75,M.ply); box(proj,78.5,R.Y-9,96.75,9,7,3.5,M.black); box(proj,75,R.Y-1.5,91,1.5,1.5,5,M.steel); box(proj,89.5,R.Y-1.5,91,1.5,1.5,5,M.steel);
 { const rod=cyl(decor,0.5,52,M.black,10); rod.rotation.x=Math.PI/2; rod.position.copy(P(R.X-3.5,winY0+17.5,winTop+3));
@@ -566,6 +567,10 @@ function computeChecks(){ const bedDown=T.bed<0.5, rackOut=T.rack>0.5, pulled=T.
   { C.push({s:'open',t:'Where the rings hang',d:`Block 1 moved pull-ups, chin-ups and leg raises to the gymnastic rings "on their own mount" after the doorway bar broke (28 Nov). The mount location is not in any plan. From the 82.5 in pull-up pipe the rings would hang at about 64 in: bent-knee hangs only.`}); }
   /* 15 closet tier */
   { C.push({s:'open',t:'Closet build tier and the open-frame idea',d:`Modeled: concept B, full carcass, every bay on slides (tier 1). Kai's 24 Nov next step was "pick tier 3 or tier 4" after the cheapening pass, so the Cost tab defaults to tier 3; Meciah's 25 Nov open-frame version (drywall as the back, 2x6 ribs) is neither modeled nor decided. The Cost tab lets you pick a tier.`}); }
+  /* 16b handstand wall vs whiteboard */
+  { C.push({s:'warn',t:'Handstand and HSPU wall is now whiteboard',d:`The planned handstand zone on the bathroom wall (y 100-148, above the door) overlaps the whiteboard (y 79-115) by <span class=num>15 in</span>; the HSPU and planche ladders kick up against a thin panel, not drywall. Shift the kick-up zone to y 115-148 (<span class=num>33 in</span> of plain wall, enough for one person) or accept scuffs.`}); }
+  /* 16c whiteboard floor gap */
+  { C.push({s:'open',t:'Whiteboard floor gap',d:`Drawn from <span class=num>${OPEN.wbFloor} in</span> off the floor to the ceiling, 36 in wide, 3 in clear of the bathroom-door casing at 76. The 10 in is a guess. Nothing else lands on that wall, so only the handstand zone and the walkway (31.75 in to the bed edge, 31.15 to the panel face) depend on it.`}); }
   /* 16 slab */
   { C.push({s:'open',t:'Slab, studs, fan height',d:`Pads are Tapcon-anchored at 20.7-30.7 and 96.4-106.4 in from the left wall: verify the slab is not post-tensioned there (else brackets off the uprights), stud marks for the ledgers and stringers, and the real fan glass height.`}); }
   return C; }
@@ -602,6 +607,7 @@ const OPENS=[
  ['Slab and studs','Post-tensioned slab at the pad spots would move the pillow blocks onto brackets. Stud marks for ledgers and stringers not yet taken. Reported 8 in stud spacing is probably a finder artifact.'],
  ['Closet build tier','Tiers 1-4 and the shoji tier are priced ($165 to $645); none chosen, though the 24 Nov pass narrowed it to "tier 3 or tier 4". The 25 Nov open-frame variant (drywall back, 2x6 ribs, ~$280-490) is not modeled.'],
  ['Ring mount','Block 1 hangs pull-ups, chin-ups and leg raises from the rings on "their own mount". No location in any plan; the 82.5 in pipe gives only a 64 in ring height.'],
+ ['Whiteboard floor gap','The bathroom-wall whiteboard runs essentially floor to ceiling (36 wide, ~98 tall). Its bottom edge is drawn 10 in off the floor on Meciah\'s guess; measure it. Marked by the violet bar in the model.'],
  ['Fan replacement','The hugger (no light kit, blades ~100 in) is required for the projector and is budgeted, but the model and the room still carry the 88 in fan.'],
  ['Gym kit price after the 28 Nov audit','Cable dropped (−$60); tib bar PVC parts, clubbells, jump rope and the Nordic-bench question added; owned: rings, bench, two 5-25 lb adjustable dumbbells. Not re-priced on the sourcing page.'],
 ];
