@@ -26,10 +26,12 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 body{display:flex;flex-direction:column;min-height:100dvh;overflow-x:hidden}
-header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
-header h1{font-size:18px;margin:0;letter-spacing:.2px;font-weight:650;white-space:nowrap}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header>div:first-child{min-width:0;flex:1 1 180px}
+header h1{font-size:18px;margin:0;letter-spacing:.2px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .sub{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spacer{flex:1}
+.spacer{flex:0 0 0}
+@media (max-width:600px){header>div:first-child{flex-basis:100%}}
 .seg{display:flex;gap:2px;background:var(--chip);border-radius:10px;padding:3px}
 .seg button{border:0;background:transparent;color:var(--ink2);padding:7px 11px;border-radius:8px;font-size:13px;font-weight:600;min-height:36px}
 .seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -68,7 +70,8 @@ small,.muted{color:var(--ink2)}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}
 th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2)}
-td.num{text-align:right;white-space:nowrap}
+td.num{text-align:right}
+td,th{overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--chip);color:var(--ink2);margin-left:4px;vertical-align:1px}
 .tag.inf{background:color-mix(in srgb,var(--inferred) 20%,transparent);color:var(--inferred)}
 .tag.plan{background:color-mix(in srgb,var(--accent2) 18%,transparent);color:var(--accent2)}
