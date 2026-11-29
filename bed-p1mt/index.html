@@ -460,7 +460,9 @@ part('pillows',{n:16,cat:'pivot',name:'Pillow blocks',space:'world',explode:ex(0
   build:g=>{ for(const x of [pbXL,pbXR]){ pbox(g,x,axY-2.75,padH,1.5,5.5,1.6,M.steel); const h=shadowMesh(new THREE.CylinderGeometry(1.6,1.6,1.5,22),M.steel); h.rotation.z=Math.PI/2; h.position.copy(P(x+0.75,axY,axZ)); g.add(h); for(const dy of [-2.06,2.06]){ const b=shadowMesh(new THREE.CylinderGeometry(0.3,0.3,0.4,10),M.zinc); b.position.copy(P(x+0.75,axY+dy,padH+1.8)); g.add(b);} } }});
 part('tabs',{n:17,cat:'lift',name:'Actuator anchor tabs',space:'world',explode:ex(0,0,14),qty:2,size:'steel tab ~12 in, 1/2 in clevis pin 1.5 in off the upright',stock:'free',src:'same bed frame as the angles',cost:'in the $15 steel line',step:5,
   role:'On each upright\'s inner face with the pin 40-1/2 in above the slab and 10-1/2 in behind the axle line, projecting 1.5 in so it sits mid-gap. Two 1/2 in bolts through the upright. The retracted (motor) end of each actuator pins here.',notes:'Both pins at the same height and the same distance from the chalk line within 1/16 in: a string between them is level and parallel to the wall.',
-  build:g=>{ for(const [k,x] of actX.entries()){ const fx=k===0? xUpL+upT : xUpR-0.25; pbox(g,fx,axY+actBack-2,axZ+actUp-2,0.25,4,12,M.steel); const pin=shadowMesh(new THREE.CylinderGeometry(0.3,0.3,1.7,10),M.zinc); pin.rotation.z=Math.PI/2; pin.position.copy(P(k===0?fx+1.0:fx-0.6,axY+actBack,axZ+actUp)); g.add(pin);} }});
+  build:g=>{ for(const [k,x] of actX.entries()){ const fx=k===0? xUpL+upT : xUpR-0.25; pbox(g,fx,axY+actBack-1.5,axZ+actUp-2,0.25,ledgY-(axY+actBack-1.5),4,M.steel);   // 1/4 in plate flat on the inner face, from 1.5 in ahead of the pin back to the ledger, bolted through the upright
+    for(const y of [upY0+1.2,upY0+4.3]){ const b=shadowMesh(new THREE.CylinderGeometry(0.3,0.3,0.5,10),M.zinc); b.rotation.z=Math.PI/2; b.position.copy(P(k===0?fx+0.4:fx-0.15,y,axZ+actUp)); g.add(b);} 
+    const pin=shadowMesh(new THREE.CylinderGeometry(0.3,0.3,1.9,10),M.zinc); pin.rotation.z=Math.PI/2; pin.position.copy(P(k===0?fx+1.1:fx-0.85,axY+actBack,axZ+actUp)); g.add(pin);} }});
 part('actuators',{n:18,cat:'lift',name:'Linear actuators',space:'world',explode:ex(0,0,0),qty:2,size:'6000 N, 450 mm (18 in) stroke, 25.7 → 43.3 in, 4.5 mm/s',stock:'buy',src:'eBay 113241300262, 450 mm option; $51.99 + $46.79 with the seller promo (27 Nov)',cost:'$98.78 the pair',step:7,
   role:'Two 12 V actuators in the 3 in gaps, motor end on the upright tab, rod end on the box angle. They lift on the retract stroke (about 600 lb tension each at the start, 45 % of rating), are self-locking, and stop themselves at the ends of the stroke. About 92 s per lift.',
   notes:'The one Amazon unit that is cheaper is 16 in stroke and does not fit the 16.3 in of travel. Never cut from the budget.',
@@ -489,7 +491,7 @@ for(const x of [padXL,padXR]){ const m=pbox(layout,x-1,axY-5.6,0.05,12,11.2,0.2,
 
 /* actuators: computed each frame from the anchor and the box pin */
 const actTubes=[],actRods=[],actCaps=[];
-for(const x of actX){ const t=shadowMesh(new THREE.CylinderGeometry(1.15,1.15,19,18),M.black); const r=shadowMesh(new THREE.CylinderGeometry(0.55,0.55,1,14),M.zinc); const c=shadowMesh(new THREE.BoxGeometry(2.6,4.5,2.6),M.steel); [t,r,c].forEach(o=>{o.userData.pid='actuators';parts.actuators.g.add(o);}); actTubes.push(t);actRods.push(r);actCaps.push(c);}
+for(const x of actX){ const t=shadowMesh(new THREE.CylinderGeometry(1.15,1.15,19,18),M.black); const r=shadowMesh(new THREE.CylinderGeometry(0.55,0.55,1,14),M.zinc); const c=shadowMesh(new THREE.BoxGeometry(2.6,4.5,2.6),M.steel); [t,r,c].forEach(o=>{o.userData.pid='actuators';o.userData.mat=o.material;parts.actuators.g.add(o);}); actTubes.push(t);actRods.push(r);actCaps.push(c);}
 let actShift=0;
 function updateActuators(){ bed.updateWorldMatrix(true,false); for(const [k,x] of actX.entries()){ const sx=(k===0?-1:1)*actShift; const A=P(x+sx,axY+actBack,axZ+actUp); const B=bed.localToWorld(new THREE.Vector3((k===0?-0.75:boxAlong+0.75)+sx,axUp,axIn+actOut)); const d=B.clone().sub(A); const L=d.length(); const u=d.clone().normalize();
   actTubes[k].position.copy(A.clone().add(u.clone().multiplyScalar(9.5))); actTubes[k].quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),u);
@@ -651,7 +653,7 @@ function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.05,(now-las
     let lo=0,hi=90; for(let i=0;i<24;i++){const mid=(lo+hi)/2; if(kin(mid).stroke<stroke)lo=mid;else hi=mid;} angle=angleT=(lo+hi)/2; const s=document.getElementById('ang'); if(s){s.value=Math.round(angle);document.getElementById('angV').textContent=Math.round(angle)+'°';} }
   else angle+=(angleT-angle)*Math.min(1,dt*4);
   explode+=(explodeT-explode)*Math.min(1,dt*5); cutX+=(cutT-cutX)*Math.min(1,dt*6);
-  pivot.rotation.x=angle*Math.PI/180;
+  pivot.rotation.x=-angle*Math.PI/180;   // out (+z) must swing toward up (+y): that is a NEGATIVE rotation about x
   ORDER.forEach(id=>{ const p=parts[id]; if(!p.g.userData.final)return; if(dropAnim&&dropAnim.ids.includes(id)){ const u=Math.min(1,(now-dropAnim.t0)/dropAnim.d); const off=new THREE.Vector3(0,22*(1-ease(u)),0); p.g.position.copy(p.g.userData.final).add(off); if(u>=1&&id===dropAnim.ids[dropAnim.ids.length-1]) dropAnim=null; } else p.g.position.copy(p.g.userData.final).addScaledVector(p.g.userData.explode,explode); });
   cutPlane.constant=bedX0+boxAlong*cutX;
   updateActuators();
@@ -754,6 +756,7 @@ const STALE=[
 { const el=$('#staleCards'); STALE.forEach(q=>{ const d=document.createElement('div'); d.className='card'; d.innerHTML=`<div class="num">SUPERSEDED</div><h3>${q[0]}</h3><p>${q[1]}</p>`; el.appendChild(d); }); }
 
 setMode('assembled');
+window.__bed={flyTo,setAngle:a=>{angle=angleT=a;},minY:()=>{ bed.updateWorldMatrix(true,true); const b=new THREE.Box3().setFromObject(bed); return b.min.y; }};   // verification hook
 })();
 </script>
 </body>
