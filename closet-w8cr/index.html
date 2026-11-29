@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Closet Wall B</title>
+<meta name="description" content="Buildable 3D model of Meciah's 20 in pull-out-rod closet wall on the bedroom entry wall: tiers, cut list, hardware, cost, hinge check, projector conflict and the four unmeasured blockers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F1EDE5; --bg-2:#E7E2D8; --surface:rgba(255,252,246,.88); --ink:#1E1C19; --ink-2:#55504A; --ink-3:#8A847B;
+  --line:rgba(30,28,25,.12); --wood:#A9743F; --wood-2:#C99A62; --steel:#5E6B78; --canvas:#F6F4EE;
+  --ok:#3E8E5A; --warn:#CF8A1E; --bad:#C43A33; --open:#7B5CC9; --pic:#2D6FB5;
+  --scene-bg:#E9E4DA;
+  --shadow:0 18px 50px -24px rgba(30,28,25,.38), 0 2px 6px -2px rgba(30,28,25,.14);
+  --r:14px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141311; --bg-2:#1B1917; --surface:rgba(27,25,23,.9); --ink:#EDE9E1; --ink-2:#B3ADA3; --ink-3:#7F7970;
+    --line:rgba(237,233,225,.12); --wood:#C78C52; --wood-2:#DDB07A; --steel:#9AA7B4; --canvas:#E9E6DF;
+    --ok:#5FB47B; --warn:#E6A440; --bad:#E25A52; --open:#A48BE8; --pic:#5F9BE0;
+    --scene-bg:#191816;
+    --shadow:0 18px 50px -24px rgba(0,0,0,.75), 0 2px 6px -2px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141311; --bg-2:#1B1917; --surface:rgba(27,25,23,.9); --ink:#EDE9E1; --ink-2:#B3ADA3; --ink-3:#7F7970;
+  --line:rgba(237,233,225,.12); --wood:#C78C52; --wood-2:#DDB07A; --steel:#9AA7B4; --canvas:#E9E6DF;
+  --ok:#5FB47B; --warn:#E6A440; --bad:#E25A52; --open:#A48BE8; --pic:#5F9BE0;
+  --scene-bg:#191816;
+  --shadow:0 18px 50px -24px rgba(0,0,0,.75), 0 2px 6px -2px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible,select:focus-visible{outline:2px solid var(--open);outline-offset:2px}
+.mono,.num{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px;width:100%}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0 10px}
+header.top h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.01em;margin:0;line-height:1.1}
+header.top h1 i{font-style:italic;color:var(--wood);font-weight:500}
+header.top .sub{color:var(--ink-2);font-size:13px;margin:0;display:none;max-width:640px}
+@media(min-width:720px){header.top .sub{display:block}}
+.theme{height:32px;width:32px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.theme svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+
+/* stage */
+.stage{position:relative;height:min(74svh,780px);min-height:440px;border-radius:var(--r);overflow:hidden;background:var(--scene-bg);box-shadow:var(--shadow);border:1px solid var(--line)}
+canvas.gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.gl:active{cursor:grabbing}
+.chips{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink-2);backdrop-filter:blur(8px);transition:background .15s,color .15s}
+.chip[aria-pressed="true"]{color:var(--ink);background:var(--bg);border-color:var(--ink-3)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3)}
+.chip[aria-pressed="true"] .dot{background:var(--wood)}
+.chip.bad[aria-pressed="true"] .dot{background:var(--bad)}
+.chip.pic[aria-pressed="true"] .dot{background:var(--pic)}
+.readout{position:absolute;right:12px;top:12px;display:grid;grid-template-columns:auto auto;gap:2px 10px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px);font-size:11.5px;color:var(--ink-2);line-height:1.45;max-width:260px}
+.readout b{font-weight:500;color:var(--ink);font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;text-align:right}
+.readout b.warn{color:var(--warn)} .readout b.bad{color:var(--bad)} .readout b.ok{color:var(--ok)} .readout b.open{color:var(--open)}
+@media(max-width:600px){.readout{display:none}.hint{display:none}}
+.hint{position:absolute;left:50%;top:54px;transform:translateX(-50%);font-size:12px;color:var(--ink-3);pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.markers{position:absolute;inset:0;pointer-events:none}
+.marker{position:absolute;left:0;top:0;transform:translate(-50%,-50%);height:24px;min-width:24px;padding:0 7px;border-radius:999px;background:var(--surface);color:var(--open);border:1px solid var(--open);font:600 11px/22px "JetBrains Mono",monospace;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.18);backdrop-filter:blur(6px);pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform}
+.marker.on{background:var(--open);color:#fff}
+.marker.hid{display:none}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.caption{align-self:flex-start;max-width:min(560px,100%);padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.caption .k{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.caption .k .led{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.caption .k .led.open{background:var(--open)} .caption .k .led.bad{background:var(--bad)} .caption .k .led.warn{background:var(--warn)}
+.caption .t{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:500;line-height:1.2;margin:2px 0 2px}
+.caption .d{font-size:13px;color:var(--ink-2);line-height:1.4}
+.caption .d .num{color:var(--ink)}
+.caption .d b{color:var(--ink);font-weight:600}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(8px);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:background .15s,color .15s}
+.seg button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.seg button.key[aria-current="true"]{background:var(--wood);color:#fff}
+.seg .lbl{align-self:center;padding:0 6px 0 10px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+
+/* detail panel */
+.panel{position:absolute;right:12px;top:60px;bottom:140px;width:340px;max-width:calc(100% - 24px);border-radius:var(--r);background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);display:flex;flex-direction:column;transform:translateX(16px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
+.panel.open{transform:none;opacity:1;pointer-events:auto}
+.panel .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--ink-3)}
+.eyebrow.open{color:var(--open)} .eyebrow.bad{color:var(--bad)} .eyebrow.wood{color:var(--wood)} .eyebrow.steel{color:var(--steel)}
+.panel h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:19px;line-height:1.15;margin:2px 0 0;text-wrap:balance}
+.panel .x{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.panel .x:hover{background:var(--line)}
+.panel .body{padding:12px 16px 16px;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.5}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;padding:10px 12px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);font-size:12.5px}
+.kv span{color:var(--ink-2)} .kv b{font-weight:500;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.note{border-left:2px solid var(--open);padding:2px 0 2px 10px;color:var(--ink-2);font-size:13px;margin:0}
+.note b{color:var(--ink);font-weight:600}
+.note.bad{border-color:var(--bad)} .note.ok{border-color:var(--ok)} .note.warn{border-color:var(--warn)}
+
+/* below the stage */
+section.cfg{margin:18px 0 0;display:grid;gap:14px;min-width:0}
+section.cfg>.card{min-width:0;max-width:100%}
+html{overflow-x:hidden}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:19px;margin:0 0 4px;letter-spacing:-.005em}
+.card p.lead{margin:0 0 12px;color:var(--ink-2);font-size:13.5px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}
+.tier{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:2px;min-height:84px;transition:border-color .15s,box-shadow .15s}
+.tier:hover{border-color:var(--ink-3)}
+.tier[aria-current="true"]{border-color:var(--wood);box-shadow:0 0 0 2px color-mix(in srgb,var(--wood) 35%,transparent)}
+.tier .n{font-weight:600;font-size:13.5px;line-height:1.2}
+.tier .c{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--wood)}
+.tier .s{font-size:11.5px;color:var(--ink-2);line-height:1.35}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px 18px;margin-top:14px}
+.opt{min-width:0}
+.opt label.l{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:5px}
+.opt .seg{background:var(--bg);display:flex;flex-wrap:wrap;border-radius:18px;width:max-content;max-width:100%}
+.opt .seg button{height:30px;padding:0 11px;font-size:12.5px}
+.tog{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 10px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:12.5px;color:var(--ink-2)}
+.tog .sw{width:28px;height:16px;border-radius:999px;background:var(--ink-3);position:relative;transition:background .15s}
+.tog .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-pressed="true"]{color:var(--ink)} .tog[aria-pressed="true"] .sw{background:var(--ok)} .tog[aria-pressed="true"] .sw::after{left:14px}
+
+.tabs{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--bg-2);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;width:max-content;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tab{display:none;margin-top:12px}
+.tab.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:600;border-bottom:0}
+tr.sub td{color:var(--ink-2);font-size:12.5px}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.04em;padding:1px 7px;border-radius:999px;border:1px solid}
+.tag.own{color:var(--ok);border-color:var(--ok)} .tag.buy{color:var(--wood);border-color:var(--wood)} .tag.free{color:var(--steel);border-color:var(--steel)} .tag.open{color:var(--open);border-color:var(--open)} .tag.bad{color:var(--bad);border-color:var(--bad)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
+.tot{padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.tot .l{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.tot .v{font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:500;line-height:1.1;margin-top:2px}
+.tot .v small{font:12px/1 "JetBrains Mono",monospace;color:var(--ink-2)}
+.q{display:grid;gap:10px}
+.qi{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.qi .b{width:26px;height:26px;border-radius:50%;background:var(--open);color:#fff;display:grid;place-items:center;font:600 12px "JetBrains Mono",monospace}
+.qi h4{margin:0 0 3px;font-size:14.5px;font-weight:600}
+.qi p{margin:0;font-size:13px;color:var(--ink-2)}
+.qi p b{color:var(--ink)}
+.qi .how{margin-top:6px;font-size:12.5px;color:var(--ink)}
+.rec{display:grid;gap:12px}
+.rec .pick{padding:14px;border-radius:12px;border:1px solid var(--wood);background:color-mix(in srgb,var(--wood) 8%,var(--bg))}
+.rec h4{margin:0 0 4px;font-size:15px}
+.rec p{margin:0 0 6px;font-size:13.5px;color:var(--ink-2)}
+.rec p b{color:var(--ink)}
+.printbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.btn{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:500;color:var(--ink)}
+footer{color:var(--ink-3);font-size:12px;padding:22px 0 30px;line-height:1.5}
+@media print{
+  body{background:#fff;color:#000}
+  .stage,header.top .theme,.tabs,section.cfg>.card:first-child,.printbar,footer{display:none!important}
+  .tab{display:none!important} .tab.print{display:block!important}
+  .card{border:0;padding:0}
+  td,th{border-color:#ccc}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>Closet <i>Wall B</i></h1>
+    <p class="sub">The 20 in pull-out-rod closet on the entry wall, 92.5 wide, 107.5 under a 108 ceiling, face painted screen white. Drag to orbit, pinch to zoom, two fingers to pan. Tap a bay to pull it, a panel to slide it, a violet marker for an open question.</p>
+  </div>
+  <button class="theme" id="theme" aria-label="Toggle light or dark"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 12.4 3Z"/></svg></button>
+</header>
+
+<div class="stage" id="stage">
+  <canvas class="gl" id="gl"></canvas>
+  <div class="markers" id="markers"></div>
+  <div class="chips" role="group" aria-label="View and layers">
+    <button class="chip" data-view="closet" aria-pressed="true"><span class="dot"></span>Closet</button>
+    <button class="chip" data-view="door" aria-pressed="false"><span class="dot"></span>Door</button>
+    <button class="chip" data-view="plan" aria-pressed="false"><span class="dot"></span>Plan</button>
+    <button class="chip pic" data-tog="proj" aria-pressed="false"><span class="dot"></span>Projector</button>
+    <button class="chip" data-tog="cut" aria-pressed="false"><span class="dot"></span>Cutaway</button>
+    <button class="chip" data-tog="swept" aria-pressed="true"><span class="dot"></span>Swept volume</button>
+  </div>
+  <div class="readout" id="readout"></div>
+  <div class="hint" id="hint">drag · pinch · tap a bay</div>
+  <aside class="panel" id="panel" aria-live="polite">
+    <div class="ph"><div><div class="eyebrow" id="p-eye">Part</div><h2 id="p-title">—</h2></div><button class="x" id="p-x" aria-label="Close">✕</button></div>
+    <div class="body" id="p-body"></div>
+  </aside>
+  <div class="dock">
+    <div class="caption" id="cap"><div class="k"><span class="led" id="led"></span><span id="cap-k">Tier</span></div><div class="t" id="cap-t">—</div><div class="d" id="cap-d"></div></div>
+    <div class="row">
+      <div class="seg" id="tierseg" role="group" aria-label="Tier"></div>
+    </div>
+    <div class="row">
+      <div class="seg" id="actions" role="group" aria-label="Actions">
+        <button data-act="pullall">Pull every bay</button>
+        <button data-act="pushall">Push them back</button>
+        <button data-act="slide">Slide panels</button>
+        <button data-act="door" class="key">Swing the door</button>
+        <button data-act="hinge">Hinge: <span id="hinge-l">bathroom side</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="cfg">
+  <div class="card">
+    <h3>Pick the build</h3>
+    <p class="lead">Every tier below is one of the versions priced in the 24 and 25 Nov sessions, rebuilt from its line items so the model, the cut list, the hardware and the money all move together. None has been chosen. The open-frame version was described on 25 Nov and never drawn until now.</p>
+    <div class="tiers" id="tiers"></div>
+    <div class="opts" id="opts">
+      <div class="opt"><label class="l">Structure</label><div class="seg" data-k="structure"><button data-v="carcass">Plywood carcass</button><button data-v="skeleton">1x3 + cardboard skins</button><button data-v="open">Open frame on ribs</button></div></div>
+      <div class="opt"><label class="l">Racks</label><div class="seg" data-k="racks"><button data-v="all">All 7 on slides</button><button data-v="coats">3 coat bays</button><button data-v="fixed">Fixed rods</button></div></div>
+      <div class="opt"><label class="l">Face</label><div class="seg" data-k="face"><button data-v="shoji">Shoji sliding panels</button><button data-v="curtain">One canvas curtain</button></div></div>
+      <div class="opt"><label class="l">Columns</label><div class="seg" data-k="cols"><button data-v="4">Four, 92.5 in</button><button data-v="3">Three, 69 in</button></div></div>
+      <div class="opt"><label class="l">Carcass start</label><div class="seg" data-k="start"><button data-v="34">At the casing, x 34</button><button data-v="59.6">x 59.6 (door swings flat)</button></div></div>
+      <div class="opt"><label class="l">Stock</label><div class="row">
+        <button class="tog" data-t="mkply" aria-pressed="false"><span class="sw"></span>$18 Marketplace maple ply</button>
+        <button class="tog" data-t="freelum" aria-pressed="true"><span class="sw"></span>Use the free pergola 2x6 / 2x4 pile</button>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="cost">Cost</button>
+      <button role="tab" aria-selected="false" data-tab="cut">Cut list</button>
+      <button role="tab" aria-selected="false" data-tab="hw">Hardware</button>
+      <button role="tab" aria-selected="false" data-tab="open">Open questions</button>
+      <button role="tab" aria-selected="false" data-tab="rec">Decision</button>
+    </div>
+    <div class="tab on" id="tab-cost"></div>
+    <div class="tab" id="tab-cut"></div>
+    <div class="tab" id="tab-hw"></div>
+    <div class="tab" id="tab-open"></div>
+    <div class="tab" id="tab-rec"></div>
+  </div>
+</section>
+
+<footer>Rebuilt 28 Nov 2026 from memory notes project-closet-wall-concepts, project-bedroom-openings, project-murphy-bed-floor-pivot and session d37e18db (23 to 26 Nov). Room 127 x 154 x 108 in measured 15 Nov. Prices are the 24 Nov Home Depot S OKC and Marketplace figures; the open-frame prices are Kai's 25 Nov estimate rebuilt line by line. Everything marked violet is unmeasured and is drawn as a guess. He has a truck: nothing here budgets delivery.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============================== constants (inches, plan: x right, y into the room from the entry wall, z up) ============================== */
+const R={X:127,Y:154,Z:108};
+const CAS=2.25, DOOR_W=27.5, DOOR_T=1.375, DOOR_H=81.25, CAS_H=83.5;
+const CX1=R.X-0.5;              // carcass end: 2.5 in short of the closet-door casing (y 22.5) — the carcass is 20 deep, so it stops at y 20
+const BD=20, BASE=3.5, CARC_H=104;
+const ROWS=[{z:BASE+0.75,h:52,name:'lower'},{z:57.25,h:36,name:'upper'},{z:94.25,h:12.5,name:'cubby'}];
+const SHELF_Z=[56.5,93.5];       // 3/4 shelves
+const PIC={w:80,h:45,z0:42,cx:83}; // projector picture on the face
+const PROJ={x:83,y:R.Y-10,z:96};  // 16 x 10 shelf at 96 on the rear wall, centred at X 83
+const TRACK_D=2.5;               // tracks and panel lanes stand 2.5 in off the carcass face
+const P=(x,y,z)=>new THREE.Vector3(x,z,-y);
+
+/* ---------- tier presets (the priced versions) ---------- */
+const TIERS=[
+ {id:'t1',n:'Tier 1',s:'Plywood carcass, every bay on slides, shoji panels',cfg:{structure:'carcass',racks:'all',face:'shoji',cols:4,start:34},pub:'$620–645'},
+ {id:'t2',n:'Tier 2',s:'Carcass, slides on the three coat bays only',cfg:{structure:'carcass',racks:'coats',face:'shoji',cols:4,start:34},pub:'$500–515'},
+ {id:'t3',n:'Tier 3',s:'Carcass, fixed rods, shoji panels',cfg:{structure:'carcass',racks:'fixed',face:'shoji',cols:4,start:34},pub:'~$400 (sourcing page still says $435–450 from the hinged-door version)'},
+ {id:'sh',n:'Shoji tier',s:'1x3 frames with cardboard skins, fixed rods, sliding canvas panels',cfg:{structure:'skeleton',racks:'fixed',face:'shoji',cols:4,start:34},pub:'$215–270'},
+ {id:'t4',n:'Tier 4',s:'The floor: fixed rods, no panels, one painted canvas, three columns',cfg:{structure:'skeleton',racks:'fixed',face:'curtain',cols:3,start:34},pub:'~$165'},
+ {id:'of',n:'Open frame',s:'Drywall back, 2x4 ledgers, 2x6 ribs, racks on slides, free-standing shoji wall',cfg:{structure:'open',racks:'all',face:'shoji',cols:4,start:34},pub:'$490 / $370 / $280 by racks'},
+];
+const cfg={structure:'carcass',racks:'all',face:'shoji',cols:4,start:34,mkply:false,freelum:true};
+let curTier='t1';
+
+/* ============================== derived geometry ============================== */
+function geom(){
+  const cx0=cfg.start, ncol=cfg.cols;
+  const bCol = cx0>34 ? (CX1-cx0)/ncol : 92.5/4;         // 23.125 normally; 22.3 if the carcass starts at 59.6
+  const cx1 = cx0+bCol*ncol;
+  const cW=cx1-cx0;
+  const hasCubby = cfg.structure!=='open';
+  const rows = hasCubby?ROWS:ROWS.slice(0,2);
+  return {cx0,cx1,cW,bCol,ncol,rows,hasCubby,faceY: BD+TRACK_D+0.1};
+}
+function rackIsSliding(c,r){ if(cfg.racks==='fixed') return false; if(cfg.racks==='all') return true; return r===0 && c<3; } // coats = three lower bays
+function pullDepth(){ return cfg.racks==='fixed'?0:22; }   // the Marketplace Pride slides are 22 in; the design said 24 — 22 is what is for sale
+function garmentsPerBay(){ return 9; }
+
+/* ============================== renderer, scene, lights ============================== */
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.94;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(44,1,2,2500);
+const hemi=new THREE.HemisphereLight(0xfff6ea,0x8a7f72,0.6); scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff1dc,1.05); key.position.copy(P(-60,110,170)); key.target.position.copy(P(80,20,50)); scene.add(key,key.target);
+key.castShadow=true; key.shadow.mapSize.set(2048,2048); const sc=key.shadow.camera; sc.left=-160; sc.right=160; sc.top=160; sc.bottom=-160; sc.near=20; sc.far=600; key.shadow.bias=-0.0006; key.shadow.normalBias=0.4;
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.35); fill.position.copy(P(200,60,80)); scene.add(fill);
+const bounce=new THREE.PointLight(0xffe4c0,0.25,300,2); bounce.position.copy(P(63,80,90)); scene.add(bounce);
+const beamLight=new THREE.SpotLight(0xdfe9ff,0,320,0.36,0.5,1); beamLight.position.copy(P(PROJ.x,PROJ.y,PROJ.z+3)); beamLight.target.position.copy(P(PIC.cx,BD,PIC.z0+PIC.h/2)); scene.add(beamLight,beamLight.target);
+
+/* ---------- materials ---------- */
+function tex(fn,w=256,rep=1){ const c=document.createElement('canvas'); c.width=c.height=w; fn(c.getContext('2d'),w); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep,rep); t.anisotropy=4; return t; }
+const woodTex=(base,dark,freq=0.045)=>tex((g,w)=>{ g.fillStyle=base; g.fillRect(0,0,w,w); for(let y=0;y<w;y+=2){ g.globalAlpha=0.04+0.1*Math.abs(Math.sin(y*freq)+0.4*Math.sin(y*0.17)+0.2*Math.sin(y*0.61)); g.fillStyle=dark; g.fillRect(0,y,w,1+Math.random()*2);} g.globalAlpha=1; },512);
+const osbTex=tex((g,w)=>{ g.fillStyle='#C9A66A'; g.fillRect(0,0,w,w); for(let i=0;i<900;i++){ g.save(); g.translate(Math.random()*w,Math.random()*w); g.rotate(Math.random()*Math.PI); g.fillStyle=`rgba(${120+Math.random()*80|0},${80+Math.random()*60|0},${30+Math.random()*30|0},${0.25+Math.random()*0.4})`; g.fillRect(-10-Math.random()*14,-2,20+Math.random()*28,3+Math.random()*3); g.restore(); } },512);
+const cardTex=tex((g,w)=>{ g.fillStyle='#C7A77A'; g.fillRect(0,0,w,w); for(let y=0;y<w;y+=6){ g.fillStyle='rgba(120,90,50,0.18)'; g.fillRect(0,y,w,1);} },256,3);
+const canvasTex=tex((g,w)=>{ g.fillStyle='#F4F2EC'; g.fillRect(0,0,w,w); for(let i=0;i<w*w*0.25;i++){ g.fillStyle=`rgba(0,0,0,${Math.random()*0.05})`; g.fillRect(Math.random()*w,Math.random()*w,1,1);} },256,4);
+const carpetTex=tex((g,w)=>{ g.fillStyle='#B6AB99'; g.fillRect(0,0,w,w); for(let i=0;i<w*w*0.35;i++){ g.fillStyle=`rgba(0,0,0,${Math.random()*0.12})`; g.fillRect(Math.random()*w,Math.random()*w,1,1);} },256,10);
+const std=o=>new THREE.MeshStandardMaterial(o);
+const M={
+  carpet:std({map:carpetTex,roughness:1}),
+  wall:std({color:0xE6E1D7,roughness:1,transparent:true,opacity:1}),
+  ceil:std({color:0xF2EFE8,roughness:1,transparent:true,opacity:1}),
+  trim:std({color:0x4A3526,roughness:0.6,transparent:true,opacity:1}),
+  door:std({color:0xEFEBE2,roughness:0.55,transparent:true,opacity:1}),
+  glass:std({color:0x9fb8c8,roughness:0.1,metalness:0.2,transparent:true,opacity:0.5}),
+  white:std({color:0xF4F4F2,roughness:0.6,transparent:true,opacity:1}),       // whiteboard — part of the wall
+  ply:std({map:woodTex('#D8B98C','#8E6433'),roughness:0.75}),
+  maple:std({map:woodTex('#E7CFA6','#A77B4B',0.03),roughness:0.7}),
+  pine:std({map:woodTex('#E2C59A','#9C6F3F',0.07),roughness:0.8}),
+  fir:std({map:woodTex('#D5A977','#7E5230',0.06),roughness:0.85}),
+  osb:std({map:osbTex,roughness:0.9}),
+  card:std({map:cardTex,roughness:1}),
+  canvas:std({map:canvasTex,roughness:0.95}),
+  screenWhite:std({color:0xF7F6F2,roughness:0.95}),
+  steel:std({color:0x8E9AA6,roughness:0.35,metalness:0.75}),
+  emt:std({color:0xB8BFC6,roughness:0.3,metalness:0.85}),
+  dark:std({color:0x2B2E33,roughness:0.7}),
+  swept:std({color:0xCF8A1E,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false}),
+  pullOK:std({color:0x3E8E5A,transparent:true,opacity:0.14,side:THREE.DoubleSide,depthWrite:false}),
+  arc:std({color:0x7B5CC9,transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false}),
+  arcBad:std({color:0xC43A33,transparent:true,opacity:0.35,side:THREE.DoubleSide,depthWrite:false}),
+  red:std({color:0xE0433B,emissive:0xE0433B,emissiveIntensity:0.8,roughness:0.5}),
+  beam:new THREE.MeshBasicMaterial({color:0xcfe3ff,transparent:true,opacity:0.05,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),
+  guess:std({color:0x7B5CC9,roughness:0.6,transparent:true,opacity:0.65}),
+};
+const shellMats=[M.wall,M.ceil,M.trim,M.door,M.white];
+function box(parent,x,y,z,dx,dy,dz,mat,shadow=true){ const m=new THREE.Mesh(new THREE.BoxGeometry(dx,dz,dy),mat); m.position.set(x+dx/2,z+dz/2,-(y+dy/2)); m.castShadow=shadow; m.receiveShadow=true; parent.add(m); return m; }
+function cylY(parent,r,len,mat){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14),mat); m.rotation.x=Math.PI/2; m.castShadow=true; parent.add(m); return m; }  // along plan y
+function cylX(parent,r,len,mat){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14),mat); m.rotation.z=Math.PI/2; m.castShadow=true; parent.add(m); return m; }  // along plan x
+
+/* ============================== the room shell ============================== */
+const shell=new THREE.Group(); scene.add(shell);
+const wallT=4;
+const floor=box(shell,-wallT,-wallT,-0.6,R.X+2*wallT,R.Y+2*wallT,0.6,M.carpet,false);
+/* entry wall (y -4..0) with the door opening */
+const entryWall=new THREE.Group(); shell.add(entryWall);
+{ const x0=3.25-CAS, x1=3.25+DOOR_W+CAS;   // casing outer edges 1 .. 33
+  box(entryWall,-wallT,-wallT,0,x0+wallT,wallT,R.Z,M.wall); box(entryWall,x1,-wallT,0,R.X+wallT-x1,wallT,R.Z,M.wall); box(entryWall,x0,-wallT,CAS_H,x1-x0,wallT,R.Z-CAS_H,M.wall);
+  box(entryWall,x0,-0.9,0,CAS,0.9,CAS_H,M.trim); box(entryWall,x1-CAS,-0.9,0,CAS,0.9,CAS_H,M.trim); box(entryWall,x0,-0.9,DOOR_H,x1-x0,0.9,CAS,M.trim); }
+/* bathroom wall (x -4..0): door 46.25..73.75 swings out, whiteboard full height as part of the wall */
+const bathWall=new THREE.Group(); shell.add(bathWall);
+{ const y0=44, y1=76; box(bathWall,-wallT,-wallT,0,wallT,y0+wallT,R.Z,M.wall); box(bathWall,-wallT,y1,0,wallT,R.Y+wallT-y1,R.Z,M.wall); box(bathWall,-wallT,y0,CAS_H,wallT,y1-y0,R.Z-CAS_H,M.wall);
+  box(bathWall,-0.9,y0,0,0.9,CAS,CAS_H,M.trim); box(bathWall,-0.9,y1-CAS,0,0.9,CAS,CAS_H,M.trim); box(bathWall,-0.9,y0,DOOR_H,0.9,y1-y0,CAS,M.trim);
+  box(bathWall,-2,46.25,0,2,DOOR_W,DOOR_H,M.door,false);    // bathroom door closed, out of the room's way
+  const wb=box(bathWall,-0.5,79,10,0.55,36,98,M.white,false); wb.userData.info='whiteboard';    // ~10 in off the floor to the ceiling, 36 wide: FULL HEIGHT (Meciah's correction)
+  box(bathWall,-0.6,78.5,9.5,0.1,37,99,M.dark,false); }
+/* right wall (x 127..131): closet door y 24.75..48.75, window y 105..140 */
+const rightWall=new THREE.Group(); shell.add(rightWall);
+const WIN={y0:R.Y-14-35,w:35,h:70.5,top:R.Z-8};   // top drawn 8 in below the ceiling: SILL UNRESOLVED
+{ const d0=22.5,d1=51; const sill=WIN.top-WIN.h;
+  box(rightWall,R.X,-wallT,0,wallT,d0+wallT,R.Z,M.wall); box(rightWall,R.X,d1,0,wallT,WIN.y0-d1,R.Z,M.wall); box(rightWall,R.X,WIN.y0+WIN.w,0,wallT,R.Y+wallT-WIN.y0-WIN.w,R.Z,M.wall);
+  box(rightWall,R.X,d0,CAS_H,wallT,d1-d0,R.Z-CAS_H,M.wall); box(rightWall,R.X,WIN.y0,0,wallT,WIN.w,sill,M.wall); box(rightWall,R.X,WIN.y0,WIN.top,wallT,WIN.w,R.Z-WIN.top,M.wall);
+  box(rightWall,R.X-0.9,d0,0,0.9,CAS,CAS_H,M.trim); box(rightWall,R.X-0.9,d1-CAS,0,0.9,CAS,CAS_H,M.trim); box(rightWall,R.X-0.9,d0,DOOR_H,0.9,d1-d0,CAS,M.trim);
+  box(rightWall,R.X-0.6,WIN.y0-2,sill-2,0.6,WIN.w+4,WIN.h+4,M.trim); const gl=box(rightWall,R.X-0.8,WIN.y0,sill,0.4,WIN.w,WIN.h,M.glass,false); gl.receiveShadow=false;
+  const cd=box(rightWall,R.X,24.75,0,1.4,24,DOOR_H,M.door,false); cd.userData.info='closetdoor'; }
+/* rear wall with the projector shelf */
+const rearWall=new THREE.Group(); shell.add(rearWall);
+box(rearWall,-wallT,R.Y,0,R.X+2*wallT,wallT,R.Z,M.wall);
+const projShelf=new THREE.Group(); scene.add(projShelf); projShelf.userData.info='projector';
+{ box(projShelf,PROJ.x-8,R.Y-10,PROJ.z-0.75,16,10,0.75,M.ply); box(projShelf,PROJ.x-6,R.Y-8,PROJ.z,12,8,4.5,M.dark); const lens=cylY(projShelf,1.1,2,M.steel); lens.position.copy(P(PROJ.x,R.Y-9,PROJ.z+2.4)); }
+const ceiling=box(shell,-wallT,-wallT,R.Z,R.X+2*wallT,R.Y+2*wallT,2,M.ceil,false); ceiling.visible=false;
+
+/* ---------- entry door, hinge toggle ---------- */
+let hingeSide='bath';    // 'bath' = hinge at x 3.25 (drawn), 'closet' = hinge at x 30.75
+const doorPivot=new THREE.Group(); scene.add(doorPivot); doorPivot.userData.info='entrydoor';
+const leaf=new THREE.Group(); doorPivot.add(leaf);
+{ const slab=new THREE.Mesh(new THREE.BoxGeometry(DOOR_W,DOOR_H-0.5,DOOR_T),M.door); slab.position.set(DOOR_W/2,DOOR_H/2,-DOOR_T/2); slab.castShadow=slab.receiveShadow=true; leaf.add(slab);
+  const lever=new THREE.Mesh(new THREE.BoxGeometry(4.5,0.6,0.6),M.steel); lever.position.set(DOOR_W-4.5,38,-DOOR_T-1.6); leaf.add(lever);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,2.6,12),M.steel); neck.rotation.x=Math.PI/2; neck.position.set(DOOR_W-2.6,38,-DOOR_T-1.3); leaf.add(neck); }
+let doorAng=0, doorT=0;
+function setHinge(side){ hingeSide=side; doorPivot.position.copy(P(side==='bath'?3.25:30.75,0,0)); leaf.scale.x= side==='bath'?1:-1; document.getElementById('hinge-l').textContent= side==='bath'?'bathroom side':'closet side'; rebuildClearances(); refreshUI(); }
+function applyDoor(){ doorPivot.rotation.y = (hingeSide==='bath'?1:-1)*THREE.MathUtils.degToRad(doorAng); }
+/* numeric collision check: how far past 90° can a closet-side leaf go before it touches the closet face? */
+function doorCheck(){
+  const g=geom(); const faceY=g.faceY;    // carcass face + tracks/panels/curtain
+  if(hingeSide==='bath'){ return {mode:'bath',gap:g.cx0-(3.25+DOOR_W),ok:true,maxAng:90,leverHit:false}; }
+  const hx=30.75; let contact=null;
+  for(let a=90;a<=180;a+=0.1){ const th=THREE.MathUtils.degToRad(a); const dir=[-Math.cos(th),Math.sin(th)], nrm=[Math.sin(th),Math.cos(th)]; let hit=false;
+    for(const u of [27.5,24,20,16,12]) for(const v of [0,DOOR_T]){ const x=hx+u*dir[0]+v*nrm[0], y=u*dir[1]+v*nrm[1]; if(x>=g.cx0&&y>=0&&y<=faceY){hit=true;break;} }
+    if(hit){contact=a;break;} }
+  const gap90=g.cx0-(hx+DOOR_T);
+  const leverY=25, leverX=hx+DOOR_T+2.75;   // lever stands ~2.75 off the face at u 25 when the leaf is at 90°
+  const leverInPull = leverX>=g.cx0 && leverY>=faceY && leverY<=BD+pullDepth()+2;
+  return {mode:'closet',gap:gap90,ok:gap90>0,maxAng:contact||180,over:contact?contact-90:null,leverHit:leverInPull&&cfg.racks!=='fixed'};
+}
+
+/* ============================== the closet (rebuilt per config) ============================== */
+const closet=new THREE.Group(); scene.add(closet);
+let bays=[], panels=[], swept=[], curtain=null, picture=null, picMarks=null, screenPlane=null, faceGroup=null;
+const pickables=[];
+function tag(g,info){ g.userData.info=info; g.traverse(o=>{ if(o.isMesh) pickables.push(o); }); }
+function clearGroup(g){ while(g.children.length){ const c=g.children.pop(); c.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); } }
+const shirtCols=[0x3B5A8A,0xC9C3B4,0x4A4A4A,0x7A2E2E,0x2F5D4A,0xD8D2C4,0x6B4F8A,0x8C7A5B];
+
+function build(){
+  clearGroup(closet); pickables.length=0; bays=[]; panels=[]; swept=[]; curtain=null; picture=null; picMarks=null;
+  const g=geom(); const {cx0,cx1,cW,bCol,ncol,rows,hasCubby}=g;
+  const carcMat = cfg.mkply?M.maple:M.ply;
+  const T=0.75;
+  /* ---- structure ---- */
+  const str=new THREE.Group(); closet.add(str); tag(str,'structure');
+  if(cfg.structure==='carcass'){
+    box(str,cx0,0,0,cW,BD,BASE,M.pine);                                   // 2x4 base ladder (his old 2x4s)
+    box(str,cx0,0,BASE,cW,0.45,CARC_H,M.osb);                              // 7/16 OSB back
+    box(str,cx0,0,BASE,cW,BD,T,carcMat);                                   // bottom
+    box(str,cx0,0,BASE+CARC_H-T,cW,BD,T,carcMat);                           // top
+    for(let c=0;c<=ncol;c++) box(str,cx0+c*bCol-(c===ncol?T:0),0,BASE,T,BD,CARC_H,carcMat);   // dividers / sides
+    SHELF_Z.forEach(z=>box(str,cx0,0,z,cW,BD,T,carcMat));                   // mid shelf 56.5, cubby floor 93.5
+    for(let c=1;c<ncol;c++) box(str,cx0+c*bCol-T/2,0,94.25,T,BD,12.5,carcMat);  // cubby dividers
+  } else if(cfg.structure==='skeleton'){
+    box(str,cx0,0,0,cW,BD,BASE,M.pine);
+    [20,56.5,93.5].forEach(z=>box(str,cx0,0,z-1.75,cW,0.75,3.5,M.pine));   // three 1x4 ledgers, lagged to studs
+    box(str,cx0,0.75,BASE,cW,0.25,CARC_H,M.card);                           // cardboard back infill
+    for(let c=0;c<=ncol;c++) box(str,cx0+c*bCol-(c===ncol?1.5:0),1,BASE,1.5,BD-1,CARC_H,M.card);   // 1x3 ladder frames skinned in cardboard, 1.5 thick
+    SHELF_Z.forEach(z=>box(str,cx0,1,z,cW,BD-1,1.5,M.card));
+    box(str,cx0,1,BASE+CARC_H-1.5,cW,BD-1,1.5,M.card);
+    for(let c=1;c<ncol;c++) box(str,cx0+c*bCol-0.75,1,95,1.5,BD-1,11,M.card);
+  } else { /* open frame: drywall is the back */
+    const led=[ROWS[0].z, ROWS[0].z+ROWS[0].h-3.5, ROWS[1].z, ROWS[1].z+ROWS[1].h-3.5];   // 2x4 ledgers at rack bottom and top lines
+    led.forEach(z=>box(str,cx0,0,z,cW,1.5,3.5,M.fir));
+    for(let c=0;c<=ncol;c++) led.forEach((z,i)=>{ box(str,cx0+c*bCol-(c===ncol?1.5:0),1.5,z-(i%2?2:0),1.5,BD-1.5,5.5,M.fir); });   // 2x6 x 20 rib blocks on the ledgers
+    const ep=box(str,cx0,0,BASE,1.5,BD+TRACK_D,CARC_H,M.card); ep.userData.endpanel=true;   // end panel by the door
+    box(str,cx0,BD,0,cW,3.5,3.5,M.fir); box(str,cx0,BD,R.Z-3.5,cW,3.5,3.5,M.fir);                  // shoji wall plates floor and ceiling
+  }
+  /* ---- racks ---- */
+  const pull=pullDepth();
+  for(let c=0;c<ncol;c++){ const x=cx0+c*bCol; rows.slice(0,2).forEach((row,r)=>{
+    const z=row.z,h=row.h; const bg=new THREE.Group(); closet.add(bg); bg.userData={col:c,row:r,pull:0,target:0};
+    const isBench=(c===ncol-1&&r===0);
+    if(isBench){ tag(bg,'bench'); bg.userData.bench=true;
+      const bx=x+bCol/2-5, by=1.5; box(bg,bx,by,z+0.5,10,0.4,44,M.dark); [[bx+0.5,by],[bx+0.5,by+15.5]].forEach(([xx,yy])=>{ box(bg,xx,yy,z+0.5,1.5,1.5,44,M.steel); box(bg,xx+7.5,yy,z+0.5,1.5,1.5,44,M.steel); }); box(bg,bx,by,z+0.5,10,17,1.5,M.steel); box(bg,bx,by,z+43,10,17,1.5,M.steel); }
+    else if(rackIsSliding(c,r)){ tag(bg,'rack'); bg.userData.sliding=true;
+      const fx0=x+(cfg.structure==='carcass'?T:1.5)+0.6, fx1=x+bCol-(cfg.structure==='carcass'?T:1.5)-0.6;
+      [fx0,fx1-0.75].forEach(xx=>{ box(bg,xx,1,z+1,0.75,BD-2,h-5,M.pine); });                  // 1x2 uprights
+      box(bg,fx0,1,z+h-4,fx1-fx0,1.5,0.75,M.pine); box(bg,fx0,BD-2.5,z+h-4,fx1-fx0,1.5,0.75,M.pine);  // top bars
+      const rod=cylY(bg,0.46,BD-2.5,M.emt); rod.position.copy(P(x+bCol/2,BD/2-0.25,z+h-5.2));
+      [fx0-0.6,fx1].forEach(xx=>{ [z+1.5,z+h-6].forEach(zz=>{ box(bg,xx,0.5,zz,0.6,BD-1,1.75,M.steel); box(bg,xx,0.5,zz,0.6,pull>0?BD-1:BD-1,1.75,M.steel).userData.ext=true; }); });   // slides: fixed member + extending member
+      const n=garmentsPerBay(); for(let i=0;i<n;i++){ const m=std({color:shirtCols[(c*3+i+r)%8],roughness:0.95}); box(bg,x+(bCol-17)/2,1.6+i*2,z+h-5.5-28,17,0.9,28,m); const hk=new THREE.Mesh(new THREE.TorusGeometry(0.9,0.12,6,12),M.steel); hk.position.copy(P(x+bCol/2,2.05+i*2,z+h-4.6)); bg.add(hk); }
+      const sv=box(closet,x,BD,z,bCol,pull,h,M.swept,false); sv.visible=false; sv.userData.bay=bg; swept.push(sv);
+    } else { tag(bg,'rackfixed');
+      const rod=cylX(bg,0.46,bCol-(cfg.structure==='carcass'?1.5:3),M.emt); rod.position.copy(P(x+bCol/2,BD/2,z+h-4));
+      [x+1.2,x+bCol-1.8].forEach(xx=>box(bg,xx,BD/2-0.9,z+h-4.5,0.6,1.8,1.4,M.steel));
+      const n=Math.floor((bCol-4)/2); for(let i=0;i<n;i++){ const m=std({color:shirtCols[(c*5+i+r)%8],roughness:0.95}); box(bg,x+2.5+i*2,BD/2-8.5,z+h-4.6-28,0.9,17,28,m); }
+    }
+    bays.push(bg); }); }
+  /* ---- face: shoji panels or one canvas curtain ---- */
+  faceGroup=new THREE.Group(); closet.add(faceGroup);
+  if(cfg.face==='shoji'){ tag(faceGroup,'panels');
+    const prow = rows.map(r=>({z:r.z,h:r.h+0.25}));
+    const trackZ=new Set(); prow.forEach(({z,h})=>{ trackZ.add(+(z-0.75).toFixed(2)); trackZ.add(+(z+h).toFixed(2)); });
+    [...trackZ].forEach(zz=>box(faceGroup,cx0,BD,zz,cW,TRACK_D,0.75,M.pine));
+    prow.forEach(({z,h},r)=>{ for(let c=0;c<ncol;c++){ const pg=new THREE.Group(); faceGroup.add(pg); const lane=(c%2===0)?BD+0.5:BD+1.5; const x=cx0+c*bCol;
+      const skin=box(pg,x+0.2,lane+0.2,z,bCol-0.4,0.3,h,M.screenWhite); skin.userData.skin=true;
+      [x+0.2,x+bCol-1.7].forEach(xx=>box(pg,xx,lane-0.1,z,1.5,0.3,h,M.pine)); box(pg,x+0.2,lane-0.1,z+h/2-0.75,bCol-0.4,0.3,1.5,M.pine); box(pg,x+0.2,lane-0.1,z,bCol-0.4,0.3,1.5,M.pine); box(pg,x+0.2,lane-0.1,z+h-1.5,bCol-0.4,0.3,1.5,M.pine);
+      pg.userData={row:r,col:c,slide:0,target:0,dir:(c%2===0)?1:-1}; panels.push(pg); } });
+  } else { tag(faceGroup,'curtain');
+    box(faceGroup,cx0-1,BD+TRACK_D-1.5,BASE+CARC_H-0.5,cW+2,1.5,1.5,M.pine);     // batten
+    const geo=new THREE.PlaneGeometry(cW+1,BASE+CARC_H-2,48,1); const pos=geo.attributes.position; for(let i=0;i<pos.count;i++){ pos.setZ(i,Math.sin(pos.getX(i)*0.55)*0.6); } geo.computeVertexNormals();
+    curtain=new THREE.Mesh(geo,std({map:canvasTex,roughness:0.95,side:THREE.DoubleSide})); curtain.position.copy(P(cx0+cW/2,BD+TRACK_D-0.4,(BASE+CARC_H-2)/2+1)); curtain.castShadow=curtain.receiveShadow=true; faceGroup.add(curtain);
+  }
+  /* ---- projector picture and the honest conflict marks ---- */
+  const pic=new THREE.Group(); closet.add(pic); picture=pic;
+  const picTex=makePicture();
+  screenPlane=new THREE.Mesh(new THREE.PlaneGeometry(PIC.w,PIC.h),new THREE.MeshBasicMaterial({map:picTex,transparent:true,opacity:0,depthWrite:false})); screenPlane.position.copy(P(PIC.cx,g.faceY+0.35,PIC.z0+PIC.h/2)); screenPlane.rotation.y=Math.PI; pic.add(screenPlane);
+  picMarks=new THREE.Group(); pic.add(picMarks); picMarks.visible=false;
+  if(cfg.face==='shoji'){ const trk=56.5; if(trk+0.75>PIC.z0&&trk<PIC.z0+PIC.h) box(picMarks,PIC.cx-PIC.w/2,g.faceY+0.4,trk,PIC.w,0.2,0.75,M.red,false);
+    for(let c=1;c<ncol;c++){ const ex=cx0+c*bCol; if(ex>PIC.cx-PIC.w/2&&ex<PIC.cx+PIC.w/2) box(picMarks,ex-0.3,g.faceY+0.4,PIC.z0,0.6,0.2,PIC.h,M.red,false); } }
+  if(cx1<PIC.cx+PIC.w/2) box(picMarks,cx1,g.faceY+0.4,PIC.z0,PIC.cx+PIC.w/2-cx1,0.2,PIC.h,std({color:0xE0433B,transparent:true,opacity:0.35,depthWrite:false}),false);   // picture spills onto the drywall
+  if(cx0>PIC.cx-PIC.w/2) box(picMarks,PIC.cx-PIC.w/2,g.faceY+0.4,PIC.z0,cx0-(PIC.cx-PIC.w/2),0.2,PIC.h,std({color:0xE0433B,transparent:true,opacity:0.35,depthWrite:false}),false);
+  /* beam */
+  { const a=P(PROJ.x,PROJ.y-1,PROJ.z+2.4), corners=[[PIC.cx-PIC.w/2,PIC.z0],[PIC.cx+PIC.w/2,PIC.z0],[PIC.cx+PIC.w/2,PIC.z0+PIC.h],[PIC.cx-PIC.w/2,PIC.z0+PIC.h]].map(([x,z])=>P(x,g.faceY+0.3,z));
+    const v=[]; for(let i=0;i<4;i++){ const b=corners[i],c=corners[(i+1)%4]; v.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z); }
+    const bg=new THREE.BufferGeometry(); bg.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); const beam=new THREE.Mesh(bg,M.beam); beam.visible=false; pic.add(beam); pic.userData.beam=beam; }
+  rebuildClearances(); applyState(true); refreshUI();
+}
+function makePicture(){ const c=document.createElement('canvas'); c.width=800; c.height=450; const g=c.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,450); sky.addColorStop(0,'#1b2a4a'); sky.addColorStop(0.55,'#c2714a'); sky.addColorStop(0.62,'#f0b06a'); sky.addColorStop(0.64,'#1a1a22'); sky.addColorStop(1,'#0c0d12'); g.fillStyle=sky; g.fillRect(0,0,800,450);
+  g.fillStyle='rgba(255,240,200,0.9)'; g.beginPath(); g.arc(560,250,38,0,Math.PI*2); g.fill();
+  for(let i=0;i<40;i++){ g.fillStyle='rgba(255,255,255,'+(0.3+Math.random()*0.6)+')'; g.fillRect(Math.random()*800,Math.random()*220,1.5,1.5); }
+  g.fillStyle='#0a0b10'; for(let x=0;x<800;x+=14){ const h=20+Math.random()*60; g.fillRect(x,290-h,12,h+10); }
+  g.font='600 22px Figtree, sans-serif'; g.fillStyle='rgba(255,255,255,0.85)'; g.fillText('80 × 45 in picture · 92 in diagonal · 124.5 in throw',24,420);
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; }
+
+/* ---------- clearance drawings: door arcs, pull zone, unresolved markers ---------- */
+const clearG=new THREE.Group(); scene.add(clearG);
+function arc(x,y,r,a0,a1,mat,z=0.3){ const m=new THREE.Mesh(new THREE.CircleGeometry(r,48,a0,a1-a0),mat); m.rotation.x=-Math.PI/2; m.position.set(x,z,-y); clearG.add(m); return m; }
+let openMarkers=[];
+function rebuildClearances(){ clearGroup(clearG); const g=geom(); const chk=doorCheck();
+  if(hingeSide==='bath'){ arc(3.25,0,DOOR_W,0,Math.PI/2,M.arc); }
+  else { const lim=THREE.MathUtils.degToRad(Math.min(chk.maxAng,180)); arc(30.75,0,DOOR_W,Math.PI/2,Math.PI/2+lim,M.arc); if(chk.maxAng<180) arc(30.75,0,DOOR_W,Math.PI/2+lim,Math.PI,M.arcBad); }
+  const pz=new THREE.Mesh(new THREE.PlaneGeometry(g.cW,pullDepth()||1),M.pullOK); pz.rotation.x=-Math.PI/2; pz.position.set(g.cx0+g.cW/2,0.28,-(BD+(pullDepth()||1)/2)); clearG.add(pz);
+  /* unresolved items drawn as violet guesses */
+  openMarkers=[
+    {id:'hinge',pos:P(hingeSide==='bath'?3.25:30.75,2,40),label:'? hinge'},
+    {id:'switch',pos:P(hingeSide==='bath'?38:-1.5,hingeSide==='bath'?1:40,48),label:'? switch'},
+    {id:'recept',pos:P(90,1,15),label:'? outlet'},
+    {id:'recept2',pos:P(63,R.Y-1,15),label:'? outlet'},
+    {id:'sill',pos:P(R.X-1,WIN.y0+WIN.w/2,WIN.top-WIN.h),label:'? sill'},
+  ];
+  /* switch and outlet guesses as faint plates */
+  if(hingeSide==='bath') box(clearG,36,0.05,44,3,0.5,5,M.guess,false); else box(clearG,-0.55,38,44,0.5,3,5,M.guess,false);
+  box(clearG,88,0.05,12,3,0.5,5,M.guess,false); box(clearG,61,R.Y-0.55,12,3,0.5,5,M.guess,false);
+}
+
+/* ============================== camera and hand-rolled controls ============================== */
+const views={
+  closet:{eye:P(26,150,82),tgt:P(80,10,52)},
+  door:{eye:P(104,112,92),tgt:P(28,16,42)},
+  plan:{eye:P(63.5,70,360),tgt:P(63.5,70.01,0)},
+  proj:{eye:P(PROJ.x+6,R.Y-24,PROJ.z+2),tgt:P(PIC.cx,BD,PIC.z0+PIC.h/2)},
+};
+const tgt=views.closet.tgt.clone(); camera.position.copy(views.closet.eye); camera.lookAt(tgt);
+let curView='closet', planView=false;
+function setView(k){ const v=views[k]; curView=k; tgt.copy(v.tgt); const off=v.eye.clone().sub(v.tgt); if(camera.aspect<0.9&&k!=='plan') off.multiplyScalar(1.55); camera.position.copy(v.tgt).add(off); camera.up.set(0,1,0); if(k==='plan') camera.up.set(0,0,-1); camera.lookAt(tgt); planView=(k==='plan'); applyShell();
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===k))); }
+const ctl={ptrs:new Map(),dist:0,mid:null,moved:0};
+function orbit(dx,dy){ const off=camera.position.clone().sub(tgt); const sph=new THREE.Spherical().setFromVector3(off); sph.theta-=dx*0.005; sph.phi=Math.min(Math.PI-0.06,Math.max(0.06,sph.phi+dy*0.005)); off.setFromSpherical(sph); camera.position.copy(tgt).add(off); camera.up.set(0,1,0); camera.lookAt(tgt); planView=false; applyShell(); }
+function zoom(f){ const off=camera.position.clone().sub(tgt); off.multiplyScalar(f); const L=off.length(); if(L>18&&L<900){ camera.position.copy(tgt).add(off); camera.lookAt(tgt);} }
+function pan(dx,dy){ const d=camera.position.distanceTo(tgt)*0.0012; const right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0); const up=new THREE.Vector3().setFromMatrixColumn(camera.matrix,1); const mv=right.multiplyScalar(-dx*d).add(up.multiplyScalar(dy*d)); camera.position.add(mv); tgt.add(mv); }
+canvas.addEventListener('pointerdown',e=>{ canvas.setPointerCapture(e.pointerId); ctl.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); ctl.moved=0; if(ctl.ptrs.size===2){ const [a,b]=[...ctl.ptrs.values()]; ctl.dist=Math.hypot(a.x-b.x,a.y-b.y); ctl.mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; } hideHint(); });
+canvas.addEventListener('pointermove',e=>{ const p=ctl.ptrs.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x,dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY; ctl.moved+=Math.abs(dx)+Math.abs(dy);
+  if(ctl.ptrs.size===1){ orbit(dx,dy); } else if(ctl.ptrs.size===2){ const [a,b]=[...ctl.ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; if(ctl.dist>0) zoom(ctl.dist/d); pan(mid.x-ctl.mid.x,mid.y-ctl.mid.y); ctl.dist=d; ctl.mid=mid; } });
+const endPtr=e=>{ ctl.ptrs.delete(e.pointerId); if(ctl.ptrs.size===0&&ctl.moved<6&&e.type==='pointerup') pick(e); if(ctl.ptrs.size<2) ctl.dist=0; };
+canvas.addEventListener('pointerup',endPtr); canvas.addEventListener('pointercancel',endPtr);
+canvas.addEventListener('wheel',e=>{ e.preventDefault(); zoom(1+Math.sign(e.deltaY)*0.08); },{passive:false});
+let hintShown=true; function hideHint(){ if(hintShown){ hintShown=false; document.getElementById('hint').style.opacity=0; } }
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster();
+function pick(e){ const r=canvas.getBoundingClientRect(); const m=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(m,camera);
+  const list=[...pickables]; doorPivot.traverse(o=>{ if(o.isMesh) list.push(o); }); projShelf.traverse(o=>{ if(o.isMesh) list.push(o); }); bathWall.traverse(o=>{ if(o.isMesh&&o.userData.info) list.push(o); }); rightWall.traverse(o=>{ if(o.isMesh&&o.userData.info) list.push(o); });
+  const hits=ray.intersectObjects(list.filter(o=>{ let p=o,v=true; while(p){ if(p.visible===false){v=false;break;} p=p.parent; } return v; }),false);
+  if(!hits.length){ showPanel(null); return; }
+  let o=hits[0].object; while(o&&!o.userData.info) o=o.parent; if(!o) return;
+  const info=o.userData.info;
+  if(info==='rack'||info==='bench'||info==='rackfixed'){ let bg=hits[0].object; while(bg&&bg.userData.col===undefined) bg=bg.parent; if(bg&&bg.userData.sliding){ togglePull(bg); } showPanel(info,bg); return; }
+  if(info==='panels'){ let pg=hits[0].object; while(pg&&pg.userData.row===undefined) pg=pg.parent; if(pg){ pg.userData.target=pg.userData.target?0:1; } showPanel('panels',pg); return; }
+  if(info==='entrydoor'){ doorT=doorT?0:1; showPanel('entrydoor'); return; }
+  showPanel(info);
+}
+function panelFor(c,r){ return panels.find(p=>p.userData.col===c&&p.userData.row===r); }
+function togglePull(bg){ const u=bg.userData; if(u.target){ u.target=0; return; } if(cfg.face==='shoji'){ const pg=panelFor(u.col,u.row); if(pg&&!pg.userData.target){ /* the panel over this bay must slide first; slide this panel over its neighbour */ pg.userData.target=1; } } u.target=1; }
+
+/* ============================== animation state ============================== */
+const S={proj:0,cut:0}; const T={proj:0,cut:0}; let sweptOn=true;
+function applyShell(){ const cx=camera.position.x, cy=-camera.position.z; entryWall.visible=planView||cy>4; bathWall.visible=planView||cx>4; rightWall.visible=planView||cx<R.X-4; rearWall.visible=planView||cy<R.Y-4; projShelf.visible=rearWall.visible; ceiling.visible=false; }
+function applyState(snap){
+  const k=snap?1:0.14;
+  bays.forEach(bg=>{ const u=bg.userData; u.pull+=(u.target-u.pull)*k; if(Math.abs(u.target-u.pull)<0.003) u.pull=u.target; bg.position.set(0,0,-u.pull*pullDepth()); });
+  swept.forEach(sv=>{ const p=sv.userData.bay.userData.pull; sv.visible=sweptOn&&p>0.02; sv.scale.z=Math.max(0.01,p); sv.position.z=-(BD+p*pullDepth()/2); });
+  panels.forEach(pg=>{ const u=pg.userData; u.slide+=(u.target-u.slide)*k; if(Math.abs(u.target-u.slide)<0.003) u.slide=u.target; pg.position.x=u.dir*u.slide*geom().bCol; });
+  doorAng+=((doorT?(hingeSide==='bath'?90:Math.min(doorCheck().maxAng,180)):0)-doorAng)*k*0.8; applyDoor();
+  S.proj+=(T.proj-S.proj)*k; S.cut+=(T.cut-S.cut)*k;
+  if(screenPlane){ screenPlane.material.opacity=S.proj; picMarks.visible=S.proj>0.5; picture.userData.beam.visible=S.proj>0.05; M.beam.opacity=0.06*S.proj; }
+  beamLight.intensity=0.7*S.proj; hemi.intensity=0.6-0.42*S.proj; key.intensity=1.05-0.8*S.proj; fill.intensity=0.35-0.25*S.proj; bounce.intensity=0.25-0.2*S.proj;
+  const op=1-0.86*S.cut; shellMats.forEach(m=>{ m.opacity=op; m.transparent=true; m.depthWrite=op>0.5; });
+  renderer.setClearColor(new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene-bg').trim()||'#E9E4DA').lerp(new THREE.Color(0x0b0c10),S.proj*0.85));
+}
+
+/* ============================== cost model ============================== */
+function costModel(){
+  const g=geom(); const n=g.ncol; const L=[];   // {item, qty, unit, cost, status:'buy'|'own'|'free', note}
+  const slidingBays=[]; for(let c=0;c<n;c++) for(let r=0;r<2;r++){ if(c===n-1&&r===0) continue; if(rackIsSliding(c,r)) slidingBays.push([c,r]); }
+  const rackBays=n*2-1; const nSlide=slidingBays.length;
+  const add=(item,qty,unit,cost,status,note)=>L.push({item,qty,unit,cost,status,note});
+  if(cfg.structure==='carcass'){
+    const sheets = n===4?5:4; add('23/32 BC sanded pine plywood (dividers, shelves, top, bottom, cubby)',sheets,'sheet',cfg.mkply?18*sheets:29.54*sheets,'buy',cfg.mkply?'$18 Marketplace maple, FB 1157695409802096 — ask how many he has':'Home Depot S OKC 100061386, $29.54; holds slide screws without cleats');
+    add('7/16 OSB back and cubby back',2,'sheet',20,'buy','$10 a sheet on Marketplace, FB 1070002889179463');
+    add('2x4 base ladder, 92.5 in rails and three cross pieces',3,'stick',cfg.freelum?0:10.35,cfg.freelum?'own':'buy','Your old 2x4s (26 Nov: "they will do the closet base")');
+  } else if(cfg.structure==='skeleton'){
+    add('1x3 furring: divider and shelf ladder frames, cubby, track backers',28,'stick',cfg.freelum?20:76,cfg.freelum?'free':'buy',cfg.freelum?'mostly from the free pile; ~$20 of odd sticks':'$2.70 a stick');
+    add('1x4 ledgers (3) + 2x4 base (2)',5,'stick',cfg.freelum?12:20,cfg.freelum?'free':'buy','ledgers take the ten stud lags');
+    add('Cardboard, 40 to 50 appliance boxes; wheat paste flour; borax + boric acid soak',1,'lot',26,'buy','boxes free; the soak makes it char instead of flame');
+  } else {
+    add('2x4 ledgers at the four rack lines, lagged into every stud',4,'stick',cfg.freelum?0:13.8,cfg.freelum?'own':'buy','your old 2x4s; each must cross 3+ studs');
+    add('2x6 x 20 in rib blocks (two per rack line per side), cut from 8 ft sticks',Math.ceil((n+1)*4*20/96),'stick',cfg.freelum?0:6.5*Math.ceil((n+1)*4*20/96),cfg.freelum?'free':'buy','the pergola 2x6 pile; 20 in deep so a 22 in slide has its full mounting face');
+    add('Shoji wall plates: 2x4 at the floor and the ceiling',2,'stick',cfg.freelum?0:6.9,cfg.freelum?'own':'buy','carry the tracks; the panels never touch the racks');
+    add('End panel by the door: 1x3 frame + cardboard or cedar skin',1,'panel',10,'buy','blocks the view into the closet from the doorway (Meciah, 25 Nov)');
+  }
+  if(nSlide){ add('22 in full-extension soft-close slides, Pride, used',nSlide*2,'set',nSlide*2*15,'buy','FB 1574286434025937, $15 a set, "multiple sets" — buy before they go; two sets per sliding bay'); add('1x2 pine for the rack frames',Math.ceil(nSlide*1.6),'stick',nSlide===7?15:Math.round(nSlide*2.2),'buy','two uprights + two top bars per rack'); }
+  add('3/4 in EMT rods + two-hole straps',2,'stick',n===4?34:22,'buy','$12.72 a 10 ft stick (HD 202068040), straps $8.78 a 20-pack; ~$5 a rod installed');
+  if(cfg.face==='shoji') add('Shoji panels: 1x2 for frames and grooved tracks (~30 sticks), 9x12 canvas drop cloth, staples, paraffin wax',1,'lot',n===4?75:62,'buy','12 panels, 6 tracks; canvas painted flat white = ~1.0 gain screen');
+  else add('One 9x12 canvas drop cloth on a batten, painted flat white',1,'lot',40,'buy','the best screen of any version: no seams, no track');
+  add('Fasteners: ten 3/8x4 lags, 5 lb 1-5/8 screws, slide screws, glue',1,'lot',cfg.structure==='skeleton'?32:(nSlide?55:50),'buy','lags from a 25-pack $19.98');
+  if(cfg.face==='shoji'||cfg.structure==='carcass') add('Kilz 2 primer 1 gal + flat white (Behr Ultra Pure White flat) + filler',1,'lot',cfg.structure==='open'?45:(cfg.structure==='skeleton'?40:65),'buy','a screen paint is $60–90 a quart if the flat white disappoints');
+  else add('Flat white for the canvas',1,'lot',0,'buy','inside the canvas line');
+  const total=L.reduce((a,b)=>a+b.cost,0); const bought=L.filter(x=>x.status==='buy').reduce((a,b)=>a+b.cost,0);
+  const garments = (rackBays)*(cfg.racks==='fixed'?Math.floor((g.bCol-4)/2):9);
+  return {L,total,bought,nSlide,rackBays,garments};
+}
+
+/* ============================== cut list ============================== */
+function cutList(){
+  const g=geom(); const n=g.ncol; const rows=[]; const add=(part,stock,qty,size,note,status)=>rows.push({part,stock,qty,size,note,status});
+  const W=g.cW.toFixed(1);
+  if(cfg.structure==='carcass'){
+    add('Base rails','2x4',2,`${W} in`,'toe-kick ladder with three 16 in cross pieces','own');
+    add('Back','7/16 OSB',2,`46.25 x 90.75 (two from two sheets)`,'screwed to the base and every divider edge every 8 in; lag holes at the shelf and top lines over each stud','buy');
+    add('Bottom and top','23/32 ply',2,`19.5 x ${W}`,'the top is the cubby floor as well','buy');
+    add('Dividers and sides','23/32 ply',n+1,'19.5 x 89.25',`on ${g.bCol.toFixed(2)} in centres`,'buy');
+    add('Mid shelf','23/32 ply',1,`19.5 x ${(g.cW-1.5).toFixed(1)}`,`at 56.5 in; or ${n} pieces of ${(g.bCol-0.75).toFixed(1)} between the dividers`,'buy');
+    add('Cubby box','23/32 ply + 7/16 OSB back',1,`two 19.5 x ${W}, ${n} x 19.5 x 11.75, back strip 13.25 x ${W}`,'built flat on the floor, lifted on','buy');
+  } else if(cfg.structure==='skeleton'){
+    add('Ledgers','1x4',3,`${W} in`,'at 20, 56.5 and 93.5; the ten stud lags go through these','free');
+    add('Base','2x4',2,`${W} in`,'','own');
+    add('Divider ladder frames','1x3',n+1,`two 104 in + five 19 in rungs each`,'skinned both faces with 2-layer cross-laminated corrugated, paste-sized, borax-soaked','free');
+    add('Shelf frames','1x3',2,`${W} x 19 ladder`,'skins on top only; nothing hangs from them','free');
+    add('Cubby box','1x3 + cardboard',1,`${W} x 19.5 x 13.25`,'torsion-box style','free');
+    add('Back infill','cardboard',1,'between the ledgers','not structural','free');
+  } else {
+    add('Ledgers','2x4',4,`${W} in`,`at ${ROWS[0].z}, ${(ROWS[0].z+ROWS[0].h-3.5).toFixed(2)}, ${ROWS[1].z} and ${(ROWS[1].z+ROWS[1].h-3.5).toFixed(2)} in; 3/8 x 4 lag into every stud`,'own');
+    add('Rib blocks','2x6',(n+1)*4,'20 in','on edge, one per rack line on each side of each column boundary; the slides screw to these','free');
+    add('Shoji wall plates','2x4',2,`${W} in`,'floor and ceiling, 20 to 23.5 in off the wall; tracks screw to them','own');
+    add('End panel','1x3 frame, cardboard or cedar skin',1,`104 x ${BD+TRACK_D} in`,'at the door end; closes the view into the bays','buy');
+  }
+  const cm=costModel();
+  if(cm.nSlide){ add('Rack frames','1x2',cm.nSlide,'two 48 in uprights + two 19.5 in bars (lower); 32 in uprights (upper)','pocket or butt screwed; slides mount to the uprights','buy'); }
+  add('Rods','3/4 EMT',cm.rackBays,cfg.racks==='fixed'?`${(g.bCol-1.5).toFixed(1)} in`:'18 in',cfg.racks==='fixed'?'across the bay, two straps each':'under the top bar, one two-hole strap each end','buy');
+  if(cfg.face==='shoji'){ const pr=g.rows; add('Sliding panels','1x2 frames, canvas skin',pr.length*n,pr.map(r=>`${(g.bCol-0.5).toFixed(1)} x ${(r.h-0.5).toFixed(1)} (${n})`).join(', '),'one cross rail each, canvas stapled on the back, painted flat white; even columns in the back groove, odd in the front','buy');
+    add('Tracks','1x2, two 1/4 in grooves',pr.length*2,`${W} in`,'top and bottom of each row, waxed','buy'); }
+  else { add('Curtain','9x12 canvas drop cloth',1,`${(g.cW+2).toFixed(0)} x 106 in hung`,'on a 1x2 batten at 107, painted flat white','buy'); add('Batten','1x2',1,`${W} in`,'','buy'); }
+  add('Fasteners','—',1,'ten 3/8 x 4 lags, 5 lb 1-5/8 screws'+(cm.nSlide?', 1 lb 5/8 slide screws':'')+', glue, staples, wax','','buy');
+  return rows;
+}
+
+/* ============================== UI rendering ============================== */
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1).replace(/\.0$/,'');
+const money=n=>'$'+Math.round(n);
+function tierName(){ const t=TIERS.find(t=>t.id===curTier); return t?t.n:'Custom'; }
+function matchTier(){ const t=TIERS.find(t=>Object.keys(t.cfg).every(k=>String(t.cfg[k])===String(cfg[k]))); curTier=t?t.id:'custom'; }
+function renderTiers(){ const el=$('tiers'); el.innerHTML=''; const seg=$('tierseg'); seg.innerHTML='<span class="lbl">Tier</span>';
+  TIERS.forEach(t=>{ const c0=Object.assign({},cfg); Object.assign(cfg,t.cfg); const cm=costModel(); Object.assign(cfg,c0);
+    const b=document.createElement('button'); b.className='tier'; b.setAttribute('aria-current',String(curTier===t.id)); b.innerHTML=`<span class="n">${t.n}</span><span class="c">${money(cm.total)}${cfg.freelum&&cm.total!==cm.bought?'':''}</span><span class="s">${t.s}</span>`; b.onclick=()=>applyTier(t.id); el.appendChild(b);
+    const sb=document.createElement('button'); sb.textContent=t.n; sb.setAttribute('aria-current',String(curTier===t.id)); if(t.id==='of') sb.className='key'; sb.onclick=()=>applyTier(t.id); seg.appendChild(sb); });
+  document.querySelectorAll('#opts .seg').forEach(s=>{ const k=s.dataset.k; s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===String(cfg[k])))); });
+  document.querySelectorAll('.tog').forEach(t=>t.setAttribute('aria-pressed',String(!!cfg[t.dataset.t])));
+}
+function applyTier(id){ const t=TIERS.find(t=>t.id===id); if(!t) return; Object.assign(cfg,t.cfg); curTier=id; build(); }
+function refreshUI(){ matchTier(); renderTiers(); renderReadout(); renderCaption(); renderCost(); renderCut(); renderHW(); renderOpen(); renderRec(); }
+
+function renderReadout(){ const cm=costModel(); const chk=doorCheck(); const g=geom();
+  $('readout').innerHTML=`<span>tier</span><b>${tierName()}</b><span>cost</span><b>${money(cm.total)}</b><span>bays on slides</span><b>${cm.nSlide} of ${cm.rackBays}</b><span>pull</span><b>${pullDepth()} in</b><span>garments</span><b>~${cm.garments}</b><span>face</span><b>${g.cx0} – ${fmt(g.cx1)} in</b><span>door hinge</span><b class="${chk.ok?'open':'bad'}">${hingeSide==='bath'?'bath side ?':'closet side ?'}</b>`; }
+function renderCaption(){ const cm=costModel(); const chk=doorCheck(); const t=TIERS.find(t=>t.id===curTier);
+  let k='Tier', led='', title=t?`${t.n}: ${t.s}`:'Custom mix', d='';
+  if(T.proj>0.5){ k='Projector'; led='bad'; title='80 x 45 picture on the face'; const g=geom(); const spill=g.cx1<PIC.cx+PIC.w/2||g.cx0>PIC.cx-PIC.w/2;
+    d= cfg.face==='shoji' ? `Red is what crosses the picture: the row track at <span class=num>56.5–57.25 in</span> and ${Math.max(0,[1,2,3].filter(c=>{const ex=g.cx0+c*g.bCol;return ex>43&&ex<123&&c<g.ncol;}).length)} panel edges. Each edge is also a <span class=num>1 in</span> lane step between even and odd panels.${spill?' The picture spills past the closet onto drywall.':''}`
+     : `No panel edges and no track cross it. One canvas, one plane${spill?', but the picture spills past the closet onto drywall at this width.':'.'}`; }
+  else if(doorT||curView==='door'){ k='Entry door'; led=chk.ok?'open':'bad'; title= hingeSide==='bath'?'Hinged on the bathroom side (unmeasured)':'Hinged on the closet side (unmeasured)';
+    d= hingeSide==='bath' ? `The leaf lies along the bathroom wall at 90° and its arc stops <span class=num>${fmt(chk.gap)} in</span> short of the carcass at x ${geom().cx0}. The light switch is then on the latch side, <b>behind the carcass</b>: cut-out needed.`
+     : (chk.ok ? `At 90° the leaf lies <span class=num>${fmt(chk.gap)} in</span> from the carcass face with no stop; it touches the face at <span class=num>${fmt(chk.over)}°</span> past square. A floor stop is mandatory.${chk.leverHit?' <b>The lever sits in front of column 1: never pull column 1 with the door open.</b>':''} To swing flat to the wall the carcass must start at x 59.6 and give up a column.`
+     : `The carcass at x ${geom().cx0} is in the leaf's swing. Door gets re-hung or the carcass starts at x 59.6.`); }
+  else { led= cm.nSlide? '' : 'warn'; d=`${money(cm.total)} as drawn${cfg.freelum?' with your free lumber':''}; ${cm.nSlide} of ${cm.rackBays} rod bays on <span class=num>${pullDepth()||'no'}</span>${pullDepth()?' in':''} slides, about <span class=num>${cm.garments}</span> garments, bench on end in column ${geom().ncol}. ${t?('Priced on 24–25 Nov at '+t.pub+'.'):''}`; }
+  $('cap-k').textContent=k; $('led').className='led '+led; $('cap-t').textContent=title; $('cap-d').innerHTML=d; }
+
+function renderCost(){ const cm=costModel(); const t=TIERS.find(t=>t.id===curTier);
+  const rows=cm.L.map(x=>`<tr><td>${x.item}<br><small style="color:var(--ink-2)">${x.note||''}</small></td><td class="n">${x.qty} ${x.unit}</td><td><span class="tag ${x.status}">${x.status==='own'?'owned':x.status==='free'?'free pile':'buy'}</span></td><td class="n">${money(x.cost)}</td></tr>`).join('');
+  $('tab-cost').innerHTML=`<div class="totals"><div class="tot"><div class="l">This build</div><div class="v">${money(cm.total)}</div></div><div class="tot"><div class="l">Of which bought</div><div class="v">${money(cm.bought)}</div></div><div class="tot"><div class="l">Slides share</div><div class="v">${money(cm.nSlide*30)} <small>${cm.total?Math.round(cm.nSlide*30/cm.total*100):0}%</small></div></div><div class="tot"><div class="l">Per garment</div><div class="v">${cm.garments?('$'+(cm.total/cm.garments).toFixed(2)):'—'}</div></div></div>
+  ${t?`<p class="lead" style="margin:0 0 10px">Published figure for ${t.n}: <b>${t.pub}</b>. The line items below are the 24 Nov prices rebuilt for this exact mix; delivery is never budgeted (you have the truck).</p>`:'<p class="lead" style="margin:0 0 10px">A custom mix nobody priced before. Same line items, same 24 Nov prices.</p>'}
+  <div class="tbl-wrap"><table><thead><tr><th>Line</th><th class="n">Qty</th><th>Stock</th><th class="n">Cost</th></tr></thead><tbody>${rows}<tr class="total"><td>Total</td><td></td><td></td><td class="n">${money(cm.total)}</td></tr></tbody></table></div>`; }
+
+function renderCut(){ const rows=cutList(); const g=geom();
+  $('tab-cut').innerHTML=`<div class="printbar"><p class="lead" style="margin:0">${tierName()} · ${g.ncol} columns of ${g.bCol.toFixed(3)} in · face ${g.cx0} to ${fmt(g.cx1)} in from the left wall · ${g.hasCubby?'three rows: 52 / 36 / 12.5 cubby':'two rows: 52 / 36, no cubby'} · carcass ${BASE} + ${CARC_H} = 107.5 under 108.</p><button class="btn" onclick="document.getElementById('tab-cut').classList.add('print');window.print();document.getElementById('tab-cut').classList.remove('print')">Print this cut list</button></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Part</th><th>Stock</th><th class="n">Qty</th><th>Size</th><th>Notes</th><th>Have?</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.part}</b></td><td>${r.stock}</td><td class="n">${r.qty}</td><td class="num">${r.size}</td><td style="color:var(--ink-2)">${r.note}</td><td><span class="tag ${r.status}">${r.status==='own'?'owned':r.status==='free'?'free pile':'buy'}</span></td></tr>`).join('')}</tbody></table></div>
+  <p class="lead" style="margin:12px 0 0">Build order: mark studs; <b>find the switch and receptacles; confirm the hinge side</b>; base; back; dividers and shelves standing in place; lag at the shelf and top lines; cubby box lifted on; slides on the divider faces, frames on the slides, rods in straps, ten pulls each; tracks, panels, prime and paint flat white edge to edge; load it; bench into its bay.</p>`; }
+
+function renderHW(){ const cm=costModel(); const g=geom();
+  const perSlide = 50/2; // ~50 lb bay (coats + frame) across two slides
+  $('tab-hw').innerHTML=`<div class="tbl-wrap"><table><thead><tr><th>Item</th><th class="n">Qty</th><th>Rating</th><th>Load here</th><th>Notes</th></tr></thead><tbody>
+  <tr><td><b>Pride 22 in full-extension soft-close ball-bearing slides</b> (used, Marketplace)</td><td class="n">${cm.nSlide*2} sets</td><td class="num">100 lb / pair, side-mount</td><td class="num">~${perSlide} lb per slide, strong axis</td><td style="color:var(--ink-2)">Mounted <b>vertically</b> on the bay sides so the bay's bending goes through the slide the strong way; flat mounting would put ~400 lb-in through the weak axis, which is why valet rods are rated 15 lb. ${cm.nSlide?'Two pairs per sliding bay: one at the top bar, one at the frame foot.':'None in this tier.'} The 22 in travel is what sets the 22 in pull; the design said 24.</td></tr>
+  <tr><td>Alternative: new 24 in 100 lb side-mount full-extension</td><td class="n">${cm.nSlide*2}</td><td class="num">100 lb / pair</td><td class="num">same</td><td style="color:var(--ink-2)">$14–27 a pair new; restores the 24 in pull; adds ~$${Math.round(cm.nSlide*2*6)} over the used Pride sets.</td></tr>
+  <tr><td>Heavy option: 24 in 150–200 lb lock-out slides</td><td class="n">—</td><td class="num">150–200 lb / pair</td><td class="num">4–8x margin</td><td style="color:var(--ink-2)">Only if a bay is to hold a winter coat load above 60 lb; the lock-out holds a pulled bay open.</td></tr>
+  <tr><td>3/4 in EMT rod</td><td class="n">${cm.rackBays}</td><td class="num">~180 lb at 20 in span (0.92 OD steel)</td><td class="num">~20–50 lb</td><td style="color:var(--ink-2)">$12.72 a 10 ft stick; two-hole straps $8.78 a 20-pack.</td></tr>
+  <tr><td>3/8 x 4 in lag screws into studs</td><td class="n">10</td><td class="num">~450 lb withdrawal each, allowable</td><td class="num">one pulled bay = 800 lb-in overturning vs ~7,800 lb-in resistance</td><td style="color:var(--ink-2)">At the shelf and top lines over each stud${cfg.structure==='open'?'; in the open frame the ledgers carry the lags and the whole rack load':''}.</td></tr>
+  <tr><td>${cfg.face==='shoji'?'Waxed 1x2 double-groove tracks':'1x2 batten'}</td><td class="n">${cfg.face==='shoji'?g.rows.length*2:1}</td><td class="num">2 lb panels</td><td class="num">—</td><td style="color:var(--ink-2)">${cfg.face==='shoji'?'1/4 in grooves routed or two strips glued to a 1x3; paraffin wax. Finger notch, no hardware.':'Canvas stapled over the batten.'}</td></tr>
+  ${cfg.structure==='skeleton'||cfg.face==='shoji'?`<tr><td>Wooden pull-out later (shoji tier upgrade)</td><td class="n">per bay</td><td class="num">~$5 a bay</td><td class="num">coats in wood</td><td style="color:var(--ink-2)">A 1x3 drawer frame on waxed hardwood runners if a fixed-rod bay wants to pull later.</td></tr>`:''}
+  </tbody></table></div>`; }
+
+function renderOpen(){ const chk=doorCheck();
+  const Q=[
+   {n:'1',h:'Entry door hinge side',p:`Drawn on the <b>${hingeSide==='bath'?'bathroom':'closet'}</b> side. Bathroom side: the leaf clears the carcass by <span class="num">3.25 in</span> and the switch lands behind the carcass. Closet side: the leaf lies <span class="num">1.5 in</span> from the carcass at 90° with no stop and the lever crosses a pulled column 1; swinging flat would need the carcass to start at x 59.6, which costs a whole column. Both are drawn: toggle Hinge in the stage.`,how:'Stand in the doorway, look at the hinge barrels: left wall or right? Thirty seconds. Decides the carcass start and the switch cut-out.'},
+   {n:'2',h:'Light switch position',p:'Never recorded. Switches sit on the latch side, so the hinge answer predicts it: bathroom-side hinge puts it at about x 36–45, <b>behind the carcass</b>, needing a cut-out and a removable panel in the back (or a relocated switch, about $40 if a run is extended). Drawn as a violet plate.',how:'Measure from the left wall to the switch centre and its height. Mark on the back panel before the back goes on.'},
+   {n:'3',h:'Receptacle positions, entry and rear walls',p:'Unknown. Any outlet behind the carcass needs a cut-out and stays reachable (code wants it usable, not sealed). Rear-wall outlets end up behind the bed ledgers and the standing bed; the 12 V 30 A supply and the projector both need one. Drawn as violet plates at guessed spots.',how:'Pace the entry wall and the rear wall with a tape: distance from the left wall and height to each outlet centre.'},
+   {n:'4',h:'Window sill height',p:'"66.5 from ceiling to top" does not close with a 108 ceiling. Drawn with the top 8 in below the ceiling, sill at <span class="num">29.5</span>. It does not touch this closet, but it sets the plate peg and the curtain hem on the same wall.',how:'Floor to sill, once.'},
+  ];
+  $('tab-open').innerHTML=`<p class="lead">Four numbers have blocked this build since 24 Nov. Nothing on this page guesses them quietly: every guess is violet in the model and labelled here. <b>Do not cut the back panel until 1 to 3 exist.</b></p><div class="q">${Q.map(q=>`<div class="qi"><div class="b">${q.n}</div><div><h4>${q.h}</h4><p>${q.p}</p><div class="how"><b>How to close it:</b> ${q.how}</div></div></div>`).join('')}
+  <div class="qi"><div class="b">+</div><div><h4>Also unchosen: the tier</h4><p>Kai's 24 Nov next step was "pick tier 3 or tier 4"; the 25 Nov open-frame version was priced but never drawn, until this page. See the Decision tab.</p></div></div>
+  <div class="qi"><div class="b">+</div><div><h4>Closet door hinge side (right wall)</h4><p>Not recorded either. Either way the 24 in leaf stops at about 90°; its arc covers a pulled column ${geom().ncol} bay, which is the bench bay, so it matters less than the entry door.</p></div></div></div>`; }
+
+function renderRec(){
+  const c0=Object.assign({},cfg); const num=id=>{ const t=TIERS.find(t=>t.id===id); Object.assign(cfg,t.cfg); const cm=costModel(); Object.assign(cfg,c0); return cm; };
+  const t3=num('t3'), t4=num('t4'), of=num('of'), sh=num('sh');
+  Object.assign(cfg,TIERS.find(t=>t.id==='of').cfg,{racks:'coats'}); const ofc=costModel(); Object.assign(cfg,TIERS.find(t=>t.id==='of').cfg,{racks:'fixed'}); const off=costModel(); Object.assign(cfg,c0);
+  $('tab-rec').innerHTML=`<div class="rec">
+  <div class="pick"><div class="eyebrow wood">If you want one answer</div><h4>Open frame on ribs, slides on the three coat bays, shoji face: about ${money(ofc.total)}${cfg.freelum?' with your free 2x6 and 2x4':''}</h4>
+  <p>It is the version you described on 25 Nov (<b>drywall as the back, racks on the studs, a sliding white wall in front, one end panel by the door</b>), it keeps the pull-out where it earns its keep (coats, lower row), and it is the lightest thing to undo if the hinge measurement goes the wrong way: ledgers unscrew, a carcass does not. Your pergola pile covers the ribs and your old 2x4s cover the ledgers and plates, which is why it prices under the plywood tier 3 here.</p>
+  <p><b>What it costs you:</b> no cubby row (shelves can come later on the same ledgers), and the slides screw to 2x6 ends, so every rib block must be plumb and the ledger straight, or a rack binds. Build one bay first.</p></div>
+  <div><h4>Tier 3, plywood carcass with fixed rods: ${money(t3.total)}</h4><p>The sturdiest and the most finished; a real cabinet. But it buys a top, a bottom, a back and shelves that nothing sits on, and the 25 Nov conversation already removed them. Pick this if you want a box that could move house.</p></div>
+  <div><h4>Tier 4, the floor: ${money(t4.total)}</h4><p>Cheapest, and the best projector screen (one canvas, no track). It also has no closable bay, three columns (the picture spills 20 in onto drywall at x 103–123), and the dividers are cardboard. Pick this only if the closet is a one-year solution.</p></div>
+  <div><h4>Open frame, fixed rods: ${money(off.total)} · all seven on slides: ${money(of.total)} · shoji skeleton tier: ${money(sh.total)}</h4><p>The slide count is the whole spread. Buy the used Pride sets first either way: six sets if you take the recommendation, and the price of changing your mind later is one more trip.</p></div>
+  <p class="note warn"><b>The one honest caveat on every version:</b> the shoji track at 56.5–57.25 and three panel edges cross the picture. Switch Projector on and look. If that line bothers you on a test image, the single-canvas face (Tier 4's) fixes it on any structure, including the open frame, for about $35 less than the panels.</p>
+  </div>`; }
+
+/* ---------- detail panel ---------- */
+const INFO={
+  structure:()=>({eye:'Structure',cls:'wood',t:cfg.structure==='carcass'?'Plywood carcass':cfg.structure==='skeleton'?'1x3 ladder frames, cardboard skins':'Open frame: ledgers and 2x6 ribs',b:cfg.structure==='carcass'?`<div class="kv"><span>Footprint</span><b>${geom().cW.toFixed(1)} x 20 in</b><span>Height</span><b>3.5 + 104 = 107.5</b><span>Dividers</span><b>23/32 ${cfg.mkply?'maple':'BC pine'} ply</b><span>Back</span><b>7/16 OSB</b><span>Lags</span><b>10 x 3/8 x 4</b></div><p class="note">A one-piece 108 in box has a 110 in diagonal and cannot be stood up in a 108 in room, so the carcass is 104 on a 3.5 base, built standing in three pieces: base, 90.75 main (fits a 96 in sheet), 13.25 cubby box lifted on.</p>`:cfg.structure==='skeleton'?`<div class="kv"><span>Frames</span><b>1x3 ladders, 1.5 in thick</b><span>Skins</span><b>2-layer cross-laminated corrugated</b><span>Treatment</span><b>paste-sized, borax soaked</b><span>Ledgers</span><b>three 1x4</b></div><p class="note bad">Cardboard holds 10–25 lb on a screw against 250–350 for plywood, so nothing here carries a slide. Fixed rods only; a wooden drawer-frame pull-out later if wanted.</p>`:`<div class="kv"><span>Back</span><b>the drywall</b><span>Ledgers</span><b>four 2x4, lagged to every stud</b><span>Ribs</span><b>2x6 x 20 in on edge, ${(geom().ncol+1)*4} blocks</b><span>Shoji wall</span><b>own 2x4 plates floor and ceiling</b></div><p class="note">Studs are 16 in apart and bays are 23, so the slides cannot screw to studs. The rib is a divider shrunk to its working part: a plank standing 20 in out from the wall at each rack line. Two per rack, one on each side.</p>`}),
+  rack:(bg)=>({eye:'Pull-out bay',cls:'steel',t:`Column ${bg.userData.col+1}, ${ROWS[bg.userData.row].name} row`,b:`<div class="kv"><span>Rod</span><b>3/4 EMT, 18 in, runs out from the wall</b><span>Slides</span><b>two pairs, vertical</b><span>Pull</span><b>${pullDepth()} in</b><span>Hangers</span><b>9 at 2 in pitch</b><span>Height</span><b>${ROWS[bg.userData.row].z} to ${ROWS[bg.userData.row].z+ROWS[bg.userData.row].h} in</b><span>Rod height</span><b>${(ROWS[bg.userData.row].z+ROWS[bg.userData.row].h-5.2).toFixed(1)} in</b></div><p class="note">The clothes face you, which is the whole point. The orange box is the swept volume: ${geom().bCol.toFixed(1)} x ${pullDepth()} x ${ROWS[bg.userData.row].h} in into the room. With the bed down the foot is at 74 in, so one bay pulls from the side with room to spare.${bg.userData.col>=2?' <b>Never pull columns 3–4 with the bar racked</b> on the fold-out rack: the plates overlap this zone (sources say 7 in; the room model computes 2–4; measure it).':''}</p>`}),
+  rackfixed:(bg)=>({eye:'Fixed-rod bay',cls:'steel',t:`Column ${bg.userData.col+1}, ${ROWS[bg.userData.row].name} row`,b:`<div class="kv"><span>Rod</span><b>3/4 EMT across the bay</b><span>Depth</span><b>20 in, a normal closet</b><span>Hangers</span><b>~${Math.floor((geom().bCol-4)/2)}</b></div><p class="note">Clothes hang sideways like any closet. Twenty inches is normal closet depth, so this bay loses nothing but the walk-in feel. Tap a tier with slides to see the difference.</p>`}),
+  bench:()=>({eye:'Bench bay',cls:'steel',t:`Column ${geom().ncol}, lower row: the flat bench on end`,b:`<div class="kv"><span>Bench</span><b>44 x 10 top, 17 high (owned)</b><span>Standing</span><b>44 in tall in a 52 in bay</b></div><p class="note">The 23 Nov review moved the bench here from the left wall, where it pinched the door-to-bathroom aisle to 14 in. In its bay the aisle stays 31.75 in with the bed down. In the fold-flat rack it comes out for pressing.</p>`}),
+  panels:(pg)=>({eye:'Shoji panel',cls:'wood',t:pg?`Panel ${pg.userData.col+1}, ${geom().rows[pg.userData.row].name} row (${pg.userData.col%2?'front':'back'} lane)`:'Shoji sliding panels',b:`<div class="kv"><span>Frame</span><b>1x2, one cross rail</b><span>Skin</span><b>canvas drop cloth, flat white</b><span>Weight</span><b>~2 lb</b><span>Tracks</span><b>waxed 1x2, two grooves</b><span>Lanes</span><b>even columns back, odd front</b></div><p class="note">Separate layer, 20.5–22.5 in off the wall. Slide a panel over its neighbour and the bay beside it is open; the rack behind pulls on its own. Panels and racks never touch (Meciah, 24 Nov 20:34). Thin paper was rejected: translucent means no contrast for the projector.</p><p class="note bad">The row track at 56.5–57.25 and the three panel edges cross the 42–87 picture. Switch Projector on.</p>`}),
+  curtain:()=>({eye:'Face',cls:'wood',t:'One canvas drop cloth on a batten',b:`<div class="kv"><span>Cloth</span><b>9 x 12 ft canvas</b><span>Paint</span><b>one coat flat white</b><span>Gain</span><b>~1.0</b></div><p class="note ok">No seams, no track, no gaps: the best screen of any version. The cost is that no bay closes and dust gets in.</p>`}),
+  entrydoor:()=>{ const c=doorCheck(); return {eye:'Entry door — hinge side unmeasured',cls:'open',t:hingeSide==='bath'?'Hinged on the bathroom side':'Hinged on the closet side',b:`<div class="kv"><span>Leaf</span><b>27.5 x 81.25 x 1-3/8</b><span>Casing</span><b>x 1 to 33</b><span>Carcass starts</span><b>x ${geom().cx0}</b>${hingeSide==='bath'?`<span>Arc to carcass</span><b>${fmt(c.gap)} in clear</b>`:`<span>Leaf to carcass at 90°</span><b>${fmt(c.gap)} in</b><span>Touches at</span><b>${c.over!==null?fmt(c.over)+'° past square':'never'}</b>`}</div><p class="note">${hingeSide==='bath'?'Clears. The switch then sits on the latch side at about x 36–45, behind the carcass: a cut-out and a removable back panel.':'Needs a floor stop. The lever at 90° stands in front of column 1, so column 1 cannot be pulled with the door open. To let the door swing flat, the carcass starts at x 59.6 (toggle Carcass start) and the wall drops to three columns.'}</p><p class="note">Toggle <b>Hinge</b> in the dock to see the other case. Thirty seconds in the doorway closes this.</p>`}; },
+  projector:()=>({eye:'Projector',cls:'steel',t:'DIY projector on a 16 x 10 shelf at 96 in',b:`<div class="kv"><span>Position</span><b>rear wall, X 83</b><span>Throw</span><b>~124.5 in</b><span>Picture</span><b>80 x 45, z 42–87</b></div><p class="note">The existing 88 in fan sits in the beam in every state; a hugger with no light kit is a prerequisite. The projector is his separate project (projector-rydv) and is not in these totals.</p>`}),
+  whiteboard:()=>({eye:'Bathroom wall',cls:'wood',t:'Whiteboard, full height',b:`<p class="note">Meciah's correction: not a 36 x 48 panel. About 36 wide and the modeled thickness, but running from about 10 in off the floor to the 108 in ceiling, between the bathroom-door casing (y 76) and the rear wall. Drawn as part of the wall, so it fades with the wall in Cutaway.</p>`}),
+  closetdoor:()=>({eye:'Existing closet door',cls:'open',t:'24 in leaf, y 24.75–48.75, hinge side not recorded',b:`<p class="note">The carcass ends 2.5 in short of this door's casing (y 22.5). Either hinge side, the open leaf stops at about 90° and its arc covers the pulled column ${geom().ncol} bay (the bench bay).</p>`}),
+};
+function showPanel(key,obj){ const p=$('panel'); if(!key||!INFO[key]){ p.classList.remove('open'); return; } const d=INFO[key](obj); $('p-eye').textContent=d.eye; $('p-eye').className='eyebrow '+(d.cls||''); $('p-title').textContent=d.t; $('p-body').innerHTML=d.b; p.classList.add('open'); }
+$('p-x').onclick=()=>showPanel(null);
+const OPENQ={hinge:'entrydoor',switch:'sw',recept:'rc',recept2:'rc',sill:'sill'};
+INFO.sw=()=>({eye:'Open question 2',cls:'open',t:'Light switch: position never recorded',b:`<p class="note">Drawn as a violet plate on the latch side of the door as the hinge toggle implies. If it lands behind the carcass it needs a cut-out and a removable back panel. Measure from the left wall and the floor to its centre.</p>`});
+INFO.rc=()=>({eye:'Open question 3',cls:'open',t:'Receptacles: positions never recorded',b:`<p class="note">Violet plates are guesses at code-typical spots. Anything behind the carcass gets a cut-out and stays reachable; the rear-wall outlet feeds the bed's 12 V 30 A supply and the projector. Pace both walls with a tape.</p>`});
+INFO.sill=()=>({eye:'Open question 4',cls:'open',t:'Window sill height',b:`<p class="note">"66.5 from ceiling to top" does not close with a 108 ceiling; drawn with the top 8 in down and the sill at ${fmt(WIN.top-WIN.h)}. Floor to sill, once.</p>`});
+
+/* ---------- HTML markers for the open questions ---------- */
+const mk=$('markers'); const mkEls=new Map();
+function syncMarkers(){ const r=canvas.getBoundingClientRect(); const seen=new Set();
+  openMarkers.forEach(m=>{ seen.add(m.id); let el=mkEls.get(m.id); if(!el){ el=document.createElement('button'); el.className='marker'; el.textContent=m.label; el.onclick=()=>showPanel(OPENQ[m.id]); mk.appendChild(el); mkEls.set(m.id,el); }
+    const v=m.pos.clone().project(camera); const vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05; el.classList.toggle('hid',!vis||S.proj>0.5); if(vis) el.style.transform=`translate(-50%,-50%) translate(${(v.x+1)/2*r.width}px,${(1-v.y)/2*r.height}px)`; });
+  mkEls.forEach((el,id)=>{ if(!seen.has(id)) el.classList.add('hid'); }); }
+
+/* ---------- controls wiring ---------- */
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ setView(b.dataset.view); if(b.dataset.view==='door'){ doorT=1; } renderCaption(); });
+document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{ const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',String(on));
+  if(b.dataset.tog==='proj'){ T.proj=on?1:0; if(on){ panels.forEach(p=>p.userData.target=0); bays.forEach(bg=>bg.userData.target=0); setView('proj'); } else setView('closet'); }
+  if(b.dataset.tog==='cut'){ T.cut=on?1:0; }
+  if(b.dataset.tog==='swept'){ sweptOn=on; }
+  renderCaption(); });
+document.querySelectorAll('#actions button').forEach(b=>b.onclick=()=>{ const a=b.dataset.act;
+  if(a==='pullall'){ bays.forEach(bg=>{ if(bg.userData.sliding) togglePullOn(bg); }); }
+  if(a==='pushall'){ bays.forEach(bg=>bg.userData.target=0); panels.forEach(p=>p.userData.target=0); }
+  if(a==='slide'){ const any=panels.some(p=>p.userData.target); panels.forEach(p=>{ if(p.userData.col%2===1) p.userData.target=any?0:1; }); }
+  if(a==='door'){ doorT=doorT?0:1; if(doorT) setView('door'); }
+  if(a==='hinge'){ setHinge(hingeSide==='bath'?'closet':'bath'); doorT=1; setView('door'); }
+  renderCaption(); });
+function togglePullOn(bg){ if(!bg.userData.target) togglePull(bg); }
+document.querySelectorAll('#opts .seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=s.dataset.k; let v=b.dataset.v; if(k==='cols'||k==='start') v=parseFloat(v); cfg[k]=v; if(k==='start'&&v>34) cfg.cols=3; build(); }));
+document.querySelectorAll('.tog').forEach(t=>t.onclick=()=>{ cfg[t.dataset.t]=!cfg[t.dataset.t]; build(); });
+document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.tabs [role=tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b))); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+b.dataset.tab)); });
+const root=document.documentElement;
+$('theme').onclick=()=>{ const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches); root.setAttribute('data-theme',dark?'light':'dark'); try{localStorage.setItem('closet-theme',dark?'light':'dark');}catch(e){} };
+try{ const t=localStorage.getItem('closet-theme'); if(t) root.setAttribute('data-theme',t); }catch(e){}
+
+/* ---------- resize and loop ---------- */
+function resize(){ const r=canvas.parentElement.getBoundingClientRect(); renderer.setSize(r.width,r.height,false); camera.aspect=r.width/r.height; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+let last=performance.now();
+function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.05,(now-last)/1000); last=now; applyState(false); applyShell(); renderer.render(scene,camera); syncMarkers(); }
+setHinge('bath'); build(); setView('closet');
+/* open on the mechanism, not on a blank white wall */
+{ const demo=[[1,0],[2,1]]; demo.forEach(([c,r])=>{ const bg=bays.find(b=>b.userData.col===c&&b.userData.row===r); if(bg&&bg.userData.sliding) togglePull(bg); }); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
