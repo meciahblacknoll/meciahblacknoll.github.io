@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InvisiSpeech Reconstructed</title>
+<meta name="description" content="Interactive real-scale 3D reconstruction and build guide for the ETH Zurich InvisiSpeech tooth-mounted silent-speech sensor, rebuilt from the UIST '26 paper and demo video because no design files have been released.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f2ec; --bg2:#ffffff; --bg3:#ebe6dd; --ink:#1c1915; --ink2:#55504a; --ink3:#8a847b;
+  --line:#d9d3c8; --amber:#b86a1c; --amber-soft:#f5e3cc; --green:#2f7a4a; --green-soft:#dcefe2;
+  --blue:#2d5f9e; --blue-soft:#dbe6f5; --red:#b3261e; --red-soft:#f8dedb; --red-ink:#7a1710;
+  --mag:#a2338f; --mag-soft:#f3dcef; --canvas:#e9e4da; --shadow:0 1px 2px rgba(30,20,10,.08),0 8px 24px rgba(30,20,10,.06);
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace; --sans:'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --bg2:#1f1c17; --bg3:#2a261f; --ink:#ece7de; --ink2:#b8b0a4; --ink3:#857d72;
+    --line:#39342c; --amber:#e39a4a; --amber-soft:#3a2a14; --green:#6cc18a; --green-soft:#16301f;
+    --blue:#7fa9e0; --blue-soft:#172a44; --red:#ff7b70; --red-soft:#3e1512; --red-ink:#ffb3ab;
+    --mag:#e07ad0; --mag-soft:#3a1634; --canvas:#0f0e0b; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --bg2:#1f1c17; --bg3:#2a261f; --ink:#ece7de; --ink2:#b8b0a4; --ink3:#857d72;
+  --line:#39342c; --amber:#e39a4a; --amber-soft:#3a2a14; --green:#6cc18a; --green-soft:#16301f;
+  --blue:#7fa9e0; --blue-soft:#172a44; --red:#ff7b70; --red-soft:#3e1512; --red-ink:#ffb3ab;
+  --mag:#e07ad0; --mag-soft:#3a1634; --canvas:#0f0e0b; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:6px 0 10px;letter-spacing:-.02em;font-weight:700}
+h1 small{display:block;font-size:clamp(15px,2.6vw,19px);font-weight:400;color:var(--ink2);letter-spacing:0;margin-top:8px;line-height:1.4}
+h2{font-size:clamp(22px,4vw,30px);letter-spacing:-.015em;margin:0 0 6px;line-height:1.15}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 12px}
+section{padding:36px 0 8px;border-top:1px solid var(--line)}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.lede{font-size:17px;color:var(--ink2);max-width:70ch}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;line-height:1.2}
+button:hover{border-color:var(--ink3)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;flex:0 0 auto}
+
+/* honesty banners */
+.alerts{display:grid;gap:12px;margin:18px 0 6px}
+.alert{border:1px solid var(--red);border-left-width:6px;background:var(--red-soft);color:var(--ink);border-radius:10px;padding:14px 16px}
+.alert b{color:var(--red-ink);font-weight:700}
+.alert .k{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red-ink);display:block;margin-bottom:4px}
+.alert p{margin:0}
+.alert p+p{margin-top:6px}
+
+/* viewer */
+.viewer{position:relative;background:var(--canvas);border:1px solid var(--line);border-radius:14px;overflow:hidden;height:min(66vh,620px);min-height:380px;box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none}
+.viewer canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hud span{font-family:var(--mono);font-size:11px;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--bg2) 85%,transparent);border:1px solid var(--line);color:var(--ink2)}
+.legend{position:absolute;right:10px;top:10px;display:grid;gap:4px;pointer-events:none}
+.legend span{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:color-mix(in srgb,var(--bg2) 85%,transparent);border:1px solid var(--line);color:var(--ink2);display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:8px;border-radius:2px;display:inline-block}
+.legend i.doc{background:#3d8f5a}
+.legend i.vid{background:#3f78c9}
+.legend i.inf{background:repeating-linear-gradient(90deg,#c43fae 0 3px,transparent 3px 6px);border:1px solid #c43fae}
+@media(max-width:560px){.legend{display:none}.hud #hudScale{display:none}}
+.lbl{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;font-family:var(--mono);font-size:12px;font-weight:600;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.lbl.inf{background:var(--mag)}
+.lbl.vid{background:var(--blue)}
+.lbl.doc{background:var(--green)}
+.card{position:absolute;left:10px;right:10px;bottom:10px;background:color-mix(in srgb,var(--bg2) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:var(--shadow);max-width:520px;display:none}
+.card.on{display:block}
+.card .t{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card .dims{font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:2px}
+.card .n{margin-top:4px;color:var(--ink2);font-size:13px}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid transparent}
+.tag.doc{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+.tag.vid{background:var(--blue-soft);color:var(--blue);border-color:var(--blue)}
+.tag.inf{background:var(--mag-soft);color:var(--mag);border-color:var(--mag)}
+.hint{font-size:13px;color:var(--ink3);margin:8px 0 0}
+.parts{display:grid;grid-template-columns:1fr;gap:4px 14px;margin:14px 0 0;padding:0;list-style:none}
+@media(min-width:640px){.parts{grid-template-columns:1fr 1fr}}
+.parts li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer}
+.parts li .num{font-family:var(--mono);font-size:12px;font-weight:600;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center}
+.parts li .num.inf{background:var(--mag)} .parts li .num.vid{background:var(--blue)} .parts li .num.doc{background:var(--green)}
+.parts li .d{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+
+/* general blocks */
+.grid2{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.box h3{margin-top:0}
+.kv{font-family:var(--mono);font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.kv b{color:var(--ink2);font-weight:500}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:500;background:var(--bg3)}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:600;background:var(--bg3)}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+figure{margin:0}
+figcaption{font-size:12.5px;color:var(--ink3);margin-top:6px;line-height:1.4}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:760px){.frames{grid-template-columns:1fr 1fr 1fr}}
+.frames img{border-radius:8px;border:1px solid var(--line);aspect-ratio:16/9;object-fit:cover;width:100%;background:var(--bg3)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:1fr;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+@media(min-width:700px){.steps li{grid-template-columns:220px 1fr}}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:var(--mono);color:var(--amber);font-size:13px;letter-spacing:.1em;grid-column:1/-1}
+.steps img{border-radius:8px;border:1px solid var(--line);width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--bg3)}
+.steps h4{margin:0 0 4px;font-size:16px}
+.steps p{margin:0;font-size:14px;color:var(--ink2)}
+.callout{border-left:4px solid var(--amber);background:var(--amber-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.callout.red{border-color:var(--red);background:var(--red-soft)}
+.callout.blue{border-color:var(--blue);background:var(--blue-soft)}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.check li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;font-size:15px}
+.check li .x{font-family:var(--mono);color:var(--red);font-weight:600}
+.check li .o{font-family:var(--mono);color:var(--green);font-weight:600}
+
+/* signal chain */
+.chain{display:grid;grid-template-columns:1fr;gap:0;margin:14px 0}
+.chain .node{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:relative}
+.chain .node .h{font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chain .node .h .where{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:var(--bg3);color:var(--ink2)}
+.chain .node p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+.chain .arrow{position:relative;height:26px;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-family:var(--mono);font-size:12px}
+.chain .arrow::before{content:"";width:2px;height:100%;background:var(--line);position:absolute}
+.chain .arrow span{position:relative;background:var(--bg);padding:0 6px}
+.chain .node.body{border-color:var(--amber)}
+.chain .node.phone{border-color:var(--blue)}
+.vs{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0}
+@media(min-width:640px){.vs{grid-template-columns:1fr 1fr}}
+.vs .box svg{width:100%;height:auto;display:block;margin-bottom:8px}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+@media(min-width:640px){.stat{grid-template-columns:repeat(4,1fr)}}
+.stat .t{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat .v{font-family:var(--mono);font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.stat .v.bad{color:var(--red)}
+.stat .l{font-size:12.5px;color:var(--ink2);margin-top:6px;line-height:1.35}
+.bars svg{width:100%;height:auto;display:block}
+footer{padding:30px 0 60px;color:var(--ink3);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+footer p{margin:0 0 8px}
+.theme{margin-left:auto}
+kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg2)}
+.cite{font-size:13px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="toolbar" style="margin:0">
+    <div class="eyebrow">Reconstruction &middot; UIST '26 &middot; ETH Z&uuml;rich SIPLab + Aarhus + Penn State</div>
+    <button class="theme" id="themeBtn" aria-label="Toggle light or dark theme">Theme</button>
+  </div>
+  <h1>InvisiSpeech Reconstructed
+    <small>A real-scale 3D model and build guide for the tooth-mounted silent-speech sensor from Jiang, Lu, Demirel, Li, Gowda, Wessely and Holz (DOI <span class="mono">10.1145/3830398.3830550</span>), rebuilt from the paper, its datasheets and 87 frames of the demo video. Nothing here comes from released design files, because none exist yet.</small>
+  </h1>
+
+  <div class="alerts" role="region" aria-label="Three things to know before reading">
+    <div class="alert">
+      <span class="k">1 &middot; No design files exist publicly</span>
+      <p><b>The paper claims open-source hardware and software. As of 2026-11-29 no repository, schematic, Gerber set, STL or firmware could be found</b> on the ACM Digital Library, siplab.org, the authors' pages or GitHub. Every piece of geometry on this page is reconstructed from the paper's text and figures, the datasheets, and the demonstration video. Parts drawn with <span class="tag inf">inferred</span> styling in the 3D model are guesses with stated reasoning, not documentation.</p>
+    </div>
+    <div class="alert">
+      <span class="k">2 &middot; It is not dictation</span>
+      <p><b>InvisiSpeech recognizes 50 fixed commands, chosen by nearest-string match.</b> The headline 91.54% is per-user calibrated (5 commands recorded aloud and silently), sitting still, closed vocabulary. It falls to 86.3% in 70 dB(A) crowd noise and to <b>47.6% while walking</b>. One exploratory open-vocabulary test on one person scored 62%. Without per-user calibration the cross-user model gets 78.9% sitting and 39.2% walking. It does not transcribe free speech.</p>
+    </div>
+    <div class="alert">
+      <span class="k">3 &middot; The battery-in-mouth version was never worn by a person in the paper</span>
+      <p><b>The 15-person study used a wired prototype: only the VPU sensor was in the brace; the microcontroller (an Arduino Nano 33 BLE) and power stayed outside the mouth on a power bank.</b> The fully wireless device with a lithium coin cell sealed inside was built and photographed, but no human wore it in the reported study. See the <a href="#safety">safety section</a> for what the paper does and does not cover.</p>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ A. THE DEVICE ============================ -->
+<section id="device">
+  <div class="sec-num">A &middot; The device</div>
+  <h2>22 &times; 14 &times; 11 mm, about 4.5 g, clear resin</h2>
+  <p class="lede">A four-layer flex PCB and a 35 mAh lithium coin cell, potted in a two-part SLA-printed brace that clips over the upper back teeth. Drag to orbit, pinch or scroll to zoom, two fingers to pan, tap a part to identify it. Units are millimetres; the penny in the scale view is a real 19.05 mm US cent.</p>
+  <div class="chips" id="views">
+    <button data-view="assembled" aria-pressed="true">Assembled</button>
+    <button data-view="exploded">Exploded</button>
+    <button data-view="mouth">On the teeth</button>
+    <button data-view="lid">Board, lid side</button>
+    <button data-view="front">Board, battery side</button>
+    <button data-view="scale">Scale: penny</button>
+  </div>
+  <div class="viewer" id="viewer">
+    <div class="hud"><span id="hudView">Assembled</span><span id="hudScale">1 unit = 1 mm</span></div>
+    <div class="legend"><span><i class="doc"></i>paper / datasheet</span><span><i class="vid"></i>video or photo derived</span><span><i class="inf"></i>inferred</span></div>
+    <div id="labels"></div>
+    <div class="card" id="card"><div class="t" id="cardT"></div><div class="dims" id="cardD"></div><div class="n" id="cardN"></div></div>
+  </div>
+  <p class="hint">Green: dimension or feature stated in the paper or a manufacturer datasheet. Blue: taken from a video frame, photo or render (proportions measured off the image, so about &plusmn;10%). Magenta dashed: not shown anywhere; drawn so the model closes, with the reasoning in the part card.</p>
+  <ol class="parts" id="partsList"></ol>
+
+  <h3>What the stack-up is, and how it was established</h3>
+  <div class="grid2">
+    <div class="box">
+      <h3>From the cheek inward</h3>
+      <div class="kv">
+        <b>Lid</b><span>BioMed Clear tray, two round openings (charging connector, switch). Faces the cheek.</span>
+        <b>Flex, lid side</b><span>Magnetic charging connector, latching switch, VPU14DB01A, 5 SWD pads, status LED.</span>
+        <b>Flex, 4 layers</b><span>About 20 &times; 12 mm (measured off the diagram against the 15 mm NINA module).</span>
+        <b>Flex, inner side</b><span>NINA-B306 (15 &times; 10 &times; 2.23 mm), TPS71818-33, BQ25180, passives, test pads.</span>
+        <b>Battery</b><span>LIR1040, &Oslash;10 &times; 4 mm, laid on the NINA's shield, wired with two leads.</span>
+        <b>Base case</b><span>Deep box, 0.5 mm walls, resin-filled; the hook strip grows out of its distal end. Floor sits against the teeth.</span>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Mounting, settled by two images</h3>
+      <p class="small">The Tom's Hardware screenshot (credit: Yijing Jiang / YouTube, the paper's first author) and demo frame scene-008 show the same render: <b>upper arch only</b>, one side, <b>premolar to first-molar region</b>, sitting on the <b>buccal (cheek) surface</b> and hugging the arch rather than the biting surface. The lid with the circular charging connector faces outward; the connector is at the lower, distal corner; a green sliver of the NINA module shows at the mesial (front) end. The device spans about two teeth. The hook wraps distally around the last molar; it is only visible in the exploded render and the parts photo, not in the fitted render, so its exact path is inferred.</p>
+      <div class="frames" style="grid-template-columns:1fr 1fr">
+        <figure><img src="img/ref-mounting-on-teeth.jpg" alt="Render of the device fitted on the upper teeth, from Tom's Hardware, credit Yijing Jiang / YouTube"><figcaption>Fitted render. Credit: Yijing Jiang / YouTube, via Tom's Hardware.</figcaption></figure>
+        <figure><img src="img/ref-pcb-components-diagram.jpg" alt="PCB assembly components diagram showing both faces of the flex board"><figcaption>Both faces of the one flex board (paper Fig. 4c, video 0:50).</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="callout">
+    <b>One board, not two.</b> The components diagram is often read as a two-board assembly. The paper's Figure 4c caption says it is the <i>front side (top)</i> and <i>back side (bottom)</i> of a single flexible board, and the hand-held frames (scene-025, scene-027) confirm one orange flex with parts on both faces. The NINA module end faces the front of the mouth; the connector and switch end faces the hook.
+  </div>
+</section>
+
+<!-- ============================ B. HOW IT WORKS ============================ -->
+<section id="works">
+  <div class="sec-num">B &middot; How it works</div>
+  <h2>It feels vibration. It does not hear sound.</h2>
+  <p class="lede">The sensing element is a Sonion VPU14DB01A Voice Pick-Up unit: a contact, bone-conduction transducer with a digital PDM output. It is coupled to a molar through the potted brace and registers the mechanical vibration of the jaw, teeth and tongue during silent articulation. The authors' own comparison (paper &sect;3) found the in-mouth VPU beat both a MEMS microphone in the mouth and a VPU outside it.</p>
+
+  <div class="vs">
+    <div class="box">
+      <svg viewBox="0 0 300 110" role="img" aria-label="A microphone diaphragm moved by pressure waves in air">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--ink3)">
+          <path d="M20 55 q10 -30 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" opacity=".9"/>
+          <path d="M20 35 q10 -22 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" opacity=".4"/>
+          <path d="M20 75 q10 -22 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" opacity=".4"/>
+        </g>
+        <rect x="236" y="20" width="44" height="70" rx="6" fill="var(--bg3)" stroke="var(--ink3)"/>
+        <rect x="246" y="26" width="6" height="58" rx="2" fill="var(--red)"/>
+        <text x="258" y="60" font-family="IBM Plex Mono" font-size="9" fill="var(--ink2)">mic</text>
+        <text x="20" y="100" font-family="IBM Plex Mono" font-size="9.5" fill="var(--ink2)">air pressure waves cross a gap</text>
+      </svg>
+      <h3 style="font-size:16px">Microphone (what this is <u>not</u>)</h3>
+      <p class="small muted">A diaphragm driven by pressure changes in air. It hears everything in the room, which is why it needs a sound to exist. Rejected by the authors after the comparative study (SPK0641HT4H MEMS mic, noisier and less stable in the mouth).</p>
+    </div>
+    <div class="box">
+      <svg viewBox="0 0 300 110" role="img" aria-label="A contact transducer pressed against a tooth, moved by structure-borne vibration">
+        <path d="M30 95 L30 45 q0 -22 25 -24 q25 0 25 24 L80 95 z" fill="var(--bg3)" stroke="var(--ink3)" stroke-width="1.6"/>
+        <text x="40" y="78" font-family="IBM Plex Mono" font-size="9" fill="var(--ink2)">tooth</text>
+        <rect x="84" y="40" width="26" height="50" rx="4" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+        <text x="89" y="68" font-family="IBM Plex Mono" font-size="8" fill="var(--amber)">resin</text>
+        <rect x="114" y="52" width="22" height="26" rx="3" fill="var(--bg3)" stroke="var(--ink)" stroke-width="1.6"/>
+        <text x="116" y="69" font-family="IBM Plex Mono" font-size="9" fill="var(--ink)">VPU</text>
+        <g stroke="var(--green)" stroke-width="2" fill="none">
+          <path d="M12 50 l6 -8 l6 16 l6 -16 l6 16 l6 -8"/>
+          <path d="M136 65 l8 0" marker-end="url(#ar)" style="color:var(--green)"/>
+        </g>
+        <text x="150" y="62" font-family="IBM Plex Mono" font-size="9.5" fill="var(--green)">PDM bitstream</text>
+        <text x="150" y="76" font-family="IBM Plex Mono" font-size="9.5" fill="var(--ink2)">CLK + DATA, 2 wires</text>
+        <text x="20" y="104" font-family="IBM Plex Mono" font-size="9.5" fill="var(--ink2)">solid-borne vibration, no air gap</text>
+      </svg>
+      <h3 style="font-size:16px">VPU14DB01A (what this is)</h3>
+      <p class="small muted">An inertial contact pickup: an internal mass moves relative to the case as the surface it is bonded to vibrates. Sensitivity is specified per unit of acceleration (&minus;12 dB/g at 1 kHz, &minus;75.5 dB/g A-weighted noise), not per pascal. Ambient sound barely moves a tooth; a tongue moving against the palate does. Volume 13.9 mm&sup3;.</p>
+    </div>
+  </div>
+
+  <h3>The signal chain</h3>
+  <div class="chain">
+    <div class="node body"><div class="h">Silent articulation <span class="where">mouth</span></div><p>Lips slightly parted, tongue articulates the command internally, no voicing. Measured sound leakage: 36.6 dB(A) peak at 30 cm, below office ambient. Bilabial and labiodental phonemes (/m b p w f v/) still move the lips a little.</p></div>
+    <div class="arrow"><span>mechanical coupling through tooth, bone and resin</span></div>
+    <div class="node body"><div class="h">VPU14DB01A contact transducer <span class="where">in the brace</span></div><p>Converts tooth and jaw vibration to a 1-bit PDM stream. Sonion aims this part at hearing aids and earbuds; the full datasheet is NDA-gated.</p></div>
+    <div class="arrow"><span>PDM clock + data</span></div>
+    <div class="node body"><div class="h">nRF52840 inside the NINA-B306 <span class="where">in the brace</span></div><p>The chip's PDM peripheral decimates to PCM at about 8 kHz. Firmware (C++, Arduino core + BLE libraries) compresses with ADPCM and packs samples, because BLE tops out near 100 packets/s on this stack. 12 mA idle, 17.2 mA streaming at 3.7 V, roughly 2 h on 35 mAh.</p></div>
+    <div class="arrow"><span>Bluetooth Low Energy, 2.4 GHz</span></div>
+    <div class="node phone"><div class="h">Phone or laptop <span class="where">outside</span></div><p>Decodes ADPCM, runs a frozen OpenAI Whisper encoder, then a small trained <b>residual mapper</b> (LayerNorm + 2-layer MLP, h&#771; = h + &alpha;&middot;f(h)) that nudges silent-speech features toward what voiced speech would have produced. The frozen Whisper decoder then emits text. About 200 ms per command.</p></div>
+    <div class="arrow"><span>decoded text</span></div>
+    <div class="node phone"><div class="h">Nearest-string match to 50 commands <span class="where">outside</span></div><p>The output is snapped to the closest of 50 Siri-guide commands (2 to 7 words each). This step is why it works as well as it does, and why it is not dictation.</p></div>
+  </div>
+
+  <h3>The numbers, as reported (paper Table 2, 15 participants)</h3>
+  <div class="stat">
+    <div class="t"><div class="v">91.5%</div><div class="l">sitting, quiet, 50 commands, per-user calibrated (&plusmn;2.1)</div></div>
+    <div class="t"><div class="v">86.3%</div><div class="l">simulated 70 dB(A) crowd noise, 25 commands (&plusmn;2.7)</div></div>
+    <div class="t"><div class="v bad">47.6%</div><div class="l">walking a 10 m hallway, 25 commands (&plusmn;3.9)</div></div>
+    <div class="t"><div class="v bad">62%</div><div class="l">open vocabulary, 10 free-form commands, one participant, no calibration (&sect;7.2, exploratory)</div></div>
+  </div>
+  <div class="box bars">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Bar chart of command accuracy by condition and training protocol">
+      <g font-family="IBM Plex Mono" font-size="11" fill="var(--ink2)">
+        <text x="12" y="18" font-weight="600" fill="var(--ink)">Command accuracy, %</text>
+        <text x="420" y="18">per-user calibrated</text><rect x="402" y="10" width="12" height="9" fill="var(--amber)"/>
+        <text x="420" y="34">cross-user (LOSO)</text><rect x="402" y="26" width="12" height="9" fill="var(--blue)"/>
+        <text x="420" y="50">frozen Whisper, no mapper</text><rect x="402" y="42" width="12" height="9" fill="var(--ink3)"/>
+      </g>
+      <g font-family="IBM Plex Mono" font-size="11" fill="var(--ink3)">
+        <line x1="60" y1="60" x2="60" y2="200" stroke="var(--line)"/>
+        <line x1="60" y1="200" x2="380" y2="200" stroke="var(--line)"/>
+        <line x1="60" y1="130" x2="380" y2="130" stroke="var(--line)" stroke-dasharray="3 4"/>
+        <text x="30" y="204">0</text><text x="24" y="134">50</text><text x="18" y="64">100</text>
+      </g>
+      <!-- groups: x0=80,180,280 ; bar w=26 ; scale 1.4 px per % ; base y=200 -->
+      <g>
+        <rect x="80" y="71.9" width="26" height="128.1" fill="var(--amber)"/><rect x="108" y="89.5" width="26" height="110.5" fill="var(--blue)"/><rect x="136" y="126.8" width="26" height="73.2" fill="var(--ink3)"/>
+        <rect x="180" y="79.2" width="26" height="120.8" fill="var(--amber)"/><rect x="208" y="95.9" width="26" height="104.1" fill="var(--blue)"/><rect x="236" y="131.7" width="26" height="68.3" fill="var(--ink3)"/>
+        <rect x="280" y="133.3" width="26" height="66.7" fill="var(--amber)"/><rect x="308" y="145.1" width="26" height="54.9" fill="var(--blue)"/><rect x="336" y="170" width="26" height="30" fill="var(--ink3)"/>
+      </g>
+      <g font-family="IBM Plex Mono" font-size="10.5" fill="var(--ink)" text-anchor="middle">
+        <text x="93" y="67">91.5</text><text x="121" y="85">78.9</text><text x="149" y="122">52.3</text>
+        <text x="193" y="75">86.3</text><text x="221" y="91">74.4</text><text x="249" y="127">48.8</text>
+        <text x="293" y="129">47.6</text><text x="321" y="141">39.2</text><text x="349" y="166">21.4</text>
+      </g>
+      <g font-family="IBM Plex Sans" font-size="12" fill="var(--ink2)" text-anchor="middle">
+        <text x="121" y="220">sitting, quiet</text><text x="221" y="220">crowd noise</text><text x="321" y="220">walking</text>
+      </g>
+    </svg>
+  </div>
+  <p class="small muted">Calibration means recording 5 of the 50 commands aloud and silently; the authors found more than 5 did not help significantly. Walking accuracy drops because footsteps and body motion are vibration too, and the VPU cannot tell them from speech.</p>
+</section>
+
+<!-- ============================ SAFETY ============================ -->
+<section id="safety">
+  <div class="sec-num">Safety &middot; read before building anything that goes in a mouth</div>
+  <h2>What the paper's safety case covers, and what it does not</h2>
+  <p class="lede">This is an accounting of the published evidence, not medical advice and not a green light. The paper is an HCI research prototype; it is not a cleared medical or consumer device.</p>
+  <div class="grid2">
+    <div class="box">
+      <h3>Stated in the paper (&sect;4.1 Safety, &sect;5.1 Apparatus)</h3>
+      <ul class="check">
+        <li><span class="o">+</span><span><b>Material:</b> Formlabs BioMed Clear resin, FDA-registered for tissue and dentin contact (an ISO 10993-tested dental material; Formlabs publishes the certification). Switch cover: BioMed Flex 80A.</span></li>
+        <li><span class="o">+</span><span><b>Sealing:</b> the case is resin-filled, the lid is closed, and the charging-connector seam is resin-sealed. Described as fully sealed and water resistant.</span></li>
+        <li><span class="o">+</span><span><b>Bite-proof:</b> justified by citing MouthIO (the lab's UIST '24 work) where a resin-encapsulated device survived adult bite forces.</span></li>
+        <li><span class="o">+</span><span><b>Charging and power:</b> BQ25180 handles charge control with over-charge and over-discharge protection; the magnetic interface avoids exposed contacts.</span></li>
+        <li><span class="o">+</span><span><b>Study hygiene:</b> isopropyl alcohol and dish detergent between participants; retainer tablets or IPA suggested for owners; remove to eat, use a straw.</span></li>
+        <li><span class="o">+</span><span><b>Study design:</b> IRB-style supervised sessions, about 45 minutes, wired prototype, battery and MCU outside the mouth, wires acting as a swallow tether. No discomfort reported.</span></li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Not validated anywhere in the paper</h3>
+      <ul class="check">
+        <li><span class="x">&minus;</span><span><b>The assembled, battery-containing device worn by a human.</b> The wireless unit with the LIR1040 inside was built and photographed but no participant wore it. The authors chose the wired configuration "to maximize participant safety".</span></li>
+        <li><span class="x">&minus;</span><span><b>Failure conditions:</b> no thermal-runaway, crush, puncture or seal-failure analysis for a lithium cell under bite loads or soaked in saliva.</span></li>
+        <li><span class="x">&minus;</span><span><b>Bite testing of this enclosure:</b> the bite-force claim is inherited from a different device.</span></li>
+        <li><span class="x">&minus;</span><span><b>IP rating:</b> "fully sealed" is a design intent; no ingress test or rating is reported.</span></li>
+        <li><span class="x">&minus;</span><span><b>Sterilization validation:</b> hygiene guidance only; no protocol with data for reuse or sharing.</span></li>
+        <li><span class="x">&minus;</span><span><b>Swallowing or choking risk of the untethered device.</b> Only the wired study version is discussed.</span></li>
+        <li><span class="x">&minus;</span><span><b>Biocompatibility of the finished object</b> (cured resin plus solder, flex polyimide, adhesives, voids): only the raw resin's certification is cited. No cytotoxicity test of an assembled unit.</span></li>
+        <li><span class="x">&minus;</span><span><b>Wear longer than one session.</b> Participants estimated 15 min to 4 h tolerances; nobody wore it for that long.</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout red">
+    <b>Plainly:</b> a home-built wireless InvisiSpeech puts a lithium coin cell, sealed by hand in resin, against the gums for hours. That is exactly the configuration the authors engineered around when testing on people. The published work does not tell you it is safe to do; it tells you the materials were chosen with safety in mind. An independent opinion from a dentist or biomedical engineer, on the finished object and not on the paper, is warranted before any wear.
+  </div>
+</section>
+
+<!-- ============================ C. BUILD GUIDE ============================ -->
+<section id="build">
+  <div class="sec-num">C &middot; Build guide</div>
+  <h2>Assembly, as the video shows it</h2>
+  <p class="lede">The demo video's 1:46 to 2:20 segment is the only published footage of the build. These are the steps it shows, in order, matched to the paper's Figure 5 and &sect;4.2 Assembly. Frames are from the official UIST '26 video (360p source, upscaled), reproduced here for study.</p>
+  <ol class="steps">
+    <li><img src="img/scene-023.jpg" alt="Parts laid out: clear lid with two holes, clear base case with hook strip, coin cell with two leads, flex PCB with NINA module" loading="lazy"><div><h4>Print and cure the brace; lay out the four parts</h4><p>Lid (shallow tray, two holes), base case (deep box with the hook strip growing out of one end), LIR1040 cell, assembled flex board. Printed on a Formlabs Form 3b in BioMed Clear, IPA-washed, UV post-cured. Note the parts are clear, not white as in the render.</p></div></li>
+    <li><img src="img/scene-024.jpg" alt="Soldering battery leads onto the flex board held in a clip" loading="lazy"><div><h4>Flash the bootloader, then solder the cell leads</h4><p>Program via the SWD pads or the USB test points before potting; afterwards there is no access. The cell is wired with a red and a black lead soldered to pads at the end of the board (it is not a tabbed cell reflowed onto the flex).</p></div></li>
+    <li><img src="img/scene-025.jpg" alt="Gloved hand holding the flex board showing the magnetic connector, switch and VPU" loading="lazy"><div><h4>Check the lid-side face</h4><p>Magnetic charging connector (round), latching switch (square, with a black actuator) and the small metal-can VPU sit on the face that goes toward the lid. The cell hangs off its leads.</p></div></li>
+    <li><img src="img/scene-027.jpg" alt="Flex board seated in the lid tray with the NINA module facing up and the cell beside it" loading="lazy"><div><h4>Seat the board in the lid, connector and switch through the holes</h4><p>The NINA module faces up, away from the lid. The paper: "we assembled the flexible PCB onto the case lid, and placed it together with the battery into the base case."</p></div></li>
+    <li><img src="img/scene-028.jpg" alt="Coin cell placed on top of the NINA module inside the tray" loading="lazy"><div><h4>Lay the cell on the module</h4><p>The LIR1040 rests on the NINA's shield can, leads tucked. Nothing else insulates the cell from the module in the footage.</p></div></li>
+    <li><img src="img/scene-026.jpg" alt="Pouring resin from a bottle into the case holding the board" loading="lazy"><div><h4>Fill the base case with resin and close it over the lid stack</h4><p>Liquid BioMed Clear is poured into the base case; the lid-plus-stack goes in. This is the bite-proofing and the main moisture barrier.</p></div></li>
+    <li><img src="img/scene-029.jpg" alt="Applying resin with a tool around the charging connector on the closed device" loading="lazy"><div><h4>Seal around the charging connector</h4><p>Resin is worked around the connector's rim where it meets the lid so the opening is closed (Figure 5c).</p></div></li>
+    <li><img src="img/scene-031.jpg" alt="Injecting flexible resin into the switch opening" loading="lazy"><div><h4>Fill the switch opening with flexible resin</h4><p>BioMed Flex 80A goes into the small hole above the switch so it stays pressable through a soft, sealed membrane (Figure 5d).</p></div></li>
+    <li><img src="img/scene-032.jpg" alt="Device glowing under a UV curing light" loading="lazy"><div><h4>Tack-cure with a UV torch, then full-cure in a chamber</h4><p>Spot cure first so nothing shifts, then a full UV chamber cycle. Finished weight about 4.5 g.</p></div></li>
+  </ol>
+
+  <h3>Bill of materials (paper Appendix A.2, cross-checked)</h3>
+  <div class="scroll-x">
+    <table>
+      <thead><tr><th>Part</th><th>Role</th><th>Package / size</th><th class="num">Retail $</th><th class="num">Wholesale $</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">u-blox NINA-B306</td><td>nRF52840 BLE module, runs the firmware, reads PDM</td><td>15.0 &times; 10.0 &times; 2.23 mm LGA, PCB antenna</td><td class="num">7.30</td><td class="num">5.96</td><td>Mouser, DigiKey, u-blox</td></tr>
+        <tr><td class="mono">Sonion VPU14DB01A</td><td>Contact vibration transducer, PDM out</td><td>13.9 mm&sup3; (about 3.5 &times; 2.65 &times; 1.5 mm, inferred), SMD-6</td><td class="num">3.45</td><td class="num">2.29</td><td>JLCPCB assembly catalog C9900031778; Sonion sales. <b>Not at DigiKey/Mouser.</b></td></tr>
+        <tr><td class="mono">TI TPS71818-33</td><td>3.3 V LDO for MCU and VPU</td><td>WSON-6 (DRV) 2.0 &times; 2.0 mm, or 6-ball WCSP</td><td class="num">1.98</td><td class="num">0.97</td><td>TI, DigiKey, Mouser</td></tr>
+        <tr><td class="mono">TI BQ25180</td><td>Li-ion charger, protection, push-button power latch</td><td>DSBGA-8 (YBG) 1.6 &times; 1.1 mm, ball grid</td><td class="num">2.69</td><td class="num">1.37</td><td>TI, DigiKey, Mouser</td></tr>
+        <tr><td class="mono">LIR1040</td><td>35 mAh 3.7 V Li-ion coin cell</td><td>&Oslash;10 &times; 4.0 mm</td><td class="num">1.20</td><td class="num">0.80</td><td>Specialty cell suppliers</td></tr>
+        <tr><td class="mono">Magnetic charging connector</td><td>Pogo charge contact, no exposed pins</td><td>Not named; about &Oslash;4.5 mm from the diagram</td><td class="num">0.17</td><td class="num">0.17</td><td>LCSC-tier catalogs</td></tr>
+        <tr><td class="mono">Latching switch button</td><td>Momentary input to BQ25180 power latch</td><td>Not named; about 3 mm square tactile</td><td class="num">0.88</td><td class="num">0.53</td><td>Any</td></tr>
+        <tr><td class="mono">Brace, 2 parts</td><td>Enclosure, hook</td><td>BioMed Clear + BioMed Flex 80A, Form 3b</td><td class="num">1.31</td><td class="num">1.31</td><td>Formlabs materials</td></tr>
+        <tr><td class="mono">4-layer flex PCB</td><td>Carrier</td><td>About 20 &times; 12 mm</td><td class="num muted">n/a</td><td class="num muted">n/a</td><td>Not itemized in the paper; see fab notes</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Paper total</td><td class="num">18.98</td><td class="num">13.40</td><td>Firmware tools free</td></tr></tfoot>
+    </table>
+  </div>
+  <p class="small muted">Also on the board but not priced: 0402/0201 passives, a status LED, 5 SWD pads (3.3V, SWD, SCK, GND, RST per the diagram), USB test points, a power test pad. Do not buy the Teensy 4.0, PCMD3810 codec or SPK0641HT4H mic: those were only in the &sect;3 comparison rig.</p>
+
+  <div class="grid2">
+    <div class="box">
+      <h3>Fabrication notes</h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li><b>4-layer flex</b> at about 20 &times; 12 mm with parts on both faces. JLCPCB and PCBWay both quote 4-layer flex plus SMT assembly; expect roughly $150 to $400 for a 5 to 10 piece prototype run once NRE, stencil and the flex premium are in. No Gerbers exist, so there is no quote to get until you lay it out.</li>
+        <li><b>Stencil and reflow, not an iron.</b> The BQ25180 is a 1.6 &times; 1.1 mm ball-grid part; the TPS71818 is a 2 mm leadless WSON or a WCSP; the VPU is a bottom-terminated 6-pad can. All three need paste, a stencil and a reflow profile. The NINA module's LGA pads are the forgiving part. On flex, a stiffener under the module area and a carrier during reflow are standard practice.</li>
+        <li><b>Potting is the structure.</b> The 0.5 mm resin walls alone are not bite-proof; the filled resin is. Pot in stages and keep the switch opening clear until the flexible fill.</li>
+        <li><b>Brace fit.</b> The authors used one size; some participants found it loose, one tight. Taking a dental impression and scaling the hook to your own last molar is your problem to solve; no parametric model is published.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Firmware notes</h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li>Written in <b>C++ on the Arduino core with BLE libraries</b> (paper &sect;4.2). The study rig used an Arduino Nano 33 BLE, which is NINA-B306 based, so the same core targets the bare module. Zephyr / nRF Connect SDK is not what they used.</li>
+        <li>You must implement: PDM capture (nRF52840 PDM peripheral, decimate to about 8 kHz), <b>ADPCM</b> encoding, packetised BLE notification streaming at under 100 packets/s, and the BQ25180 push-button power latch handling over I&sup2;C.</li>
+        <li>The recognizer runs on the <b>phone or laptop</b>: PyTorch, frozen Whisper encoder and decoder, a trained residual mapper, AdamW, and the three-term loss (feature statistics alignment, cosine alignment, Whisper's teacher-forced cross-entropy).</li>
+        <li>Nothing of this is published as code. "Open-source software stack" is a claim in the text with no link.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box" style="margin-top:16px">
+    <h3>Training data you have to record yourself</h3>
+    <p class="small">The residual mapper learns from <b>paired recordings of the same command spoken aloud and then silently by the same person</b>, both captured through the device. The paper's 50 commands come from Apple's Siri guide and are listed in its Appendix A.1 (Figure 8), with the 5 calibration commands highlighted. The recorded corpus is not released. Practically: build the hardware, wear it (see the safety section), record each command aloud and silently several times, train the mapper, then calibrate with the 5 commands. There are no weights to download.</p>
+  </div>
+</section>
+
+<!-- ============================ D. MISSING ============================ -->
+<section id="missing">
+  <div class="sec-num">D &middot; What's missing</div>
+  <h2>What you cannot build today</h2>
+  <ul class="check">
+    <li><span class="x">&minus;</span><span><b>Design files.</b> No schematic, no Gerbers, no STL for the brace, no firmware source. Re-check siplab.org/projects/InvisiSpeech and GitHub for "InvisiSpeech" periodically; UIST '26 was 2 to 5 November 2026 and code sometimes lands weeks later.</span></li>
+    <li><span class="x">&minus;</span><span><b>Sonion VPU14DB01A, the long-pole part.</b> Hobby-unavailable: not at DigiKey or Mouser, listed only in JLCPCB's assembly catalog, and the full electrical and PDM-timing datasheet is behind a Sonion sales relationship. Only a 1-page overview is public. Everything else on the BOM is a normal distributor part.</span></li>
+    <li><span class="x">&minus;</span><span><b>PCB layout and stack-up.</b> The diagram shows placement, not a layout. Four flex layers, impedance of the antenna area, keep-outs for the NINA's PCB antenna and the PDM routing all have to be designed.</span></li>
+    <li><span class="x">&minus;</span><span><b>Firmware.</b> ADPCM, packetising and the power latch have to be written from the description.</span></li>
+    <li><span class="x">&minus;</span><span><b>Training dataset and weights.</b> Not released; per-user by design.</span></li>
+    <li><span class="x">&minus;</span><span><b>Custom dental fit.</b> One-size brace with no parametric model; the hook path on this page is inferred.</span></li>
+    <li><span class="x">&minus;</span><span><b>Unnamed parts.</b> The magnetic connector and the switch have no part numbers in the paper.</span></li>
+    <li><span class="x">&minus;</span><span><b>Any safety validation of the assembled unit.</b> See above.</span></li>
+  </ul>
+</section>
+
+<!-- ============================ PROVENANCE ============================ -->
+<section id="provenance">
+  <div class="sec-num">Provenance</div>
+  <h2>What came from where</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>What the video frames revealed that the paper does not</h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li>The real prototype is <b>clear amber-tinted resin</b>, not the opaque white of the renders; you can see the board through it (scene-006).</li>
+        <li>The lid is a <b>shallow tray</b> and the base a <b>deep box</b>; the board is seated in the lid first with the connector and switch through its holes, then the cell is laid on the NINA module (scene-027, 028).</li>
+        <li>The cell is attached with <b>two wire leads</b>, not reflowed tabs (scene-023, 024).</li>
+        <li>The <b>hook is a thin printed strip</b> of the same resin, about 1.5 mm wide, growing from the distal end of the base case and looping around (scene-007, 023).</li>
+        <li>The VPU is a <b>small metal can</b> roughly 3.5 &times; 2.6 mm; the switch is a square tactile with a round actuator; the connector is a round pogo about 4.5 mm across (scene-025, 009).</li>
+        <li>The <b>NINA end points toward the front of the mouth</b> and the connector and switch sit at the hook end, bottom corner (scene-008, scene-006).</li>
+        <li>The lid-side face carries 5 labelled SWD pads (3.3V, SWD, SCK, GND, RST), the LED (DL2) and a resistor, and the VPU is silkscreened MK3 (scene-009).</li>
+        <li>Sealing is done by hand with a tool around the connector rim and a bottle of flexible resin into the switch hole (scene-029, 031). The UV cure is a handheld torch first (scene-032).</li>
+        <li>The video contains no footage of the wireless device in anyone's mouth; the in-mouth clips are of the clear wired-era brace held near the face (scene-013).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Geometry that had to be inferred</h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li>Flex board outline, about 20 &times; 12 mm, from scaling the diagram against the 15 mm module.</li>
+        <li>All component positions on the board, from the diagram, to about &plusmn;1 mm.</li>
+        <li>VPU14DB01A package dimensions, backed out of the 13.9 mm&sup3; volume and the diagram proportions.</li>
+        <li>Magnetic connector and switch sizes and the lid-hole positions.</li>
+        <li>The thickness budget: lid 1 mm, parts 1.5 to 3.5 mm, flex 0.15, module 2.23, cell 4, floor 0.5 mm, summing to the stated 11 mm.</li>
+        <li>Hook strip path, section and attachment point; it is hidden behind the molars in the fitted render.</li>
+        <li>Battery lead routing and the cell's exact resting position on the module.</li>
+        <li>The teeth and gum in the mouth view are schematic shapes at typical adult sizes, not a scan.</li>
+        <li>Lid rim depth and how far the lid nests into the base.</li>
+      </ul>
+      <h3 style="margin-top:16px">Where the frames and the research notes differ</h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li>The notes describe "QFN" packages for the TI parts; the BQ25180 is in fact a DSBGA ball-grid package and the TPS71818 a WSON or WCSP. Harder to hand-solder, not easier.</li>
+        <li>The notes say the cell is "soldered onto the FPCB"; the video shows it soldered via leads, which matters for how it sits in the case.</li>
+        <li>The notes (and the brief) read the Figure 4c diagram as two boards; it is two faces of one board.</li>
+        <li>The notes say the MCU and battery were outside the mouth during the study; the paper adds that the external MCU was an Arduino Nano 33 BLE, i.e. the same NINA-B306 silicon. Not a contradiction, a sharpening.</li>
+        <li>Nothing in the frames contradicts the BOM, the 22 &times; 14 &times; 11 mm envelope or the accuracy numbers, which appear verbatim in the video (scene-033).</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Frames used</h3>
+  <div class="frames">
+    <figure><img src="img/scene-006.jpg" alt="The finished clear-resin prototype with hook" loading="lazy"><figcaption>scene-006: finished prototype, clear resin, hook strip.</figcaption></figure>
+    <figure><img src="img/scene-007.jpg" alt="Exploded render: lid, board, cell, base case with hook" loading="lazy"><figcaption>scene-007: exploded render, lid to base.</figcaption></figure>
+    <figure><img src="img/scene-008.jpg" alt="Render of the device fitted on the upper teeth" loading="lazy"><figcaption>scene-008: fitted on the upper arch, buccal side.</figcaption></figure>
+    <figure><img src="img/scene-009.jpg" alt="Front and back faces of the flex board" loading="lazy"><figcaption>scene-009: both faces of the flex board.</figcaption></figure>
+    <figure><img src="img/scene-033.jpg" alt="Results table from the paper shown in the video" loading="lazy"><figcaption>scene-033: Table 2 as shown in the video.</figcaption></figure>
+    <figure><img src="img/scene-035.jpg" alt="Video title card with authors and institutions" loading="lazy"><figcaption>scene-035: title card, authors, institutions.</figcaption></figure>
+  </div>
+</section>
+
+<footer>
+  <div class="cite"><p><b>Paper:</b> Y. Jiang, T. Lu, B. U. Demirel, Z. Li, M. Gowda, M. Wessely, C. Holz. "InvisiSpeech: Making Silent Speech Invisible through a Miniature Intraoral Sensor." UIST '26, Detroit. <a href="https://doi.org/10.1145/3830398.3830550">doi:10.1145/3830398.3830550</a>. CC BY-NC-ND 4.0. Project page: <a href="https://siplab.org/projects/InvisiSpeech">siplab.org/projects/InvisiSpeech</a>.</p>
+  <p><b>Datasheets:</b> u-blox NINA-B3 series (UBX-17052099 R15); TI TPS718xx (SBVS) and BQ25180 (SLUSDD); Sonion VPU product overview. <b>Images:</b> frames from the official UIST '26 demo video and one Tom's Hardware screenshot credited to Yijing Jiang / YouTube, reproduced for commentary and study. All 3D geometry on this page is a reconstruction and may differ from the authors' design.</p>
+  <p>Built 2026-11-30 for Meciah. three.js r128. Not affiliated with ETH Z&uuml;rich.</p></div>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  // ---------- theme ----------
+  const root=document.documentElement;
+  const themeBtn=document.getElementById('themeBtn');
+  function curTheme(){const t=root.getAttribute('data-theme'); if(t) return t; return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  themeBtn.addEventListener('click',()=>{root.setAttribute('data-theme',curTheme()==='dark'?'light':'dark'); try{localStorage.setItem('is-theme',root.getAttribute('data-theme'));}catch(e){} });
+  try{const s=localStorage.getItem('is-theme'); if(s) root.setAttribute('data-theme',s);}catch(e){}
+
+  if(!window.THREE){ document.getElementById('viewer').insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:var(--ink2)">The 3D library did not load (offline?). The rest of the page works without it.</div>'); return; }
+
+  // ---------- scene ----------
+  const viewer=document.getElementById('viewer');
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  viewer.insertBefore(renderer.domElement, viewer.firstChild);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(32,1,0.5,2000);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x665544,0.75));
+  const key=new THREE.DirectionalLight(0xffffff,0.9); key.position.set(40,60,50); scene.add(key);
+  const fill=new THREE.DirectionalLight(0xffffff,0.35); fill.position.set(-50,20,-30); scene.add(fill);
+  scene.add(new THREE.AmbientLight(0xffffff,0.25));
+
+  // ---------- materials ----------
+  const M={
+    clear: new THREE.MeshPhysicalMaterial({color:0xe8dcc0,transparent:true,opacity:0.32,roughness:0.25,metalness:0,side:THREE.DoubleSide,depthWrite:false}),
+    clearInf: new THREE.MeshPhysicalMaterial({color:0xe3b6da,transparent:true,opacity:0.45,roughness:0.3,side:THREE.DoubleSide,depthWrite:false}),
+    flex: new THREE.MeshStandardMaterial({color:0xd1812a,roughness:0.55,metalness:0.1}),
+    ninaPcb: new THREE.MeshStandardMaterial({color:0x2f7f3f,roughness:0.6}),
+    shield: new THREE.MeshStandardMaterial({color:0xcfd3d6,roughness:0.35,metalness:0.8}),
+    black: new THREE.MeshStandardMaterial({color:0x1b1b1b,roughness:0.5}),
+    gold: new THREE.MeshStandardMaterial({color:0xd9b14a,roughness:0.35,metalness:0.75}),
+    pad: new THREE.MeshStandardMaterial({color:0xe7c25a,roughness:0.4,metalness:0.7}),
+    vpu: new THREE.MeshStandardMaterial({color:0xb8bcc0,roughness:0.3,metalness:0.85}),
+    led: new THREE.MeshStandardMaterial({color:0xffe28a,emissive:0x5a4300,roughness:0.4}),
+    wireR: new THREE.MeshStandardMaterial({color:0xc8322b,roughness:0.6}),
+    wireK: new THREE.MeshStandardMaterial({color:0x222222,roughness:0.6}),
+    tooth: new THREE.MeshStandardMaterial({color:0xf2eee6,roughness:0.55}),
+    gum: new THREE.MeshStandardMaterial({color:0xd9958f,roughness:0.8}),
+    penny: new THREE.MeshStandardMaterial({color:0xb87333,roughness:0.4,metalness:0.7}),
+    flexCover: new THREE.MeshPhysicalMaterial({color:0xf4f0e2,transparent:true,opacity:0.7,roughness:0.6,depthWrite:false}),
+    hook: new THREE.MeshPhysicalMaterial({color:0xe8dcc0,transparent:true,opacity:0.55,roughness:0.3,side:THREE.DoubleSide})
+  };
+  const edgeDoc=new THREE.LineBasicMaterial({color:0x1f5f35,transparent:true,opacity:0.7});
+  const edgeVid=new THREE.LineBasicMaterial({color:0x2a5aa8,transparent:true,opacity:0.6});
+  const edgeInf=new THREE.LineDashedMaterial({color:0xc43fae,dashSize:0.6,gapSize:0.4,transparent:true,opacity:0.95});
+  function edges(geom,src){
+    const e=new THREE.EdgesGeometry(geom,20);
+    const l=new THREE.LineSegments(e, src==='inf'?edgeInf: src==='vid'?edgeVid:edgeDoc);
+    if(src==='inf') l.computeLineDistances();
+    l.raycast=function(){};
+    return l;
+  }
+
+  // ---------- parts registry ----------
+  const parts=[]; const pickables=[];
+  function addPart(def){
+    // def: {num,id,name,src,dims,note,group,home:Vector3,explode:Vector3,anchor?:Vector3}
+    def.group.position.copy(def.home);
+    def.group.userData.part=def;
+    def.group.traverse(o=>{ if(o.isMesh){ o.userData.part=def; pickables.push(o);} });
+    scene.add(def.group); parts.push(def); return def;
+  }
+  function box(w,h,d,mat,src,x,y,z){const g=new THREE.BoxGeometry(w,h,d); const m=new THREE.Mesh(g,mat); m.position.set(x||0,y||0,z||0); const grp=new THREE.Group(); grp.add(m); if(src){const e=edges(g,src); e.position.copy(m.position); grp.add(e);} return grp;}
+  function cyl(r,h,mat,src,x,y,z,seg){const g=new THREE.CylinderGeometry(r,r,h,seg||40); g.rotateX(Math.PI/2); const m=new THREE.Mesh(g,mat); m.position.set(x||0,y||0,z||0); const grp=new THREE.Group(); grp.add(m); if(src){const e=edges(g,src); e.position.copy(m.position); grp.add(e);} return grp;}
+  function roundedRect(w,h,r){const s=new THREE.Shape(); const x=-w/2,y=-h/2; s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.absarc(x+w-r,y+r,r,-Math.PI/2,0,false); s.lineTo(x+w,y+h-r); s.absarc(x+w-r,y+h-r,r,0,Math.PI/2,false); s.lineTo(x+r,y+h); s.absarc(x+r,y+h-r,r,Math.PI/2,Math.PI,false); s.lineTo(x,y+r); s.absarc(x+r,y+r,r,Math.PI,Math.PI*1.5,false); return s;}
+
+  // Geometry constants (mm). X = along the arch (+X distal, toward the hook). Y = up (gum). Z = toward cheek (lid side).
+  const DEV={L:22,H:14,T:11,wall:0.5};
+  const zFloorOut=-5.5, zLidOut=5.5, lidThk=1.0, zLidIn=zLidOut-lidThk; // base case spans -5.5..4.5 ; lid 4.5..5.5
+  const flexZ=1.925, flexT=0.15, BRD={L:20,H:12};
+
+  // 1 Lid (tray with two holes)
+  {
+    const grp=new THREE.Group();
+    const shape=roundedRect(DEV.L,DEV.H,2.0);
+    const hole1=new THREE.Path(); hole1.absarc(6.5,-3.0,2.3,0,Math.PI*2,true); shape.holes.push(hole1);
+    const hole2=new THREE.Path(); hole2.absarc(6.5,3.5,1.2,0,Math.PI*2,true); shape.holes.push(hole2);
+    const g=new THREE.ExtrudeGeometry(shape,{depth:lidThk,bevelEnabled:false}); g.translate(0,0,zLidIn);
+    const m=new THREE.Mesh(g,M.clear); grp.add(m); const e=edges(g,'vid'); grp.add(e);
+    // rim lip nesting into base (inferred)
+    const lipShape=roundedRect(DEV.L-1.2,DEV.H-1.2,1.5); const lipHole=roundedRect(DEV.L-2.2,DEV.H-2.2,1.2); lipShape.holes.push(lipHole);
+    const lg=new THREE.ExtrudeGeometry(lipShape,{depth:1.2,bevelEnabled:false}); lg.translate(0,0,zLidIn-1.2);
+    const lm=new THREE.Mesh(lg,M.clearInf); grp.add(lm); grp.add(edges(lg,'inf'));
+    // flexible resin plug over the switch opening
+    const plug=cyl(1.15,lidThk,M.flexCover,'vid',6.5,3.5,zLidIn+lidThk/2); grp.add(plug);
+    addPart({num:1,id:'lid',name:'Case lid, BioMed Clear',src:'vid',dims:'22 x 14 x ~1 mm plate; openings about O4.6 (charger) and O2.4 (switch)',note:'Two-part brace lid (paper s4.2). Tray form, two round openings and clear material from video frames scene-007 / scene-023. Hole positions and the nesting lip (dashed) are inferred. Switch opening is filled with BioMed Flex 80A so it stays pressable.',group:grp,home:new THREE.Vector3(0,0,0),explode:new THREE.Vector3(0,0,13),anchor:new THREE.Vector3(-6,4,zLidOut)});
+  }
+
+  // 2 Flex board + components (one group)
+  {
+    const grp=new THREE.Group();
+    const bg=new THREE.BoxGeometry(BRD.L,BRD.H,flexT); const bm=new THREE.Mesh(bg,M.flex); grp.add(bm); grp.add(edges(bg,'inf'));
+    const zB=flexT/2, zF=-flexT/2; // lid-side face at +, inner face at -
+    // lid-side (back) face parts
+    const conn=cyl(2.25,3.4,M.black,'inf',6.5,-3.0,zB+1.7); grp.add(conn);
+    const connRing=cyl(1.1,3.5,M.shield,null,6.5,-3.0,zB+1.75,24); grp.add(connRing);
+    const sw=box(3.0,3.0,1.4,M.shield,'inf',6.5,3.5,zB+0.7); grp.add(sw);
+    const swCap=cyl(0.7,0.5,M.black,null,6.5,3.5,zB+1.65,20); grp.add(swCap);
+    const vpu=box(3.5,2.65,1.5,M.vpu,'inf',0.5,0.5,zB+0.75); grp.add(vpu);
+    // SWD pads (5) + LED + R
+    const padPos=[[-7.5,3.2],[-5.3,3.2],[-7.5,1.0],[-7.5,-1.2],[-5.3,-1.2]];
+    padPos.forEach(p=>{grp.add(cyl(0.6,0.05,M.pad,null,p[0],p[1],zB+0.03,20));});
+    grp.add(box(1.0,0.6,0.5,M.led,'vid',-6.5,-4.6,zB+0.25));
+    grp.add(box(1.0,0.5,0.4,M.black,null,-4.5,-4.6,zB+0.2));
+    // inner (front) face parts
+    const nina=new THREE.Group();
+    const npcb=new THREE.BoxGeometry(15,10,0.9); const npm=new THREE.Mesh(npcb,M.ninaPcb); npm.position.set(0,0,-0.45); nina.add(npm);
+    const nsh=new THREE.BoxGeometry(11.2,9.4,1.33); const nsm=new THREE.Mesh(nsh,M.shield); nsm.position.set(-1.6,0,-0.9-0.665); nina.add(nsm);
+    const nbox=new THREE.BoxGeometry(15,10,2.23); const ne=edges(nbox,'doc'); ne.position.set(0,0,-1.115); nina.add(ne);
+    nina.position.set(-2.0,0,zF); grp.add(nina);
+    const tps=box(2.0,2.0,0.75,M.black,'doc',8.3,3.6,zF-0.375); grp.add(tps);     // TPS71818 WSON-6
+    const bq=box(1.6,1.1,0.5,M.black,'doc',8.3,1.2,zF-0.25); grp.add(bq);         // BQ25180 DSBGA-8
+    [[8.3,-0.6],[8.3,-1.8],[6.2,-4.6],[7.6,-4.6]].forEach(p=>grp.add(box(1.0,0.5,0.45,M.black,null,p[0],p[1],zF-0.22)));
+    [[8.6,-3.4],[8.6,-4.8]].forEach(p=>grp.add(cyl(0.55,0.05,M.pad,null,p[0],p[1],zF-0.03,20)));
+    addPart({num:2,id:'flex',name:'4-layer flex PCB, both faces populated',src:'vid',dims:'about 20 x 12 x 0.15 mm (outline scaled off the diagram; dashed because it is not stated)',note:'Lid-side face: magnetic charging connector, latching switch, VPU14DB01A, 5 SWD pads, LED, resistor. Inner face: NINA-B306, TPS71818-33, BQ25180, passives, test pads. Placement from paper Fig. 4c and video scene-009; the NINA end points to the front of the mouth, the connector end to the hook (scene-006, scene-008).',group:grp,home:new THREE.Vector3(0,0,flexZ),explode:new THREE.Vector3(0,0,5),anchor:new THREE.Vector3(-9.5,5.5,flexZ)});
+    // sub-parts for identify (share the group but carry own definitions)
+    const sub=(mesh,def)=>{mesh.traverse(o=>{ if(o.isMesh) o.userData.part=def; }); def.group=grp; def.sub=true; parts.push(def);};
+    sub(nina,{num:3,id:'nina',name:'u-blox NINA-B306 BLE module (nRF52840)',src:'doc',dims:'15.0 x 10.0 x 2.23 mm LGA, 53 pads, internal PCB antenna (u-blox NINA-B3 datasheet R15, Fig. 14)',note:'Runs the firmware: PDM capture, ADPCM, BLE streaming. Shield-can split and antenna area are drawn schematically. Position on the board from scene-009.'});
+    sub(conn,{num:4,id:'conn',name:'Magnetic charging connector',src:'inf',dims:'about O4.5 x 3.4 mm, part not named in the paper',note:'Round pogo-style magnetic contact that pokes through the lid; resin is worked around its rim to seal (Fig. 5c). Diameter scaled off the diagram.'});
+    sub(sw,{num:5,id:'sw',name:'Latching switch button',src:'inf',dims:'about 3 x 3 x 1.4 mm tactile, part not named',note:'Momentary button into the BQ25180 push-button power latch, so no mechanical latching switch is needed. Covered by a flexible resin plug.'});
+    sub(vpu,{num:6,id:'vpu',name:'Sonion VPU14DB01A voice pick-up unit',src:'inf',dims:'13.9 mm3 stated; drawn 3.5 x 2.65 x 1.5 mm (backed out of the volume and diagram proportions); SMD-6',note:'Contact / bone-conduction transducer with PDM output. Not a microphone. The sensing element of the whole device. Full datasheet NDA-gated; this is the hardest part to source.'});
+    sub(tps,{num:7,id:'tps',name:'TI TPS71818-33 LDO',src:'doc',dims:'WSON-6 (DRV) 2.0 x 2.0 x 0.75 mm, or 6-ball WCSP (TI datasheet)',note:'3.3 V rail for MCU and VPU. Labelled IC6 on the board silkscreen in scene-009.'});
+    sub(bq,{num:8,id:'bq',name:'TI BQ25180 charger / power manager',src:'doc',dims:'DSBGA-8 (YBG) 1.6 x 1.1 x 0.5 mm, 0.5 mm ball pitch (TI datasheet)',note:'Charge control, over/under-voltage protection, push-button power latch over I2C. A ball-grid part: needs stencil and reflow.'});
+  }
+
+  // 9 Battery LIR1040 + leads
+  {
+    const grp=new THREE.Group();
+    const cg=new THREE.CylinderGeometry(5,5,4,48); cg.rotateX(Math.PI/2); const cm=new THREE.Mesh(cg,M.gold); grp.add(cm); grp.add(edges(cg,'doc'));
+    const rim=new THREE.CylinderGeometry(5.02,5.02,3.2,48); rim.rotateX(Math.PI/2); const rm=new THREE.Mesh(rim,M.shield); grp.add(rm);
+    // leads (inferred): from cell edge to pads at the distal end of the board
+    const mk=(pts,mat)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))); const tg=new THREE.TubeGeometry(c,16,0.25,8,false); const t=new THREE.Mesh(tg,mat); grp.add(t); const e=edges(tg,'inf'); grp.add(e); e.visible=false;};
+    mk([[4.8,-1.5,0],[7.5,-2.6,1.5],[9.6,-3.4,4.2]],M.wireR);
+    mk([[4.6,-3.0,-0.5],[7.8,-4.2,1.2],[9.6,-4.8,4.2]],M.wireK);
+    addPart({num:9,id:'batt',name:'LIR1040 Li-ion coin cell, 35 mAh, 3.7 V',src:'doc',dims:'O10 x 4.0 mm (standard LIR1040 envelope)',note:'Rests on the NINA shield can; wired with a red and black lead soldered to the board (scene-023, 024). Leads and exact resting position are inferred. About 2 h of streaming at 17 mA.',group:grp,home:new THREE.Vector3(-1.0,0,flexZ-flexT/2-2.23-2.05),explode:new THREE.Vector3(0,0,-3),anchor:new THREE.Vector3(-6,0,-2.5)});
+  }
+
+  // 10 Base case + 11 hook
+  {
+    const grp=new THREE.Group();
+    const w=DEV.wall, L=DEV.L, H=DEV.H, depth=zLidIn-zFloorOut; // 10
+    const zc=(zFloorOut+zLidIn)/2;
+    const floor=box(L,H,w,M.clear,null,0,0,zFloorOut+w/2); grp.add(floor);
+    grp.add(box(L,w,depth,M.clear,null,0,H/2-w/2,zc)); grp.add(box(L,w,depth,M.clear,null,0,-H/2+w/2,zc));
+    grp.add(box(w,H,depth,M.clear,null,L/2-w/2,0,zc)); grp.add(box(w,H,depth,M.clear,null,-L/2+w/2,0,zc));
+    const og=new THREE.BoxGeometry(L,H,depth); const oe=edges(og,'doc'); oe.position.set(0,0,zc); grp.add(oe);
+    addPart({num:10,id:'base',name:'Base case, BioMed Clear',src:'doc',dims:'22 x 14 x 11 mm overall device, 0.5 mm walls (paper s4.2); drawn as a 10 mm deep open box under a 1 mm lid',note:'Filled with resin after the board and cell go in (Fig. 5b). The floor sits against the buccal surface of the upper premolars / first molar. Depth split between lid and base is inferred.',group:grp,home:new THREE.Vector3(0,0,0),explode:new THREE.Vector3(0,0,-9),anchor:new THREE.Vector3(10,-6,zFloorOut)});
+    // hook strip (inferred path) attached to the base case distal end
+    const hg=new THREE.Group();
+    const pts=[[10.9,1.5,-2.5],[14,1.5,-3.6],[18.5,1.5,-4.6],[22.5,1.5,-7.5],[23,1.5,-12],[20.5,1.5,-15.5],[17.5,1.5,-16.5]].map(p=>new THREE.Vector3(...p));
+    const curve=new THREE.CatmullRomCurve3(pts); curve.curveType='centripetal';
+    // flat strip: extrude a 1.6 x 1.0 rectangle along the curve
+    const strip=new THREE.Shape(); strip.moveTo(-0.8,-0.5); strip.lineTo(0.8,-0.5); strip.lineTo(0.8,0.5); strip.lineTo(-0.8,0.5); strip.closePath();
+    const sg=new THREE.ExtrudeGeometry(strip,{steps:60,bevelEnabled:false,extrudePath:curve});
+    const sm=new THREE.Mesh(sg,M.hook); hg.add(sm); const he=edges(new THREE.TubeGeometry(curve,40,0.75,6,false),'inf'); hg.add(he);
+    addPart({num:11,id:'hook',name:'Hook strip around the last molar',src:'inf',dims:'about 1.6 x 1.0 mm section, ~12 mm reach, path inferred',note:'"A curved hook-like structure wraps around the back molar" (paper s4.1). Video shows a thin printed strip of the same clear resin growing from the base case (scene-007, scene-023). Where it attaches and how far it wraps is not visible in the fitted render, so the path is a guess sized to an adult second molar.',group:hg,home:new THREE.Vector3(0,0,0),explode:new THREE.Vector3(0,0,-9),anchor:new THREE.Vector3(22,1.5,-8)});
+  }
+
+  // Teeth (schematic) and gum, mouth view only
+  const teethGrp=new THREE.Group();
+  {
+    // upper arch segment along X; crowns from y=-7 (occlusal) to y=0 (gum line); teeth sit at z from -6 to -16 (buccal face at z=-6)
+    const teeth=[{x:-19.5,w:6.5,d:8.5,name:'canine'},{x:-12.5,w:7,d:9,name:'1st premolar'},{x:-5.5,w:7,d:9,name:'2nd premolar'},{x:3.5,w:10.5,d:11,name:'1st molar'},{x:14.5,w:10,d:10.5,name:'2nd molar'}];
+    teeth.forEach(t=>{
+      const s=roundedRect(t.w-0.6,t.d,2.2); const g=new THREE.ExtrudeGeometry(s,{depth:7,bevelEnabled:true,bevelThickness:0.6,bevelSize:0.5,bevelSegments:3});
+      g.rotateX(Math.PI/2); // extrude along -Y now (shape in XZ)
+      const m=new THREE.Mesh(g,M.tooth); m.position.set(t.x,0,-6-t.d/2); teethGrp.add(m);
+      m.userData.part={num:0,id:'tooth',name:'Schematic tooth: '+t.name,src:'inf',dims:'typical adult upper crown sizes, not a scan',note:'Drawn only to show where the device sits: upper arch, buccal side, premolar to first molar region. Shape is schematic.'};
+      pickables.push(m);
+    });
+    const gumG=new THREE.BoxGeometry(50,8,12); const gum=new THREE.Mesh(gumG,M.gum); gum.position.set(-2,4,-12); teethGrp.add(gum);
+    gum.userData.part={num:0,id:'gum',name:'Schematic gum / alveolar ridge',src:'inf',dims:'',note:'Placeholder volume so the vestibule (cheek pocket) reads correctly. The device body sits in that pocket above the gum line.'}; pickables.push(gum);
+    teethGrp.visible=false; scene.add(teethGrp);
+  }
+  // Penny, scale view only
+  const pennyGrp=new THREE.Group();
+  {
+    const g=new THREE.CylinderGeometry(9.525,9.525,1.52,64); const m=new THREE.Mesh(g,M.penny); pennyGrp.add(m); const e=edges(g,'doc'); pennyGrp.add(e); const rimG=new THREE.TorusGeometry(8.9,0.35,8,64); rimG.rotateX(Math.PI/2); const rim=new THREE.Mesh(rimG,new THREE.MeshStandardMaterial({color:0xd98f4a,roughness:0.35,metalness:0.7})); rim.position.y=0.76; rim.raycast=function(){}; pennyGrp.add(rim);
+    m.userData.part={num:0,id:'penny',name:'US one-cent coin, for scale',src:'doc',dims:'O19.05 x 1.52 mm (US Mint)',note:'The whole device is 22 x 14 x 11 mm: just longer than a penny is wide, and seven pennies thick.'}; pickables.push(m);
+    pennyGrp.position.set(-24,-6.9,0); pennyGrp.visible=false; scene.add(pennyGrp);
+    // ground plane for scale view
+    const pg=new THREE.PlaneGeometry(90,60); const pm=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({color:0xcfc8bb,roughness:1,transparent:true,opacity:0.5})); pm.rotation.x=-Math.PI/2; pm.position.set(-8,-7.65,0); pm.raycast=function(){}; pennyGrp.add(pm); pm.position.sub(pennyGrp.position);
+  }
+
+  // ---------- views ----------
+  const VIEWS={
+    assembled:{dir:[0.62,0.42,0.66],dist:66,target:[0,0,0],explode:0,teeth:false,penny:false,hide:[],label:'Assembled'},
+    exploded:{dir:[0.62,0.42,0.66],dist:105,target:[0,0,0],explode:1,teeth:false,penny:false,hide:[],label:'Exploded, numbered'},
+    mouth:{dir:[-0.55,-0.42,0.72],dist:115,target:[0,-2,-5],explode:0,teeth:true,penny:false,hide:[],label:'On the upper teeth, buccal side'},
+    lid:{dir:[0.12,0.35,0.93],dist:52,target:[0,0,2],explode:0,teeth:false,penny:false,hide:['lid','base','hook'],label:'Lid-side face (case hidden)'},
+    front:{dir:[-0.25,0.35,-0.9],dist:52,target:[0,0,1],explode:0,teeth:false,penny:false,hide:['lid','base','hook','batt'],label:'Inner face (case and cell hidden)'},
+    scale:{dir:[0.05,0.85,0.55],dist:110,target:[-10,-4,0],explode:0,teeth:false,penny:true,hide:[],label:'Scale against a US penny'}
+  };
+  let camTarget=new THREE.Vector3(), camPosGoal=new THREE.Vector3(), targetGoal=new THREE.Vector3();
+  let explodeK=0, explodeGoal=0, curView='assembled';
+  // orbit state (spherical about target)
+  const sph={theta:0,phi:1.1,r:66}; const sphGoal={theta:0,phi:1.1,r:66};
+  function dirToSph(d){const v=new THREE.Vector3(...d).normalize(); return {theta:Math.atan2(v.x,v.z),phi:Math.acos(Math.max(-1,Math.min(1,v.y)))};}
+  function setView(name,instant){
+    const v=VIEWS[name]; if(!v) return; curView=name;
+    const s=dirToSph(v.dir); sphGoal.theta=s.theta; sphGoal.phi=s.phi; sphGoal.r=v.dist; targetGoal.set(...v.target); explodeGoal=v.explode;
+    teethGrp.visible=v.teeth; pennyGrp.visible=v.penny;
+    parts.forEach(p=>{ if(p.sub) return; p.group.visible=!v.hide.includes(p.id); });
+    document.getElementById('hudView').textContent=v.label;
+    document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===name?'true':'false'));
+    if(instant){Object.assign(sph,sphGoal); camTarget.copy(targetGoal); explodeK=explodeGoal;}
+    hideCard();
+  }
+  document.querySelectorAll('#views button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+  window.setView=setView; window.__parts=parts; window.__scene=scene;
+
+  // ---------- pointer controller (orbit / pinch zoom / two-finger pan / tap) ----------
+  const el=renderer.domElement; const ptrs=new Map(); let lastMid=null,lastDist=0,moved=0,downPos=null;
+  el.addEventListener('pointerdown',e=>{ el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0; downPos={x:e.clientX,y:e.clientY}; if(ptrs.size===2){const a=[...ptrs.values()]; lastMid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}; lastDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);} });
+  el.addEventListener('pointermove',e=>{
+    if(!ptrs.has(e.pointerId)) return; const prev=ptrs.get(e.pointerId); const dx=e.clientX-prev.x, dy=e.clientY-prev.y; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved+=Math.abs(dx)+Math.abs(dy);
+    if(ptrs.size===1){ sphGoal.theta-=dx*0.008; sphGoal.phi=Math.max(0.05,Math.min(Math.PI-0.05,sphGoal.phi-dy*0.008)); sph.theta=sphGoal.theta; sph.phi=sphGoal.phi; }
+    else if(ptrs.size===2){ const a=[...ptrs.values()]; const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}; const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); if(lastDist>0){ sphGoal.r=Math.max(15,Math.min(400,sphGoal.r*(lastDist/d))); sph.r=sphGoal.r; } if(lastMid){ pan(mid.x-lastMid.x, mid.y-lastMid.y); } lastMid=mid; lastDist=d; }
+  });
+  function endPtr(e){ if(ptrs.has(e.pointerId)){ ptrs.delete(e.pointerId); } if(ptrs.size<2){lastMid=null;lastDist=0;} if(ptrs.size===0 && downPos && moved<6 && e.type==='pointerup'){ pick(e.clientX,e.clientY); } if(ptrs.size===0) downPos=null; }
+  el.addEventListener('pointerup',endPtr); el.addEventListener('pointercancel',endPtr); el.addEventListener('pointerleave',endPtr);
+  el.addEventListener('wheel',e=>{ e.preventDefault(); const f=Math.exp(e.deltaY*0.0015); sphGoal.r=Math.max(15,Math.min(400,sphGoal.r*f)); },{passive:false});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  function pan(dx,dy){ const rect=el.getBoundingClientRect(); const scale=2*Math.tan(camera.fov*Math.PI/360)*sph.r/rect.height; const right=new THREE.Vector3(), up=new THREE.Vector3(); camera.matrixWorld.extractBasis(right,up,new THREE.Vector3()); targetGoal.addScaledVector(right,-dx*scale).addScaledVector(up,dy*scale); camTarget.copy(targetGoal); }
+
+  // ---------- picking ----------
+  const ray=new THREE.Raycaster(); const card=document.getElementById('card');
+  function pick(cx,cy){ const r=el.getBoundingClientRect(); const v=new THREE.Vector2(((cx-r.left)/r.width)*2-1, -((cy-r.top)/r.height)*2+1); ray.setFromCamera(v,camera); const hits=ray.intersectObjects(pickables.filter(o=>{let p=o; while(p){ if(p.visible===false) return false; p=p.parent;} return true;}),false); if(hits.length){ showCard(hits[0].object.userData.part); } else hideCard(); }
+  function showCard(p){ if(!p) return; const tag=p.src==='doc'?'<span class="tag doc">paper / datasheet</span>':p.src==='vid'?'<span class="tag vid">video derived</span>':'<span class="tag inf">inferred</span>'; document.getElementById('cardT').innerHTML=(p.num?'<span class="mono">'+p.num+'</span> ':'')+p.name+' '+tag; document.getElementById('cardD').textContent=p.dims||''; document.getElementById('cardN').textContent=p.note||''; card.classList.add('on'); }
+  function hideCard(){ card.classList.remove('on'); }
+  window.showPart=id=>{const p=parts.find(q=>q.id===id); if(p) showCard(p);};
+
+  // ---------- parts list ----------
+  const list=document.getElementById('partsList');
+  parts.slice().sort((a,b)=>a.num-b.num).forEach(p=>{ const li=document.createElement('li'); li.innerHTML='<span class="num '+p.src+'">'+p.num+'</span><div><div>'+p.name+'</div><div class="d">'+p.dims+'</div></div>'; li.addEventListener('click',()=>{ if(curView!=='exploded') setView('exploded'); showCard(p); }); list.appendChild(li); });
+
+  // ---------- labels ----------
+  const labels=document.getElementById('labels'); const lblEls=[];
+  parts.filter(p=>!p.sub).forEach(p=>{ const d=document.createElement('div'); d.className='lbl '+p.src; d.textContent=p.num; d.title=p.name; d.addEventListener('click',ev=>{ev.stopPropagation(); showCard(p);}); labels.appendChild(d); lblEls.push({p,d}); });
+  const subAnchors={nina:new THREE.Vector3(-2,0,flexZ-1.3),conn:new THREE.Vector3(6.5,-3,flexZ+3.5),sw:new THREE.Vector3(6.5,3.5,flexZ+1.6),vpu:new THREE.Vector3(0.5,0.5,flexZ+1.6),tps:new THREE.Vector3(8.3,3.6,flexZ-0.5),bq:new THREE.Vector3(8.3,1.2,flexZ-0.4)};
+  parts.filter(p=>p.sub).forEach(p=>{ const d=document.createElement('div'); d.className='lbl '+p.src; d.textContent=p.num; d.title=p.name; d.addEventListener('click',ev=>{ev.stopPropagation(); showCard(p);}); labels.appendChild(d); lblEls.push({p,d,sub:true}); });
+
+  // ---------- resize / render ----------
+  function resize(){ const w=viewer.clientWidth, h=viewer.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(viewer); resize();
+  const tmp=new THREE.Vector3();
+  function frame(){
+    // ease
+    sph.theta+=(sphGoal.theta-sph.theta)*0.12; sph.phi+=(sphGoal.phi-sph.phi)*0.12; sph.r+=(sphGoal.r-sph.r)*0.12; camTarget.lerp(targetGoal,0.12); explodeK+=(explodeGoal-explodeK)*0.1;
+    const sp=Math.sin(sph.phi); camera.position.set(camTarget.x+sph.r*sp*Math.sin(sph.theta), camTarget.y+sph.r*Math.cos(sph.phi), camTarget.z+sph.r*sp*Math.cos(sph.theta)); camera.lookAt(camTarget);
+    parts.forEach(p=>{ if(p.sub) return; p.group.position.copy(p.home).addScaledVector(p.explode,explodeK); });
+    renderer.render(scene,camera);
+    // labels
+    const r=el.getBoundingClientRect(); const showLbl=curView==='exploded' && explodeK>0.6;
+    lblEls.forEach(o=>{ const p=o.p; let vis=showLbl; const grpVisible=p.group.visible; if(!grpVisible) vis=false; if(!vis){o.d.style.display='none';return;} let a; if(o.sub){ a=tmp.copy(subAnchors[p.id]); a.z+=p.group.position.z-flexZ; } else { a=tmp.copy(p.anchor||new THREE.Vector3()).add(p.group.position).sub(p.home); } a.project(camera); if(a.z>1){o.d.style.display='none';return;} o.d.style.display='flex'; o.d.style.left=((a.x+1)/2*r.width)+'px'; o.d.style.top=((1-a.y)/2*r.height)+'px'; });
+    requestAnimationFrame(frame);
+  }
+  setView('assembled',true); frame();
+  window.__ready=true;
+})();
+</script>
+</body>
+</html>
