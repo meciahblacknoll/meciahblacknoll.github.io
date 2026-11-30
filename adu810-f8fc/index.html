@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two-Bed ADU 810</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M4 16 16 5l12 11v12H4z%27 fill=%27%232f6b57%27/%3E%3C/svg%3E">
+<meta name="description" content="Interactive finished-house and stage-by-stage build model of That ADU Guy's 810 sf two-bed / two-bath ADU (plan set "Model 779 ADU"), with takeoffs, his 2023 costs, the 2024 Shopping Guide fixtures, all five plan sheets, and Oklahoma City notes.">
+<style>
+:root{
+  --bg:#f3f0ea; --panel:#ffffff; --ink:#1d1a16; --ink2:#5d564c; --line:#e3ddd2;
+  --accent:#b5651d; --accent2:#2f6b57; --warn:#9a3d12; --warnbg:#fbeee6; --chip:#efe9df;
+  --ghost:#8fb3c9; --inferred:#d08a2a; --shadow:0 10px 30px rgba(40,30,10,.12);
+  --sky:#eef0f3;
+}
+:root:not([data-theme="light"]){ @media (prefers-color-scheme: dark){
+  --bg:#17181b; --panel:#202226; --ink:#ece7df; --ink2:#a9a197; --line:#33363c;
+  --accent:#e0914a; --accent2:#6fb79c; --warn:#f0a070; --warnbg:#3a2418; --chip:#2b2d33;
+  --shadow:0 10px 30px rgba(0,0,0,.45); --sky:#1b1d22;
+}}
+:root[data-theme="dark"]{
+  --bg:#17181b; --panel:#202226; --ink:#ece7df; --ink2:#a9a197; --line:#33363c;
+  --accent:#e0914a; --accent2:#6fb79c; --warn:#f0a070; --warnbg:#3a2418; --chip:#2b2d33;
+  --shadow:0 10px 30px rgba(0,0,0,.45); --sky:#1b1d22;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;min-height:100dvh;overflow-x:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header>div:first-child{min-width:0;flex:1 1 180px}
+header h1{font-size:18px;margin:0;letter-spacing:.2px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:0 0 0}
+@media (max-width:600px){header>div:first-child{flex-basis:100%}}
+.seg{display:flex;gap:2px;background:var(--chip);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--ink2);padding:7px 11px;border-radius:8px;font-size:13px;font-weight:600;min-height:36px}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.icon{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;width:38px;height:38px;font-size:17px}
+#stage{position:relative;height:56dvh;min-height:300px;background:var(--sky)}
+#c{width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#hud button,#hud .pill{pointer-events:auto;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;min-height:34px}
+#hud button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#pick{position:absolute;left:12px;top:12px;max-width:min(78vw,320px);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:var(--shadow);display:none}
+#pick b{display:block;font-size:14px}
+#pick .src{color:var(--ink2);font-size:12px;margin-top:3px}
+#pick .inf{color:var(--inferred);font-weight:600}
+#pick .x{position:absolute;right:6px;top:4px;border:0;background:transparent;color:var(--ink2);font-size:16px;padding:4px 8px}
+#legend{position:absolute;right:12px;top:12px;font-size:11.5px;color:var(--ink2);background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 9px;line-height:1.35}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#panel{flex:1;background:var(--panel);border-top:1px solid var(--line);padding:0 16px 40px;max-width:100%}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:none;position:sticky;top:59px;background:var(--panel);z-index:4}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:var(--ink2);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;min-height:38px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab{display:none}.tab.on{display:block}
+h2{font-size:17px;margin:14px 0 6px}
+h3{font-size:14.5px;margin:14px 0 4px;color:var(--ink)}
+p{margin:6px 0}
+small,.muted{color:var(--ink2)}
+.stepper{display:flex;align-items:center;gap:8px;margin:10px 0}
+.stepper button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;min-width:44px;height:44px;font-size:18px}
+.stepper input[type=range]{flex:1;accent-color:var(--accent)}
+.stagehead{display:flex;flex-direction:column;gap:2px}
+.stagehead .n{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.stagehead .t{font-size:18px;font-weight:650}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--chip);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink2)}
+.chip a{color:inherit}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2)}
+td.num{text-align:right}
+td,th{overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--chip);color:var(--ink2);margin-left:4px;vertical-align:1px}
+.tag.inf{background:color-mix(in srgb,var(--inferred) 20%,transparent);color:var(--inferred)}
+.tag.plan{background:color-mix(in srgb,var(--accent2) 18%,transparent);color:var(--accent2)}
+.tag.vid{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+ul{padding-left:18px;margin:4px 0}li{margin:4px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.warn{background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--ink)}
+.warn b{color:var(--warn)}
+.conf{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;margin-left:4px;vertical-align:1px}
+.conf.h{background:#d7efe3;color:#1f6b4a}.conf.m{background:#fff0cc;color:#8a5a00}.conf.l{background:#fde0d6;color:#9a3d12}
+:root[data-theme="dark"] .conf.h,:root:not([data-theme="light"]) .conf.h{background:#1f4a37;color:#bfe9d3}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.grid button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px;font-size:13px;font-weight:600;min-height:44px;text-align:left}
+.sheetbar{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
+.sheetbar img{height:60px;border-radius:6px;border:2px solid transparent;flex:0 0 auto;background:#fff}
+.sheetbar img.on{border-color:var(--accent)}
+#viewer{position:relative;height:60dvh;min-height:320px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;touch-action:none}
+#viewer img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.vbtns{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.vbtns button,.btn{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;min-height:40px}
+a{color:var(--accent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}
+.kv div:nth-child(odd){color:var(--ink2)}
+details{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.layers{display:flex;align-items:center;gap:10px;margin:8px 0}
+.layers input{flex:1;accent-color:var(--accent)}
+.foot{font-size:12px;color:var(--ink2);margin-top:24px;border-top:1px solid var(--line);padding-top:10px}
+@media (min-width:900px){
+  body{flex-direction:row;height:100dvh}
+  header{position:fixed;left:0;right:440px;top:0}
+  #stage{flex:1;height:100dvh;padding-top:0}
+  #panel{width:440px;flex:0 0 440px;border-top:0;border-left:1px solid var(--line);overflow-y:auto;height:100dvh}
+  .tabs{top:0}
+  #hud{bottom:16px;left:16px}
+  #pick{top:70px;left:16px}
+  #legend{top:70px;right:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Two-Bed ADU 810</h1><div class="sub">That ADU Guy's 28'×27'-10" front unit (2 bed / 2 bath), modeled from the free "Model 779 ADU" plan set</div></div>
+  <div class="spacer"></div>
+  <div class="seg" id="modeSeg">
+    <button data-mode="house" class="on">House</button>
+    <button data-mode="build">Build</button>
+    <button data-mode="layers">Layers</button>
+  </div>
+  <button class="icon" id="themeBtn" title="Light/dark">◐</button>
+</header>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="pick"><button class="x" id="pickX">×</button><b id="pkName"></b><div id="pkSpec"></div><div class="src" id="pkSrc"></div></div>
+  <div id="legend"></div>
+  <div id="hud"></div>
+</div>
+<div id="panel">
+  <div class="tabs" id="tabs">
+    <button data-tab="build" class="on">Build</button>
+    <button data-tab="house">House</button>
+    <button data-tab="takeoff">Takeoff</button>
+    <button data-tab="costs">His costs</button>
+    <button data-tab="sheets">Sheets</button>
+    <button data-tab="fix">Fixtures</button>
+    <button data-tab="okc">OKC reality</button>
+    <button data-tab="notes">Sources</button>
+  </div>
+  <div class="tab on" id="tab-build"></div>
+  <div class="tab" id="tab-house"></div>
+  <div class="tab" id="tab-takeoff"></div>
+  <div class="tab" id="tab-costs"></div>
+  <div class="tab" id="tab-sheets"></div>
+  <div class="tab" id="tab-fix"></div>
+  <div class="tab" id="tab-okc"></div>
+  <div class="tab" id="tab-notes"></div>
+  <div class="foot">Model built from That ADU Guy's free "Model 779 ADU" plan set (5 sheets, drawn to the 2021 Oregon Residential Specialty Code, Medford OR), Derek Sherrell's 2023 build series and his 2024 Shopping Guide. The marketing name is "810 sf"; the plans say 779 sf of living floor. Not a construction document. Every dimension must be verified against the stamped plans and your local code. Sister page: <a href="https://meciahblacknoll.github.io/adu-692c/">Barn Cabin 524</a>.</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const VID={p01:'R8XF_pb609c',p02:'ZdiAuEVwFsI',p03:'vPpjJ41hQ9E',p04:'utiC4wO9WqE',p05:'g2LtuC1lzMA',p06:'4KRstlzNxkY',p07:'WwEkeLgBCTw',p08:'tE4iI3C2y9E',p09:'APf9ukStfew',p10:'OUOhNttNfsQ',p11:'jsgVL5WXmB4',p12:'YphpjURvHi8',p13:'wuYhBkiwx5Q',p14:'WWldXCDkeAw',p15:'ZnutIim97bM',site:'gVDr9OEf94U',ladder:'OjrkJArTT48',win:'bfypUqiHb5k',walk:'bDO52q_MsSw'};
+const VNAME={p01:'Part 1',p02:'Part 2',p03:'Part 3',p04:'Part 4',p05:'Part 5',p06:'Part 6',p07:'Part 7',p08:'Part 8 (no transcript)',p09:'Part 9 (no transcript)',p10:'Part 10 (no transcript)',p11:'Part 11',p12:'Part 12',p13:'Part 13 (no transcript)',p14:'Part 14',p15:'Part 15 (walkthrough of THIS unit)',site:'Site Work & Foundation (later build)',ladder:'DIY Loft Ladder (no transcript)',win:'How To Install a Window',walk:'Barn Cabin walkthrough (the 524)'};
+const vlink=k=>`<a href="https://www.youtube.com/watch?v=${VID[k]}" target="_blank" rel="noopener">${VNAME[k]}</a>`;
+
+// ---- Build stages. src tags: plan = drawn on the plan set; vid = from his videos; inf = inferred (not drawn)
+const STAGES=[
+{id:'site',name:'Site work',days:'Week 1 (days 1–7)',vids:['p01','site'],
+ what:'Survey pins, string lines parallel to the longest sidewalk, both pads squared together ("we went with eight feet of separation" between this unit and the 524, this one on the corner, the 524 turned 90°). His lot: 36" cut down to sandstone clay per the soils engineer, geotextile, then 9"+9" lifts of 4"-minus and ¾"-minus rock — site-specific, not on the plans. Sewer lateral 4" PVC at 2%, water through the existing sidewalk sleeve, hand-dig within 3 ft of any utility. The gas main that crossed the site had to be relocated by the utility.',
+ takeoff:[['Pad excavation (28 × 27\'-10" house + 2 ft work margin + 10 × 5 porch)','≈ 32 × 36 ft area; crawlspace needs 18" min from grade to joist bottom (A3.0 detail 1) → ≈ 22" cut on good soil, 36" + 18" rock on his lot','inf'],
+  ['Geotextile fabric','12 ft × 300 ft roll (≈$600) — shared with the 524 pad','vid'],['Crushed rock','his: ≈$2,000 of 4"-minus + ¾"-minus for BOTH pads','vid'],
+  ['Sewer lateral','4" PVC SDR-35 at ¼"/ft, ¾"-minus bedding, tracer wire, cleanout within 5 ft; 6" sewer sleeve + 2" water sleeve through the stemwall on the right (east) wall (A2.0/A3.0 "verify location")','plan'],
+  ['Utility sweeps','3" electrical sweep, 1½" utility sweeps, ½" rebar ground stub — all at the front-right corner by the meter/panel (A2.0/A3.0)','plan'],
+  ['Batter boards & string','4 corners each unit, diagonals checked equal','vid']],
+ tips:['Lay out BOTH buildings before cutting either pad: the 810 sits on the corner, the 524 turned 90° behind it with 8 ft between them so a future lot split still fits two 9×19 parking spaces.','Existing sewer and water stubs saved him ≈$10k — the #1 due-diligence item on any infill lot.','A gas main ran through the middle of his site; the utility moved it. Call 811 before you believe any survey.','Permits are "2½ months" only from the day the application is COMPLETE — follow the city checklist.','He budgets dump trucks at $125/hr: dig far from the street first, stockpile, then cycle trucks.','Rent the excavator and learn it "where nobody is watching the first few hours".']},
+{id:'found',name:'Foundation',days:'Week 2 (days 8–14) + porch flatwork day ≈20',vids:['p02','p03','site','p05'],
+ what:'He built the A3.0 crawlspace option (not the A2.0 slab): monolithic footing + stemwall in one pour — 2×8 footing forms, 1⅛" plywood panels 24" tall on "ready clips", 2×4 kickers with turnbuckles. 16" × 8" footing (code minimum for one story is 12" × 6"; he pours the two-story size every time), 2 ea #4 bottom + 1 top, #4 verticals 4 ft o.c., 3" clear of soil. Vents within 3 ft of each corner, ½" × 10" anchor bolts 6 ft o.c. (A3.0) and within 12" of plate ends, ⅝" hold-down bolts at braced-panel ends, 20 ft rebar Ufer ground, 3" perforated footing drain + 3" sch-40 gutter drains. Interior pony-wall footings on the bearing lines, with a gap for the 24" × 18" crawl access. Porch slab is a separate flatwork pour.',
+ takeoff:[['Exterior footing','16" × 8" (he) / 16" × 12" "1\'-0"" on A3.0 detail 1 × 112 LF perimeter ≈ 4.1 cy','plan'],
+  ['Stemwall','8" thick (his panel spacing; thickness not annotated) × ≈ 2\'-0" × 112 LF ≈ 5.5 cy','inf'],
+  ['Interior pony-wall footings','A3.0 crawlspace plan: a line at 11\'-4" from the rear (full width), one at 13\'-7" (left 5\'-8"), one at 14\'-5" (right 14\'-8"), plus the two short cross lines at 5\'-8" and 13\'-4" ≈ 50 LF ≈ 1.1 cy','plan'],
+  ['Porch slab','10 × 5 ft × 4" + thickened edge, #4 at 18" grid ≈ 0.9 cy; 18"-deep × 5½" step at the front (his)','plan'],
+  ['Porch post footings','2 × "B" 24" × 24" × 8", 2 ea #4 each way, at 7\'-8½" and 17\'-8½" from the left (A2.0/A3.0 footing table)','plan'],
+  ['Concrete total','≈ 12 cy with waste. His pour for BOTH units (this 28×30 + the 22×24) was 20 cy, 2 trucks, $3,110','vid'],
+  ['Rebar','#4 ≈ 32 sticks of 20 ft (2 bottom + 1 top + verticals); 20 ft Ufer ground stub near the panel','plan'],
+  ['Anchor bolts','½" × 10" at 6 ft o.c. with 3" plate washers ≈ 26; plus (2) ½" × 10" per braced wall segment and ⅝" hold-downs at panel ends (A4.0 / N-1)','plan'],
+  ['Foundation vents','1 sf net per 150 sf crawl (779/150 ≈ 5.2 sf) → 6–8 screened vents, within 3 ft of corners (A0.0, A3.0 "screened found. vent")','plan'],
+  ['Sleeves','3" electrical sweep, 1½" utility sweeps, 2" water, 6" sewer, 4" foundation drain, ½" rebar ground (A3.0)','plan'],
+  ['Footing drain','3" perf footing drain, 3" gutter drain, 6-mil vapor barrier on the crawl floor (A3.0 detail 1)','plan']],
+ tips:['"Same labor, a little more concrete, a better product" — he pours the 16×8 two-story footing for a one-story.','Snap a level line inside the panels and set pin nails every 12–16" as trowel guides.','Direct the pump hose under the vent boxes — the one void-prone spot.','Grind the top of the stemwall smooth so the sill sealer seats fully.','He missed one anchor bolt at a corner of this unit and had to drill-and-epoxy a redhead — lay out every bolt before the pour.','Schedule 40 PVC gutter drains, never thin-wall: most old foundation corner cracks come from roof water.','Concrete is one of the six subs he always hires: forms, stakes and 200 LF of 24" panels per unit are too heavy to own for a one-off.','Three rules of concrete: it will fade, it will crack, nobody will steal it — cut control joints so it cracks where you choose.']},
+{id:'floor',name:'Floor system',days:'Days 14–19 (this unit\'s floor was rolled first)',vids:['p04','p05'],
+ what:'Sill sealer, 2×8 PT plate (A3.0 calls 2×6 PT) bolted with 3/16" plate washers, felt isolators under every hanger so the galvanized hanger never touches PT copper. 11⅞" BCI 6000 1.7 I-joists at 24" o.c. (A3.0) hung from the rim with Simpson-type hangers and bearing on the 2×4 pony walls (24" o.c., 7/16" OSB shear on alternate bays so air moves). 24 × 18 clear access through the pony walls (A3.0 note) and a 24 × 24 crawl hatch in the master closet floor. Underfloor plumbing for TWO baths plus kitchen and W/D — "a little more complicated, there\'s just more plumbing here" — then inspection BEFORE the deck. 1⅛" T&G plywood glued and nailed with 2½" galvanized ring-shanks. Underfloor R-30 after dry-in.',
+ takeoff:[['Mud sill','2×6 PT (A3.0) — he used 2×8 PT — 112 LF + sill sealer','plan'],
+  ['Floor joists','11⅞" BCI 6000 1.7 at 24" o.c. with joist hangers (A3.0 floor framing), running front-to-back: 15 lines × 28 ft ≈ 15 × (12 + 16 ft) with the splice over the 11\'-4" pony wall; doubles under the bath partitions (inferred)','plan'],
+  ['Rim / hangers','Top-flange I-joist hangers ≈ 30; rim board per framing plan','plan'],
+  ['Pony walls','2×4 at 24" o.c. on 2×4 PT plates, double top plate, on the A3.0 bearing lines ≈ 50 LF; 7/16" OSB on alternate 4 ft bays (A3.0 detail 2 "interior pony wall")','plan'],
+  ['Subfloor','1⅛" T&G plywood (he) / 7/8" T&G (A3.0): 779 sf → 25 sheets + adhesive','plan'],
+  ['Crawl access','24 × 18 min through each pony wall; 24" × 24" hatch in the master closet floor (A1.0)','plan'],
+  ['Underfloor plumbing','3" ABS main, 3" closet bends ×2, 2" to tub, shower, 2 vanities, kitchen sink + DW, W/D standpipe; ½"–¾" PEX; cleanout within 5 ft outside','vid'],
+  ['Underfloor insulation','R-30 batts, 779 sf (A3.0 "R-30 insulation under floor")','plan']],
+ tips:['Up-size floor joists two steps from the span table — "the last thing you want is a spongy floor".','Lay out every hanger and pre-cut every felt isolator before you nail one — systems, not heroics.','Two baths means a second 3" closet bend and a second 2" branch — the kitchen drain here runs over on a 45° because king studs for the sink window sit where it wanted to come up.','Drain lines first (they must fall), supply after. 5 psi water test = a 10 ft stack of water above the plug.','Inspector will not pass framing until the plumbing sub-inspection has passed; I-joist ends may not touch concrete.','1⅛" plywood ≈$60/sheet (2023) vs 7/8" OSB — "I can\'t quite bring myself to" cheap out on the floor.']},
+{id:'walls',name:'Wall framing',days:'Days 20–33 (walls standing day 20)',vids:['p05','p06'],
+ what:'Snap lines and square the deck (where a slightly-off foundation gets corrected). Plate the exterior, mark every opening. 2×6 DF studs 16" o.c. (A2.0/A3.0 wall sections), headers per the A2.0 schedule (4×8 DF#2 to 4\'; 4×10 to 6\'; 4×12 to 8\' on hip walls / 4×10 on gable walls) — he uses 4×10 stock on 8 ft walls so there are no cripples above. King + trimmer at every opening. Interior walls 2×4; bath walls 2×6 for plumbing. Both gable ends (left/right) balloon-framed to the roof. The interior BEARING walls are balloon-framed too: the bath-front wall and the bedroom/closet walls run up to the roof and carry the ridge — "that\'s why we don\'t have a large glulam beam in this unit like we will next door" (Part 6). Tub/shower and the master shower pan set before the walls close them in.',
+ takeoff:[['Exterior studs','2×6 DF 92⅝" at 16" o.c.: 112 LF → 84 + ≈30% corners/openings/backing ≈ 110','plan'],
+  ['Plates','2×6: bottom + double top = 3 × 112 LF = 336 LF','plan'],
+  ['Headers (exterior)','A2.0 "typ header schedule, single story, no point loads": 3\'–4\' = 4×8 DF#2 (hip) / 4×6 (gable); 4\'–6\' = 4×10 / 4×8; 6\'–8\' = 4×12 / 4×10. Openings: 5040, 3010, 5050 (rear); 5020 ×2 (left/right rear); 4030 (kitchen); 5050 (living right); 3050, 1630 ×2, 3068 door, 5050 (front)','plan'],
+  ['Interior walls','Bedroom-front walls (2×4, 28 LF, bearing/balloon), bath walls (2×6 wet walls ≈ 12 LF), closet walls (2×4 ≈ 25 LF), hall walls (2×4 ≈ 10 LF): ≈ 75 LF, ≈ 70 studs, 225 LF plates; balloon studs to the roof on the bearing lines ≈ 40 pcs 10–14 ft','plan'],
+  ['Gable end walls','Left and right: 2×6 balloon studs 16" o.c., 8\'–14\' long, ≈ 36 pcs','vid'],
+  ['Porch posts','(2) 6×6 (Part 5) — footing table allows 4×4, 4×6 or 6×6','vid'],
+  ['Braced wall panels','Continuously sheathed 7/16" OSB: front/rear 28\' × 18% = 5.04\' (32" min each, 8\' wall) ; sides 27.83\' × 16% = 4.45\' (24" min) per the A1.0 BWP notes / N-1','plan']],
+ tips:['Mark openings on the plates for the whole house before standing a wall; ½" oversize rough openings.','Stand the first wall "a little past plumb so these balloon-frame gable walls are easy to stand — they won\'t rub on the way up".','Interior walls meeting exterior walls get a flat 2×6 backer; the second top plate waits until the interior walls are up so it laps.','Sheet a wall on the deck before standing it if a sub will be working against it.','Tub in before the wall closes, with insulation and sealed ⅛" Masonite behind it — the insulator came out for an hour just for that.','Order windows, appliances and finishes the day the permit is approved; the supply chain, not the crew, sets the schedule ("we\'re waiting for our posts so we can\'t set our beams").','Walls standing on day 20 — and 10 guys on site the day the porches were poured. Plan porta-potty, pump and truck access before the subs collide.']},
+{id:'roof',name:'Ridge, ceiling joists & roof framing',days:'Days 25–33 (first 2×12 up on this unit first)',vids:['p06','p07'],
+ what:'Stick-framed 5:12 gable (A2.0/A3.0 roof plan: "stick frame roof per notes, 16" overhangs, 9" raised heel"), ridge parallel to the front. 2×12 DF#2 rafters 24" o.c. (max span 26\') on the whole front slope and over the master bedroom; 2×8 DF#2 rafters (max span 19\'-5") on the rear slope over bedroom #2 and the baths, where 2×6 DF#2 ceiling joists at 24" o.c. (max span 15\') make an 8 ft flat ceiling. Sloped (vaulted) ceilings in the living, kitchen/dining and master bedroom. The ridge bears on the balloon-framed interior walls (the plan labels them "balloon frame walls (bearing)"); he calls it a "supporting engineered ridge beam" — its size is not on the drawings. Rafters cut from PK\'s template with 2×6 tails, held 1½" above the ridge for the vent slot, 2 back-nails + 2 toe-nails. Outriggers through notched end rafters carry the barge rafters at the gable ends. Porch: (2) 6×6 posts, 3⅛" × 9½" 24F-V4 glulams RB02 pocketed into the front wall, 2×8 ceiling joists, 2×6 rafters at 5:12 forming the entry gable.',
+ takeoff:[['Rafters, front slope','2×12 DF#2 at 24" o.c., 18 ft stock (16\'-6" slope + tail): 15 + 1 barge','plan'],
+  ['Rafters, rear slope','2×12 DF#2 over the master bedroom (x > 16\'-5", 7 pcs) + 2×8 DF#2 over bedroom #2 / baths (9 pcs) + 1 barge; same 18 ft length','plan'],
+  ['Ceiling joists','2×6 DF#2 at 24" o.c.: 14 ft over bed #2 / M. bath (9 pcs) + 6 ft over the bath / hall / W-D row (11 pcs)','plan'],
+  ['Ridge','Engineered ridge (his words); size NOT on the plans — modeled as 1¾" × 11⅞" LVL, 30\'-8" with the gable overhangs','inf'],
+  ['Outriggers / lookouts','2×4 in notched end rafters, 24" o.c., ≈ 30 pcs at 3 ft','vid'],
+  ['Porch beams RB02','(2) 3⅛" × 9½" GLB 24F-V4/DF, 5\'-6" each, pocketed into the front wall and bearing on the 6×6 posts (A2.0/A3.0 roof plan)','plan'],
+  ['Porch ceiling joists','2×8 DF#2 at 24" o.c., 10 ft, 4 pcs (A2.0)','plan'],
+  ['Porch rafters','2×6 DF#2 at 24" o.c. at 5:12 (A2.0); jack rafters into the valley against the main roof','plan'],
+  ['Eave blocking','2×6 ripped to 4⅝" with CorVent strip, 28 bays (2 eaves)','vid'],
+  ['Fascia / barge','2×12 "vintage" painted fascia at both eaves (2 × 30\'-8") and barge rafters (4 × 16.5\') ≈ 130 LF','vid'],
+  ['Hurricane ties','Rafter-to-plate ties every rafter (A2.0/A3.0 "hurricane tie")','plan']],
+ tips:['"Not a lot of carpenters these days can cut and stack a roof" — 38 years of PK is why this is a sub, not a DIY.','The first 2×12 went up on THIS unit; by day 33 it was fully framed and by day 35 weather-tight.','Interior balloon walls instead of a glulam: cheaper, but the wall layout is now structural — do not move the bath-front or closet walls without re-checking the ridge.','Long 2×12s bow sideways in the bay; the first sheets of decking pull them straight.','Use 4 ft 2×4 "bunks" with a 24" leg to make level shelves on the slope so the boom truck can set sheathing on the roof.','Paint eaves, fascia and the soffit plywood BEFORE the roofers come — "we rush on Sunday" so nothing has to be masked later.','He said "6:12" on camera twice for this roof; the plans draw 5:12 everywhere and the roof plan tags the porch 7:12 — the model follows the elevations (5:12). Verify before cutting a template.']},
+{id:'sheath',name:'Sheathing & weather barrier',days:'Days 30–36',vids:['p06','p07','p08'],
+ what:'7/16" OSB wall sheathing (continuous braced-wall method; 8d at 6" edges / 12" field, 4" at braced panel edges per N-1), blocked edges. 5/8" CDX roof decking with 5/8" BC/AC plywood on the exposed eave bays, edges painted. Tyvek DrainWrap, flashed to every opening. Part 8 has no transcript, so the exact WRB sequence is reconstructed from the window video.',
+ takeoff:[['Wall sheathing','7/16" OSB: 112 LF × 8 ft + 2 gables (≈ 80 sf each) ≈ 1,060 sf → 36 sheets','plan'],
+  ['Roof decking','5/8" CDX (he) / "5/8" sub-roof" (A3.0), "7/16"" on the A2.0 slab detail: 2 × 16.5 ft × 30.67 ft ≈ 1,010 sf + porch ≈ 130 sf → 36 sheets + ≈ 5 sheets 5/8" BC at the eaves','plan'],
+  ['WRB','Tyvek DrainWrap (A3.0): ≈ 1,100 sf → one 9 × 150 ft roll; cap staples; flashing tape','plan'],
+  ['Nails','8d common/galv box for sheathing; 2½" galvanized ring-shank for the deck','plan']],
+ tips:['5/8" CDX ≈$26/sheet, 5/8" BC ≈$60/sheet in early summer 2023 — "we only needed six or seven sheets to do both buildings".','Seal the cut plywood edge at the eave: every old roof he has torn off was delaminated there.','Leave the underlayment closed over the ridge slot until the ridge vent is going on that hour.','"The second is when we close the contour of the buildings… the rest will be easier" — both were tight by day 35.']},
+{id:'roofing',name:'Roofing',days:'Days 36–38',vids:['p07'],
+ what:'30-lb synthetic underlayment (A2.0/A3.0 say #15 felt), architectural composition shingles "slate gray" (A1.0 "asphalt shingles"), delivered to the roof by the supplier\'s conveyor truck. Plastic ridge-vent strip over the 1" slot, then a prefabricated ridge cap. Drip edge, fascia gutters with 3" schedule-40 drains to the storm system; downspout bottoms left loose until final grade.',
+ takeoff:[['Shingles','≈ 11.4 squares (main + porch, incl. the porch valleys) + 10% → 12½ squares architectural comp','plan'],
+  ['Underlayment','#15 felt per the plans (he used 30-lb synthetic): 12 squares','plan'],
+  ['Ridge vent + cap','30\'-8" main ridge + 10 ft porch ridge; vented strip + cap shingles','vid'],
+  ['Drip edge / starter','≈ 140 LF drip edge, 62 LF starter at eaves + 24 LF valley metal (inferred)','inf'],
+  ['Gutters & drains','2 × 30\'-8" fascia gutters, 3–4 downspouts, 3" sch-40 PVC to storm (A3.0 "3" gutter drain")','plan']],
+ tips:['Ask the roofing supplier for the conveyor truck — "if you don\'t have the contacts, your contractor does".','Rafters, fascia and eaves painted first = no masking of a finished roof.','Attic/vault ventilation: 1/150 net free area, or 1/300 if 50–80% is high vents ≥3 ft above the eave (A0.0). Both the flat-ceiling attic and the vaulted bays need it.','Gutter brackets: drill, fill the hole with mastic, then bolt — his tip for the guy-wire mast too.']},
+{id:'ext',name:'Windows, doors, siding & exterior trim',days:'Days 36–50',vids:['win','p08','p09','p10','p15'],
+ what:'Milgard vinyl windows in ½"-oversize openings: cut the WRB in an "I", fold up the head flap, ⅜" caulk dam across the sill, bead at the jambs, set with 2" galvanized roofing nails, level the sill first then plumb the jambs, check the sash reveal, fortified-flash sides then head under the WRB flap, no nails in the weep zone. 4" door/window trim and 4" corner trim per A1.0; horizontal 6" lap siding (A2.0/A3.0). Body "elusive white", trim bright white. Parts 8–10 have no transcript: siding schedule and trim stock come from the elevations and the window video. As built he added a 6\'-0" patio slider (≈$800) to a rear patio that is NOT on this plan set, and he says one wall facing the neighbor 15 ft away got no windows — the plan draws windows on all four walls, so which wall he blanked is unverified.',
+ takeoff:[['Windows (A1.0 callouts)','Rear: 5040 X/O egress (bed #2), 3010 XO (shower), 5050 X/O egress (master). Left: 5020 X/O (bed #2, high sill), 4030 X/O (kitchen). Right: 5020 X/O (master, high sill), 5050 XO (living). Front: 3050 SH, 1630 SH tempered ×2 flanking the door, 5050 XO (living). All U-0.27 per the energy table','plan'],
+  ['Doors','3068 half-lite entry (A1.0 "3\'-0" HL") under the porch; interior: 2\'-6" ×2 (bedrooms), 2\'-6" pocket (master bath), 2\'-4" pocket (bath), 2\'-8" (W/D closet), 5\'-0" bifold (master closet), 4\'-0" bifold (bed #2 closet); 30 × 20 attic hatch','plan'],
+  ['Siding','6" lap at 5" exposure: ≈ 1,000 sf net + 10% → ≈ 2,650 LF; gable ends are lap too on these elevations','plan'],
+  ['Trim','4" casings/corners (A1.0) — he uses 5/4×4 legs & aprons, 5/4×6 heads with a 2" overhang, prefab cedar sills','vid'],
+  ['Exterior paint','Primer + 2 coats body and trim; eaves/fascia primed before roofing','vid']],
+ tips:['Pull every window screen and store it off site the day the windows arrive.','Trim the WRB short at the jamb so the interior foam seals stud-to-paper.','Bedroom windows toward the next unit got a HIGH sill "so nobody can look into this bedroom" — the 5020s on the plan are exactly that.','A different door style (he used horizontal 5-panel here) and the Kwikset Pismo square knob are his cheap "stand out in the rental market" moves.','Window U-factor on the plans is Oregon\'s 0.27 — Oklahoma zone 3A allows ≈0.32–0.38; do not over-buy.']},
+{id:'mep',name:'Rough plumbing, electrical & HVAC',days:'Days 33–50',vids:['p06','p07','p09','p10','p11','p12'],
+ what:'Top-out plumbing for two baths, the kitchen and the W/D closet; gas tankless water heater on the right exterior wall at the master closet (A1.0 "tankless W.H." — he ran gas); 200 A overhead service to the exterior all-in-one meter/panel at the front-right corner (A1.0 "elec meter & panel"), gas meter on the right wall at the living room (A1.0). HVAC: the plan draws THREE minisplit heads (bed #2, master, hall) and electric "Cadet" wall heaters in both baths; he installed ONE 24,000 BTU Daikin head, aimed to "shoot right down the hallway", wired to a 15 A breaker in the outdoor panel (no separate disconnect because the panel is within sight). Bath fans on push-button timers, vented outside; range hood / OTR microwave vented outside. Parts 9–10 (likely rough electrical / top-out) have no transcript, so wire runs are not modeled.',
+ takeoff:[['Service','200 A overhead drop (free on his easement) to an exterior all-in-one meter/panel; Ufer ground from the footing; mast with guy wires','vid'],
+  ['HVAC','(1) Daikin 24,000 BTU wall head + outdoor unit (his) — the Shopping Guide\'s stock pick is the 12,000 BTU Daikin; plan shows 3 heads. Line set ≈ 25 ft to the rear wall','vid'],
+  ['Water heater','Exterior-mount gas on-demand on the right wall (A1.0 "tankless W.H."); ¾" flex gas, iron-to-flare','plan'],
+  ['Plumbing top-out','3" vent through roof ×2, 2" vents, 2 shower/tub valves, W/D box, ice-maker, 2 hose bibs, double stops at the kitchen sink/DW','vid'],
+  ['Electrical','Per code; dimmers in both bedrooms + living ($25–30 ea), bath fan timers, cans in the vault, pendants at kitchen, galvanized exterior lights ($45 ea), outlet + light in the storage loft','vid'],
+  ['Gas','Meter (A1.0, right wall), ¾" to range and WH; 220 V receptacles at range and dryer anyway','vid']],
+ tips:['Two plumbers on site = plumbing in one day; "a little more complicated, there\'s just more plumbing" with two baths.','Stub out gas AND 220 at the range and dryer while the walls are open.','All exterior mechanicals (tankless WH, panel, heat pump, hood vent, gas meter) on the back/side so maintenance never enters the tenant\'s unit — "I can send an electrician to change an arc-fault breaker".','One well-aimed 24k head covers the 810: a second head would have been +$3,100; the whole system ran ≈$3,500 installed.','The power company upgraded the pole transformer for two 200 A services — start that conversation at permit time.','Final inspection needs hot water, so gas-meter delivery gated his finish by a day — order meters early.']},
+{id:'insul',name:'Insulation',days:'Days 45–52',vids:['p06','p10'],
+ what:'R-21 batts in the 2×6 walls, R-49 over the flat ceilings (A3.0 section "R-49 insul" — A2.0 slab detail says R-38), R-38 in the 2×12 vaulted bays with a 1"+ vent chute (A2.0), R-30 underfloor after dry-in, insulation + sealed Masonite behind the tub and shower before the walls close. Part 10 has no transcript; the energy-code table and section details are the source.',
+ takeoff:[['Walls','R-21 kraft-faced 2×6 batts: 896 sf − openings ≈ 790 sf','plan'],
+  ['Flat ceilings','R-49 blown or batts over bed #2, baths, hall, closets ≈ 380 sf (A3.0 "R-49 insul")','plan'],
+  ['Vault','R-38 in 2×12 bays with vent chutes over the living, kitchen, master ≈ 640 sf (A2.0 "R-38 insulation")','plan'],
+  ['Underfloor','R-30 779 sf (A3.0)','plan'],
+  ['Air sealing','Foam at jambs, sealed Masonite behind tub/shower; 3 ACH50 is the Oregon "additional measure" option (A0.0)','plan']],
+ tips:['Insulate the underfloor AFTER the roof is on — spring rain through the subfloor seams would soak the batts.','Wood moisture must be under 16% before batts go in — "that\'s actually the main time-limiting factor".','Call the insulator for a one-hour visit the day before the tub and before sheathing covers backing channels ("cold corners").','Oklahoma zone 3A prescriptive values are lower (see OKC tab) — but keep the vault insulation; it is a cooling climate too.']},
+{id:'drywall',name:'Drywall & texture',days:'Days 52–60',vids:['p11'],
+ what:'½" gypsum (A2.0/A3.0) hung, taped, two coats, sanded, then a hand "antique" skip-trowel-style texture (ceilings first, walls after), knocked down with a 120-grit sanding bar; corners sanded clean. Drywall returns on three sides of each window to save trim. Father-and-son crew on stilts; "this front block" was textured first.',
+ takeoff:[['Gypsum board','½": exterior wall interior faces 896 + partitions 2-sided ≈ 1,200 + flat ceilings 380 + vault 640 + gable interiors ≈ 160 ≈ 3,280 sf → ≈ 85 sheets 4×12','plan'],
+  ['Finish','Tape, 2 coats, sand, hand texture, PVA prime','vid']],
+ tips:['Level-5 smooth walls need 5/8" board and cost far more; orange-peel or simple hand texture is the budget move.','His whole drywall bill (BOTH units, material + labor + texture, paint-ready) was ≈$8,000 in 2023.']},
+{id:'finish',name:'Interior finishes',days:'Days 60–91',vids:['p11','p12','p13','p14','p15'],
+ what:'PVA prime + two coats sprayed and back-rolled; one bright-white semi-gloss for trim/ceilings/baths, Miller 1265 eggshell body. ¾" × 3¼" #1 red oak throughout (both bedrooms too), sanded with a trio, three coats of oil. 12×24 slate-look ceramic on ¼" Hardie in BOTH baths so tile and oak meet flush; the master shower has "a slight step-in" for mobility. Horizontal 5-panel doors, 1×3 casing with a 1×5 head and a bead, 1×8 sills with 1×3 aprons, 3¼" pre-painted base. Alder shaker cabinets (≈$200/LF) with a full-depth 24" fridge box, 30⅛" range opening and 24⅛" dishwasher opening — as built the kitchen got "a little L" so the sink looks toward downtown (the plan draws a straight one-wall galley; the model follows the plan). Prefab granite 9 ft slabs cut with a diamond blade, 15-gauge handmade sink, full-size two-piece stacked W/D in the hall closet, Kwikset Pismo knobs, dimmers in both bedrooms and the living room, closets with a single pole one side and double shelf-and-pole the other, hooks in the corners. 4 ft × 12 ft storage loft with an outlet and a light.',
+ takeoff:[['Hardwood','¾" × 3¼" red oak #1: 779 − 36 (bath) − 41 (M. bath) ≈ 700 sf + 10% → 770 sf','plan'],
+  ['Tile','12×24 ceramic ≈ 80 sf (two baths) + ¼" Hardie backer, thinset, unsanded dark grout, 3 coats sealer; 2¼" tile base','vid'],
+  ['Trim','≈ 230 LF 3¼" base; casing for 11 windows + 8 door openings; 1×8 sills, 1×3 aprons','inf'],
+  ['Cabinets','Galley ≈ 11 LF base + 42" uppers, full-depth fridge box; 2 vanities — "about four hours to hang this whole kitchen and both vanities in this unit"','vid'],
+  ['Countertops','3 prefab 9-ft granite slabs (≈$315 ea, 2023) + 6 backsplash pieces; vanity tops','vid'],
+  ['Fixtures','5 ft tub/shower, 3×5 shower pan, 2 toilets, 2 vanities, 2 medicine cabinets, sink, faucet, 2 bath fans — see the Fixtures tab for his exact models','vid'],
+  ['Appliances','30" range, OTR microwave or hood, 24"×61" fridge, dishwasher, stacked W/D — see Fixtures','vid'],
+  ['Doors','2 × 2\'-6", 2\'-6" P, 2\'-4" P, 2\'-8", 5\'-0" bifold, 4\'-0" bifold, 3068 entry, attic hatch','plan'],
+  ['Paint','Primer + 2 coats; ≈$1,500 of premium paint covered BOTH units in 2023','vid']],
+ tips:['Spray primer and first coats; back-roll the final coat so touch-ups do not flash.','Paint body color lightly onto the trim edges instead of cutting in — saves 8–10 labor hours per unit.','Acclimate hardwood 7–10 days; subfloor ≈8%, wood within 2%. Sand swollen subfloor seams first.','Tile + ¼" backer + thinset = ¾" so it meets the oak with no transition — same products every build.','Cut and number all the base first, then install; pin nails on 16" centers (there is always a stud beside an outlet).','"The second bathroom… they\'re only six feet apart but it\'s the usability that worked out well" — the plan stacks both wet walls on one plumbing run.','A horizontal 5-panel door and a square-housing knob cost the same as the boring ones and make the listing photos different.','Final inspection cares about hot water, drains and fans vented outside; base and touch-up can come after sign-off. Both units signed off on day 91.']}
+];
+
+// ---- His actual costs. All 2023, Southern Oregon (Ashland/Medford area). "both" = this 810 sf unit + the 524 sf Barn Cabin built together = 1,334 sf.
+const COSTS=[
+ ['Plan review, SDCs, transportation, parks, water & sewer fees','$31–32k','both units','p01','Paid up front, 2023. SDCs are a Pacific-NW thing; OKC has no SDC program (impact fees differ — see OKC tab).'],
+ ['Site work: excavator rental ≈$2k, rock ≈$2k, haul-off ≈$1k','≈$5k','both','p01','Soils engineer required a 36" cut + 18" of rock on his lot.'],
+ ['Foundation concrete (20 cy, 2 trucks, ≈$150/cy delivered)','$3,110','both','p02 / p03','Pump ≈$250–300 extra. This 28×30 footprint is ≈ 112 of the ≈ 204 LF poured.'],
+ ['Footing + stemwall, labor + material + concrete + pump','$35–40/LF (2023); $50/LF on his 2024–25 build','per LF','p02 / site','≈ 112 LF here → ≈ $4,000–4,500 in 2023 money for this unit\'s perimeter alone (my arithmetic, not his).'],
+ ['Running total at end of foundation','≈$50k','both','p03','$32k fees + $10k concrete/labor + ≈$10k rental, pipe, rock, backfill.'],
+ ['Underfloor framing package, material + labor','≈$5k','both','p04',''],
+ ['Underfloor rough plumbing, material + labor','≈$4,500','both (3 baths total)','p04','ABS: 2" ≈$2/ft, 3" ≈$4/ft, 4" ≈$7/ft, fittings ≈$15 each.'],
+ ['Running total after floor + underfloor plumbing','≈$60k','both','p04',''],
+ ['Porch/patio flatwork: 8¾ cy, three pours','$1,350 + $325 pump + 3 finishers at $300/day','both (2 porches + patio)','p05',''],
+ ['1⅛" T&G plywood subfloor','≈$60+/sheet','—','p04','≈ 25 sheets here.'],
+ ['Framing labor paid at day 33 (this unit fully framed, the 524 ¾ done)','≈$6,800; ≈$10k total estimated incl. wrap + windows','both','p07',''],
+ ['5/8" CDX roof sheathing','≈$26/sheet; 5/8" BC eave sheets ≈$60','—','p06',''],
+ ['Scaffold rental','≈$100/day','—','p06',''],
+ ['HVAC: outdoor units + heads + install','$6,700','both (24k here + 12k in the 524)','p11','Walkthrough: ≈$3,500 installed for THIS unit; a second head here would have been +$3,100 (Part 6).'],
+ ['Drywall: material, labor, texture, paint-ready','≈$8,000','both','p11',''],
+ ['Red oak ¾" × 3¼" #1','$3.40/sf material + $3.00/sf install, putty & sand','per sf','p11 / p15','≈ 700 sf here → ≈ $4,500 (my arithmetic). He oiled it himself.'],
+ ['Paint (premium, ≈$55/gal), primer + top coats','≈$1,500','both','p12','Painter labor $30–50/hr; a contractor would be ≈$5k interior, $8–10k exterior per house.'],
+ ['Dimmer switches','$25–30 each','—','p12 / p15',''],
+ ['Alder shaker cabinets, prefab','≈$200/LF','—','p15',''],
+ ['Prefab granite slabs 9 ft','$315 each; a kitchen done for ≈$600 vs $3,500 fabricated','—','p14 / p15','3 slabs + 6 backsplash pieces loaded for the last kitchen.'],
+ ['15-gauge handmade stainless sink','≈$150','this unit','p15',''],
+ ['6\'-0" patio slider (rear patio — not on the plans)','≈$800','this unit','p15',''],
+ ['Slide-in gas range (the 524 got the $2,500 slide-in; this unit\'s range price not stated)','≈$2,500 / n.a.','the 524','p14','Hood ≈$200; 24"×61" 10.1 cf fridge.'],
+ ['Galvanized exterior lights','≈$45 each','—','p11',''],
+ ['ALL-IN at day 89 (both units, incl. $32k fees)','≈$160,000 ≈ $100–120/sf','both','p14','1,334 sf total; his labor not counted; final appliance + tax bills still outstanding. "We built this whole unit in 90 days for around $100 a square foot" (Part 15).'],
+];
+
+// ---- His 2024 Shopping Guide (official PDF) + what the plans / transcripts put in each room
+const FIX=[
+ {room:'Kitchen (one-wall galley, left wall)',items:[
+  ['Refrigerator','Frigidaire 10.1 cu ft Compact ADA Top Freezer Refrigerator, Brushed Steel','Guide. A1.0 "REF" at the front-left corner; he builds a full-depth 24" fridge box ("24 inch wide by 61 inch tall").'],
+  ['Range (gas)','Frigidaire 24 in. Gas Range, Stainless','Guide. A1.0 draws an "ELEC OVEN"; he stubbed gas AND 220 V. As built the cabinet opening was 30⅛" for a 30" stove.'],
+  ['Range (electric)','Frigidaire 24 in. 1.9 cu ft Electric Range, Stainless','Guide alternative when there is no gas.'],
+  ['Microwave / hood','Frigidaire 1000 W Over-the-Range Microwave (vents outdoors)','Guide. A1.0 "MICRO OVER" + "VTO" — the exhaust-to-outside is what makes it a legal full kitchen locally.'],
+  ['Sink','Lordear 25" × 22" Drop-In Kitchen Sink, 16-gauge stainless','Guide. Transcript: "15 gauge handmade steel sink off Amazon, $150".'],
+  ['Faucet','GIMILI Modern Stainless Kitchen Faucet, Brushed Nickel','Guide.'],
+  ['Dishwasher','Frigidaire 24" Built-In Dishwasher, Stainless','Guide. 24⅛" cabinet opening as built; double stops under the sink for sink + DW.'],
+  ['Induction option','Anhane Double Burner Portable Induction Cooktop','Guide — for conversions where a full kitchen is prohibited; not used here.'],
+  ['Cabinets / tops','Alder shaker prefab cabinets ≈$200/LF; 42" uppers; prefab granite 9 ft slabs $315','Transcripts p14/p15.']]},
+ {room:'Heating & cooling',items:[
+  ['Mini-split','DAIKIN 12,000 BTU Wall-Mounted Ductless Mini-Split (12-yr warranty)','Guide stock pick. THIS unit got ONE 24,000 BTU Daikin head aimed down the hall (Parts 6, 11, 15); the plan draws 3 heads + Cadet wall heaters in both baths.'],
+  ['Circuit','15 A breaker in the outdoor all-in-one panel; no separate disconnect because the panel is in sight','Part 12.']]},
+ {room:'Laundry (hall closet, "STACK W/D")',items:[
+  ['Washer','Whirlpool 4.5 cu ft Front Load Washer, White','Guide. "Full-size two-piece stackables" so one failure does not pull both (Part 15).'],
+  ['Dryer','Whirlpool 7.4 cu ft Vented Gas Dryer, White','Guide. Gas AND 220 V stubbed. Inspector rejected his ½" grate dryer-vent cover (clogs) — use a damper hood.']]},
+ {room:'Bathrooms (hall bath 7\'-0" × 5\'-1" with 2\'-6" × 5\' tub/shower; master bath 5\'-6" × 7\'-5" with 3\' × 5\' shower)',items:[
+  ['Tub & shower trim','Moen Brantford Tub and Shower Trim Kit, Brushed Nickel','Guide. Hall bath: 5 ft fiberglass tub/shower set before framing closed; master: 3×5 shower with a low step-in.'],
+  ['Curtain rod','BRIOFOX Heavy Duty Shower Curtain Rod, Brushed Nickel','Guide.'],
+  ['Floor','12×24 slate-look ceramic on ¼" Hardie, dark unsanded grout, 2¼" tile base','Part 12 (three bathrooms tiled in one day across both units).'],
+  ['Vanities','Prefab vanities with solid-surface tops; medicine cabinets','Part 14 / 524 walkthrough.'],
+  ['Fans','Push-button timer, vented outside (A1.0 "FAN VTO")','Part 12.']]},
+ {room:'Lighting',items:[
+  ['Small ceiling pendants','Westinghouse Galvanized Steel Finish Lighting Fixtures','Guide — kitchen pendants.'],
+  ['Farmhouse ceiling mount','Design House Industrial Farmhouse Ceiling Mount Light with Metal Shade','Guide — flat 8 ft ceilings (bed #2, baths, hall).'],
+  ['Large pendant','17-inch Galvanized Vintage Pendant Barn Light, 10 ft adjustable cord','Guide — one over the dining end of the vault.'],
+  ['Recessed','Sunco Dimmable Low Profile Recessed Lights / PARMIDA Dimmable LED Recessed','Guide — cans in the vaulted living, kitchen and master; on dimmers.'],
+  ['Closet','CLOUDY BAY Motion Sensor Ceiling Light','Guide — both closets.'],
+  ['Exterior','Westinghouse Galvanized Steel wall fixture (≈$45)','Guide + Part 11 — porch and rear.'],
+  ['Dimmers','≈$25–30 per switch in bedrooms and living','Parts 12/15.']]},
+ {room:'Doors & hardware',items:[
+  ['Entry','2-pack Entry Door Knob with Deadbolt, Satin Nickel','Guide — 3068 half-lite entry under the porch.'],
+  ['Bedroom / bath privacy','Kwikset Pismo Privacy Square Modern Door Knob, Satin Nickel','Guide + Part 15: "same price as a round knob, looks different from the competition".'],
+  ['Privacy alt.','Probrico Brushed Nickel Privacy Door Locksets','Guide.'],
+  ['Pocket doors','Kwikset Bed/Bath Pocket Door Lock, Satin Nickel (or 335 in Venetian Bronze)','Guide — the 2\'-6" master-bath and 2\'-4" hall-bath pocket doors.'],
+  ['Closet / dummy','Probrico Half-Dummy Door Knobs, Oil Rubbed Bronze; Kwikset Signature round lock','Guide — bifolds and the W/D closet.'],
+  ['Door slabs','Horizontal 5-panel here (3-panel shaker in the 524); 1×3 casing, 1×5 head with a bead','Parts 11/15.']]},
+ {room:'Exterior mechanicals (all on the back / side so nobody enters the unit for service)',items:[
+  ['Water heater','Exterior-mount gas on-demand (A1.0 "TANKLESS W.H.", right wall at the master closet)','Part 15.'],
+  ['Panel','All-in-one exterior 200 A meter/panel, front-right corner (A1.0)','Parts 12/14/15.'],
+  ['Gas meter','Right wall at the living room (A1.0); delivery of the meters gated final inspection by a day','Part 14.'],
+  ['Heat-pump outdoor unit','Rear/side wall; line set to the single hall head','Part 15.']]}
+];
+
+// ---- Oklahoma City reality. The dedicated OKC research file (OKC-VIABILITY.md) did not exist when this page was built; these items reuse the sibling page's 2026-11-29 research with its confidence labels, plus 810-specific notes.
+const OKC=[
+ {h:'ADU ordinance',c:'h',t:'OKC amended Chapter 59 with an ADU-specific ordinance (No. 27,847) passed 2025-05-20, effective 2025-06-20. A broader zoning-code rewrite was in progress in late 2025, so verify nothing changed in 2026.',src:[['Ordinance 27,847 (okc.gov PDF)','https://www.okc.gov/files/assets/city/v/1/planning/documents/accessory-dwellings/adu_ordinance_27847_signe.pdf'],['KOSU 2025-05-22','https://www.kosu.org/local-news/2025-05-22/oklahoma-city-council-eases-restrictions-on-accessory-dwelling-units']]},
+ {h:'Maximum ADU size — matters MORE for this unit',c:'l',t:'Secondary sources conflict: 800 sf, ≈950 sf and 1,200 sf were all cited. UNVERIFIED. This plan is 779 sf of living floor (28\' × 27\'-10" footprint, 829 sf with the porch) and is marketed as 810 sf — if OKC\'s cap is 800 sf, how the city measures (living area vs footprint vs gross) decides whether this unit is allowed at all. Ask OKC Planning (405-297-2623) for the measurement rule before buying a lot for this plan.',src:[['steadily.com summary','https://www.steadily.com/blog/adu-laws-regulations-oklahoma-city']]},
+ {h:'Allowed by right? / placement / parking / owner-occupancy',c:'m',t:'Accessory dwellings are a use with supplemental standards in residential districts; the 2025 ordinance was reported as easing restrictions and NOT imposing a blanket owner-occupancy rule. Snippet-level: 50 ft min lot width, rear-yard placement, 1 off-street space. A corner-lot "front unit" like his is a zoning question in itself — rear-yard placement rules may not allow it.',src:[]},
+ {h:'Short-term rental',c:'m',t:'OKC tightened STR rules in 2025; an ADU may only be home-shared for stays ≤30 days under those rules.',src:[['Avalara 2025-03','https://www.avalara.com/mylodgetax/en/blog/2025/03/oklahoma-city-strengthens-short-term-rental-rules.html']]},
+ {h:'Building code edition',c:'m',t:'okc.gov lists the 2018 IRC with amendments; the state OUBCC adopted the 2024 IRC as the statewide minimum effective 2026-09-14. Confirm with Development Services (405-297-2525) before copying any prescriptive table — the A2.0 header schedule and the N-1 bracing sheet are Oregon 2021 tables.',src:[['okc.gov adopted codes','https://www.okc.gov/departments/development-services/development-center/adopted-building-safety-codes'],['OUBCC 2024 IRC rule (PDF)','https://oklahoma.gov/content/dam/ok/en/oubcc/documents/rules/2026%2009%2014%20IRC%202024%20Permanent%20Rule.pdf']]},
+ {h:'Expansive clay soils — the real redesign',c:'h',t:'Central Oklahoma clays heave and shrink seasonally. Neither the A2.0 slab (4" with 4" rigid under, 16" × 12" footing) nor the A3.0 crawlspace stemwall should be carried over as drawn: expect a local foundation design (deeper footings, stiffened/post-tensioned slab, or piers below the active zone) and a soils report once a lot exists. This 28 × 28 footprint with interior pony-wall footings has MORE foundation lines to get right than the 524.',src:[['Vesta Foundation Solutions','https://vestafoundationsolutions.com/oklahoma-red-clay-soil-foundation-problems-2/']]},
+ {h:'Frost depth',c:'m',t:'18" for OKC (aggregator sites; not checked against OKC\'s amendment table). A3.0 shows "1\'-0"" footing depth with "18 in min" grade-to-joist — footing bottom must be ≥18" below finished grade here.',src:[['frostlinedepth.com','https://www.frostlinedepth.com/frost-line/oklahoma/']]},
+ {h:'Wind / tornado — the one load that goes UP',c:'m',t:'Ultimate design wind ≈115 mph in OKC vs 100 mph on A0.0. Keep the hurricane ties at every rafter (A2.0/A3.0), add wall-to-foundation hold-downs at braced panels (N-1 already calls ⅝" tie-downs), consider 32–48" bolt spacing. The porch gable on two 6×6 posts is the uplift-sensitive piece: post bases and beam-to-post straps need a local check. No code requires a safe room; SoonerSafe rebates were reported closed for 2026.',src:[['Gunderson Engineering','https://gundersonengineering.com/tornado-wind-load-requirements-oklahoma/']]},
+ {h:'Snow & seismic',c:'m',t:'≈10 psf ground snow vs 25 psf on the plans; SDC likely B/C vs D1 (Medford). The 2×12 / 2×8 rafters and the N-1 bracing are over-built for OKC — not a problem, just not a savings you can bank without an engineer.',src:[['up.codes OK IRC 2018 ch.3','https://up.codes/viewer/oklahoma/irc-2018/chapter/3/building-planning']]},
+ {h:'Stamped engineering?',c:'m',t:'A one-story conventional wood-frame dwelling within IRC prescriptive limits usually needs no stamp. BUT this plan carries its ridge on interior balloon-framed bearing walls with an "engineered ridge" whose size is not on the sheets, and the foundation must change for clay — expect the plans examiner to want an Oklahoma-licensed engineer on the foundation and the ridge/bearing-wall load path. Not confirmed with OKC.',src:[]},
+ {h:'HVAC adequacy, climate zone 3A',c:'l',t:'He cools/heats 810 sf of Oregon with one 24k BTU head "aimed down the hall". OKC summers are hotter and more humid (zone 3A, ≈100 °F design days) and the master bedroom is behind two doors from the hall head. A Manual J for OKC may well call for a second head or a ducted mini-split cassette for the bedrooms. UNVERIFIED — get a local Manual J; do not copy the single-head decision.',src:[]},
+ {h:'Climate zone & insulation',c:'l',t:'Oklahoma County is IECC zone 3A (plans are 4C marine). Prescriptive values found: wall R-13 (R-20 or 13+5 in newer editions), ceiling R-30/38, floor R-13/19, windows U-0.32–0.38 — depends on which energy chapter OKC enforces. The plan\'s R-21/R-38/R-49/R-30/U-0.27 exceeds any of them.',src:[['Oklahoma 2015 energy guide (PDF)','https://eepartnership.org/wp-content/uploads/2015/04/OK-2015-Energy-Code-Compliance-Guide.pdf']]},
+ {h:'Permit fees & utilities',c:'l',t:'Aggregators list ≈$0.16/sf + $75 min + trade permits (a few hundred dollars), not Oregon\'s $32k SDCs. OKC sewer system-development charge was reported as $100 + $50 per bathroom — two baths here. Water tap and OG&E second-service costs are lot-dependent and were not retrieved.',src:[['OKC Utilities rates & fees','https://www.okc.gov/departments/utilities/customer-service/rates-fees'],['permitcalculator.com','https://permitcalculator.com/cities/oklahoma-city-ok/']]},
+ {h:'Owner-builder & trades',c:'m',t:'Oklahoma generally lets a homeowner pull a permit for an owner-occupied residence; licensed electrical/plumbing/mechanical contractors otherwise. Whether a rental ADU qualifies for the homeowner exemption is UNVERIFIED — ask Development Services and the Construction Industries Board.',src:[['build-your-house.com (aggregator)','https://build-your-house.com/permitting/state-guides/oklahoma']]},
+ {h:'2026 OKC pricing',c:'l',t:'NOT researched for this page (the separate OKC research file was not available). His 2023 Oregon numbers on the Costs tab are a calibration only: no SDCs, different lumber/concrete/labor markets, three years of inflation. Get three local bids on foundation and framing before trusting any per-square-foot figure.',src:[]},
+];
+
+const UNREAD=[
+ 'The plan set is titled "MODEL 779 ADU" and states 779 sf of living floor and a 779 sf footprint (28\'-0" × 27\'-10"); "810 sf" is his spoken/marketing figure. Nothing on the sheets adds to 810 (porch brings the footprint to 829).',
+ 'Roof pitch: elevations and sections draw 5:12 on every slope; the cover page says "comp shingle, 5/12 & 7/12" and the roof plan tags the porch gable "12/7"; the front elevation tags the porch gable "5/12"; Part 6 says "6:12" twice for this unit. Modeled at 5:12 everywhere.',
+ 'Ridge: the plans draw no ridge member or beam schedule for the main roof — only "balloon frame walls (bearing)". Part 6 calls it a "supporting engineered ridge beam". Modeled as a 1¾" × 11⅞" LVL ridge at the building centerline (z = 13\'-11"), bearing on the balloon-framed bedroom-front / closet-front walls, all flagged inferred.',
+ 'Raised heel: roof notes say 9"; with the 15\'-3⅜" ridge height on the cover and a 2×12 at 5:12 over an 8 ft plate the geometry closes with ≈5½" — the model uses the cover\'s ridge height.',
+ 'Interior wall thicknesses are not annotated; back-solved from the dimension strings (27\'-1" interior = 5\'-2½" + 7\'-7" + 3\'-0" + 3\'-7" + 7\'-8½"). Bath walls modeled 2×6, the rest 2×4.',
+ 'Window sill heights are not dimensioned; scaled by eye from the elevations (master 5050 sill ≈2\'-0", bed #2 5040 ≈3\'-0", shower 3010 ≈6\'-0", bed/master 5020s ≈4\'-4" (his "higher sill"), kitchen 4030 ≈3\'-7", living 5050s ≈1\'-6", front 3050 ≈1\'-6", 1630 sidelights ≈1\'-6").',
+ 'Which wall he left blank as built ("we have a house 15 feet away so we didn\'t put windows on this wall") is not identifiable — the plan draws windows on all four walls and the model follows the plan.',
+ 'The 6\'-0" patio slider and the ≈100 sf rear patio he describes in Part 15 are not on this plan set; not modeled.',
+ 'As built the kitchen got "a little L" with the sink turned toward downtown (Part 14); the plan draws a straight galley on the left wall with the sink under the 4030 window, which is what is modeled.',
+ 'Storage loft "4 feet wide, 12 feet deep, with an outlet and a light" (Part 15): location not drawn; modeled as a 4 × 12 decked area on the ceiling joists over the hall/bath row, reached through the 30 × 20 attic hatch, flagged inferred.',
+ 'Porch: A2.0 shows the RB02 glulams on the post lines; the roof plan triangle puts the porch eaves at the post lines (≈ no side overhang) and the valley apex ≈ 22\'-8" from the rear wall; the model\'s valley lands at 24\'-2" because it ties the porch eave to the main eave height as the front elevation draws.',
+ 'Stud positions, kings/trimmers/cripples, lookouts, gable studs, eave blocking, ceiling-joist strongbacks and the ridge are NOT drawn on the plans; all amber "inferred".',
+ 'Both foundation options are drawn (A2.0 slab with 4" rigid under; A3.0 crawlspace). He built stemwall/crawlspace for both units (Parts 2–4), which is what the model shows.',
+ 'The plan shows "Cadet" electric wall heaters in both baths and three mini-split heads; he installed one 24k head and never mentions the wall heaters. Only the single head is modeled.'
+];
+</script>
+<script>
+// ===================== 3D MODEL (units: feet; x = width 0..28 left→right, z = depth, rear wall at z=0, front wall at z=27.83, porch z 27.83..32.83; y up, grade = 0)
+const W=28, D=27.833, FF=1.22, PL=FF+8, WT=0.458, WT4=0.292, SW=1.0, PS=FF-0.46;
+const RZ=14.05, PT=5/12, ANG=Math.atan(PT), CA=Math.cos(ANG), SA=Math.sin(ANG);
+const RT=FF+15.28;               // top of rafters at the ridge (A0.0 / A1.0 "15'-3 3/8"" to top of roof)
+const RD12=0.9375/CA, RD8=0.604/CA, RD6=0.458/CA;   // plumb depths
+const EZ_N=-1.333, EZ_S=D+1.333;  // eave lines (16" overhangs)
+const LEN_N=(RZ-EZ_N)/CA, LEN_S=(EZ_S-RZ)/CA;        // slope lengths eave→ridge
+const topY=z=>RT-PT*Math.abs(z-RZ);                  // top-of-rafter line
+const gy=z=>topY(z)-RD12;                             // 2×12 rafter underside
+const RIDGE_TOP=RT-RD12-0.125, RIDGE_BOT=RIDGE_TOP-0.99;
+// porch gable
+const PX=12.71, PH=5.5, P_E=topY(EZ_S), P_RT=P_E+PT*PH, P_APEX=RZ+(RT-P_RT)/PT; // eave top, ridge top, valley apex z
+const QA={issues:[]};
+const scene=new THREE.Scene();
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+const camera=new THREE.PerspectiveCamera(42,1,0.1,400);
+scene.add(new THREE.HemisphereLight(0xe8eef5,0x8b7d68,0.55));
+const sun=new THREE.DirectionalLight(0xfff2e0,1.25); sun.position.set(34,50,40); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); const sc=sun.shadow.camera; sc.left=-55;sc.right=55;sc.top=55;sc.bottom=-55;sc.near=1;sc.far=180; sun.shadow.bias=-0.0006; sun.shadow.normalBias=0.02; scene.add(sun); scene.add(sun.target); sun.target.position.set(14,5,16);
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.35); fill.position.set(-30,20,-20); scene.add(fill);
+
+// ---- procedural textures
+function canvasTex(draw,size=256,rot=0){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');draw(g,size);let out=c;if(rot){out=document.createElement('canvas');out.width=out.height=size;const o=out.getContext('2d');o.translate(size/2,size/2);o.rotate(rot);o.drawImage(c,-size/2,-size/2);}const t=new THREE.CanvasTexture(out);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
+const T={};
+T.siding=canvasTex((g,s)=>{g.fillStyle='#f1ecdf';g.fillRect(0,0,s,s);const rows=4;for(let i=0;i<rows;i++){const y=i*s/rows;const gr=g.createLinearGradient(0,y,0,y+s/rows);gr.addColorStop(0,'rgba(0,0,0,0.22)');gr.addColorStop(0.18,'rgba(0,0,0,0.04)');gr.addColorStop(1,'rgba(255,255,255,0.05)');g.fillStyle=gr;g.fillRect(0,y,s,s/rows);}});
+T.roof=canvasTex((g,s)=>{g.fillStyle='#565a5f';g.fillRect(0,0,s,s);const rows=4;for(let i=0;i<rows;i++){const y=i*s/rows;let x=(i%2)*20;g.fillStyle='rgba(0,0,0,0.35)';g.fillRect(0,y,s,4);while(x<s){const w=36;const v=Math.random()*0.12;g.fillStyle='rgba(255,255,255,'+v+')';g.fillRect(x+1,y+4,w-3,s/rows-4);x+=w;}}});
+T.osb=canvasTex((g,s)=>{g.fillStyle='#c9a86a';g.fillRect(0,0,s,s);for(let i=0;i<900;i++){g.fillStyle='rgba('+(80+Math.random()*120|0)+','+(60+Math.random()*80|0)+',20,'+(0.25+Math.random()*0.4)+')';g.fillRect(Math.random()*s,Math.random()*s,4+Math.random()*10,1.5+Math.random()*3);}});
+T.oak=canvasTex((g,s)=>{const pw=s/12;for(let i=0;i<12;i++){const l=58+Math.random()*14;g.fillStyle=`hsl(30,45%,${l}%)`;g.fillRect(0,i*pw,s,pw);g.fillStyle='rgba(0,0,0,0.18)';g.fillRect(0,i*pw,s,1);const off=Math.random()*s;g.fillRect(off,i*pw,1,pw);}});
+T.tile=canvasTex((g,s)=>{g.fillStyle='#6f7377';g.fillRect(0,0,s,s);for(let i=0;i<2;i++)for(let j=0;j<4;j++){g.fillStyle=`hsl(210,4%,${52+Math.random()*8}%)`;g.fillRect(i*s/2+2,j*s/4+2,s/2-4,s/4-4);}});
+T.conc=canvasTex((g,s)=>{g.fillStyle='#b8b4ac';g.fillRect(0,0,s,s);for(let i=0;i<500;i++){g.fillStyle='rgba(0,0,0,'+Math.random()*0.08+')';g.fillRect(Math.random()*s,Math.random()*s,2,2);}});
+T.grass=canvasTex((g,s)=>{g.fillStyle='#a9ab8c';g.fillRect(0,0,s,s);for(let i=0;i<700;i++){g.fillStyle='rgba(60,80,30,'+Math.random()*0.12+')';g.fillRect(Math.random()*s,Math.random()*s,3,3);}});
+T.gravel=canvasTex((g,s)=>{g.fillStyle='#9b968d';g.fillRect(0,0,s,s);for(let i=0;i<900;i++){g.fillStyle='rgba('+(Math.random()>0.5?'255,255,255':'0,0,0')+','+Math.random()*0.18+')';g.beginPath();g.arc(Math.random()*s,Math.random()*s,1+Math.random()*3,0,7);g.fill();}});
+function tex(t,rx,ry){const c=t.clone();c.needsUpdate=true;c.repeat.set(rx,ry);return c;}
+
+// ---- materials
+const M={};
+const std=(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:0.85,metalness:0},o));
+M.wood=std({color:0xdcc49c}); M.inf=std({color:0xd9862a}); M.eng=std({color:0xe2cf9f}); M.pt=std({color:0x8e8a55}); M.glulam=std({color:0xb8864f,roughness:0.6}); M.lvl=std({color:0xc8a66a,roughness:0.6});
+M.conc=std({map:tex(T.conc,1,1),color:0xd8d4cc}); M.soil=std({color:0x8c7352,roughness:1}); M.gravel=std({map:tex(T.gravel,4,4)}); M.ground=std({map:tex(T.grass,60,60)});
+M.ply=std({color:0xdcc69c}); M.osb=std({map:tex(T.osb,1,1)}); M.drywall=std({color:0xf4f1ea,roughness:0.95}); M.trim=std({color:0xfbfaf6,roughness:0.7});
+M.shingle=std({map:tex(T.roof,1,1),roughness:0.95}); M.steel=std({color:0xbfc3c6,metalness:0.6,roughness:0.35}); M.dark=std({color:0x3a3d40});
+M.glass=new THREE.MeshPhysicalMaterial({color:0xbcd4e2,transparent:true,opacity:0.42,roughness:0.1,metalness:0,transmission:0});
+M.door=std({color:0x44534d,roughness:0.6}); M.batt=std({color:0xf2a7b8,roughness:1}); M.white=std({color:0xf7f5f0}); M.granite=std({color:0x2b2c2e,roughness:0.35,metalness:0.1});
+M.cab=std({color:0xb98652,roughness:0.6}); M.sofa=std({color:0x6c8481}); M.bed=std({color:0xe7e1d6}); M.wool=std({color:0xb7a48a}); M.abs=std({color:0x222222,roughness:0.5}); M.pex_r=std({color:0xc0392b}); M.pex_b=std({color:0x2c6fb0});
+M.ghost=new THREE.MeshStandardMaterial({color:0x7fb0d0,transparent:true,opacity:0.22,depthWrite:false,roughness:1});
+M.sid=std({map:tex(T.siding,1,1)});
+const geoBox=new THREE.BoxGeometry(1,1,1);
+
+const ALL=[]; const root=new THREE.Group(); scene.add(root);
+function B(x0,x1,y0,y1,z0,z1,mat,o={}){const m=new THREE.Mesh(geoBox,mat);m.scale.set(x1-x0,y1-y0,z1-z0);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);tag(m,o);return m;}
+function tag(m,o){m.castShadow=m.receiveShadow=true;m.userData=Object.assign({stage:11,name:'',spec:'',src:'',inf:false},o);m.userData.base=m.material;(o.group||root).add(m);ALL.push(m);return m;}
+// member lying in the main roof plane. side 'N' (rear slope, z<RZ) or 'S' (front slope). s0,s1 = distance along the slope from the eave. depthN = thickness normal to the roof, offN = top face below the rafter-top line (negative = above). x0,x1 along the ridge.
+function slab(side,s0,s1,depthN,offN,x0,x1,mat,o={}){const L=s1-s0,sm=(s0+s1)/2;const z=(side==='N')?EZ_N+sm*CA:EZ_S-sm*CA;const d=offN+depthN/2;const yc=topY(z)-d*CA;const zc=(side==='N')?z+d*SA:z-d*SA;const m=new THREE.Mesh(geoBox,mat);m.scale.set(x1-x0,depthN,L);m.position.set((x0+x1)/2,yc,zc);m.rotation.x=(side==='N')?-ANG:ANG;tag(m,o);return m;}
+// member in the PORCH roof plane: side 'W' (x<PX) or 'E'. h0,h1 = horizontal distance from the porch ridge. z0,z1 along the porch ridge.
+function pslab(side,h0,h1,depthN,offN,z0,z1,mat,o={}){const L=(h1-h0)/CA,hm=(h0+h1)/2;const x=(side==='W')?PX-hm:PX+hm;const y=P_RT-PT*hm;const d=offN+depthN/2;const xc=(side==='W')?x+d*SA:x-d*SA;const yc=y-d*CA;const m=new THREE.Mesh(geoBox,mat);m.scale.set(L,depthN,z1-z0);m.position.set(xc,yc,(z0+z1)/2);m.rotation.z=(side==='W')?ANG:-ANG;tag(m,o);return m;}
+// porch roof PLANE clipped to the valley: polygon (u=slope dist from ridge, v=z) extruded by thickness t, top face offN below the surface
+function pplane(side,t,offN,mat,o={}){const uE=PH/CA;const pts=[[0,P_APEX],[uE,EZ_S],[uE,EZ_S+5],[0,EZ_S+5]];const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],side==='W'?p[1]:-p[1])));const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false});const m=new THREE.Mesh(g,mat);
+  const xA=(side==='W')?new THREE.Vector3(-CA,-SA,0):new THREE.Vector3(CA,-SA,0);const yA=(side==='W')?new THREE.Vector3(0,0,1):new THREE.Vector3(0,0,-1);const zA=new THREE.Vector3().crossVectors(xA,yA);const mx=new THREE.Matrix4().makeBasis(xA,yA,zA);m.quaternion.setFromRotationMatrix(mx);
+  const d=offN+t;m.position.set(PX+zA.x*(-d),P_RT+zA.y*(-d),0);tag(m,o);return m;}
+function tri(pts,holes,z0,z1,mat,o={}){const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));(holes||[]).forEach(h=>{sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],p[1]))));});const g=new THREE.ExtrudeGeometry(sh,{depth:z1-z0,bevelEnabled:false});const m=new THREE.Mesh(g,mat);m.position.z=z0;tag(m,o);return m;}
+// polygon in (z,y) extruded along x from x0 to x1
+function triZ(pts,x0,x1,mat,o={}){const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));const g=new THREE.ExtrudeGeometry(sh,{depth:x1-x0,bevelEnabled:false});const m=new THREE.Mesh(g,mat);m.rotation.y=-Math.PI/2;m.position.x=x1;tag(m,o);return m;}
+function cyl(r,len,mat,o){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),mat);tag(m,o);return m;}
+
+// ================= SITE (stage 0)
+{ const sh=new THREE.Shape([[-120,-120],[120,-120],[120,120],[-120,120]].map(p=>new THREE.Vector2(p[0],p[1])));
+  sh.holes.push(new THREE.Path([[-2,-2],[30,-2],[30,35],[-2,35]].map(p=>new THREE.Vector2(p[0],p[1]))));
+  const g=new THREE.ShapeGeometry(sh);const m=new THREE.Mesh(g,M.ground);m.rotation.x=-Math.PI/2;m.position.y=0;m.receiveShadow=true;m.userData={stage:0,name:'Grade',ground:true,base:M.ground};root.add(m);ALL.push(m);
+  B(-2,30,-1.65,-1.55,-2,35,M.gravel,{stage:0,name:'Pad cut, compacted',spec:'Cut ≈22" so joist bottoms clear grade by 18" (A3.0 detail 1). His lot: 36" cut + 18" of rock per the soils engineer — both pads cut together, this one on the corner.',src:'A3.0 + Part 1'});
+  B(-2.02,-2,-1.65,0,-2,35,M.soil,{stage:0,name:'Excavation',src:'Part 1'});B(30,30.02,-1.65,0,-2,35,M.soil,{stage:0,name:'Excavation'});B(-2,30,-1.65,0,-2.02,-2,M.soil,{stage:0,name:'Excavation'});B(-2,30,-1.65,0,35,35.02,M.soil,{stage:0,name:'Excavation'});
+  [[-3,-3],[31,-3],[-3,31],[31,31]].forEach(([x,z])=>{B(x-0.1,x+0.1,0,1.5,z-0.1,z+0.1,M.wood,{stage:0,until:0,name:'Batter board stake'});});
+  B(0,W,1.45,1.47,-0.01,0.01,M.dark,{stage:0,until:0,name:'String line (building line)'});B(0,W,1.45,1.47,D-0.01,D+0.01,M.dark,{stage:0,until:0,name:'String line'});B(-0.01,0.01,1.45,1.47,0,D,M.dark,{stage:0,until:0,name:'String line'});B(W-0.01,W+0.01,1.45,1.47,0,D,M.dark,{stage:0,until:0,name:'String line'});
+  const co=cyl(0.17,1.2,M.white,{stage:0,name:'Sewer cleanout',spec:'4" PVC lateral at 2% (¼"/ft) to the street stub; cleanout within 5 ft of the building; 6" sewer sleeve through the right stemwall (A3.0 "verify location")',src:'Part 3 / A3.0'});co.position.set(31,-1.0,5);
+  B(33,34.5,0,0.08,8,9.5,M.conc,{stage:0,name:'Water meter box',spec:'¾" meter in the sidewalk vault; 1" PVC through the existing sleeve — "probably a five to eight thousand dollar savings"',src:'Part 1'});
+}
+// ================= FOUNDATION (stage 1) — crawlspace option (A3.0), what he built
+{ const fs={stage:1,src:'A3.0 / A4.0'};
+  const fb=-1.75,ft=-1.08;
+  [[-0.333,W+0.333,-0.333,1.0],[-0.333,W+0.333,D-1.0,D+0.333],[-0.333,1.0,1.0,D-1.0],[W-1.0,W+0.333,1.0,D-1.0]].forEach(([x0,x1,z0,z1])=>B(x0,x1,fb,ft,z0,z1,M.conc,{...fs,name:'Footing 16"×8"',spec:'2 ea #4 continuous + 1 top, verticals 4 ft o.c., 3" clear; A3.0 detail 1 draws 16" wide × 1\'-0" deep; code minimum for one story is 12"×6" — he pours the two-story 16×8 every time'}));
+  [[0,W,0,0.667],[0,W,D-0.667,D],[0,0.667,0.667,D-0.667],[W-0.667,W,0.667,D-0.667]].forEach(([x0,x1,z0,z1])=>B(x0,x1,ft,SW,z0,z1,M.conc,{...fs,name:'Stemwall 8" × ≈2\'-1"',spec:'1⅛" plywood panels 24" tall on ready clips; ½"×10" anchor bolts 6 ft o.c. (A3.0 "1/2 x 10 AB 6\' O.C."); ≈12" exposed above grade here ("varies with grade")'}));
+  // interior pony-wall footings on the A3.0 bearing lines
+  const pony=[[0.667,W-0.667,11.3],[0.667,5.67,13.6],[13.33,W-0.667,14.42]];
+  pony.forEach(([x0,x1,z])=>B(x0,x1,-1.4,-0.9,z-0.5,z+0.5,M.conc,{...fs,name:'Interior footing (pony wall)',spec:'A3.0 crawlspace plan: bearing lines at 11\'-4" (full width), 13\'-7" (left 5\'-8") and 14\'-5" (right 14\'-8"); 24"×18" clear access gaps through the pony walls'}));
+  [[5.67,11.3,13.6],[13.33,11.3,14.42]].forEach(([x,z0,z1])=>B(x-0.5,x+0.5,-1.4,-0.9,z0,z1,M.conc,{...fs,name:'Interior footing (cross pony wall)',src:'A3.0'}));
+  // vents near corners + along the long walls
+  [[1.3,2.63,0,0.667],[W-2.63,W-1.3,0,0.667],[13.3,14.63,0,0.667],[1.3,2.63,D-0.667,D],[W-2.63,W-1.3,D-0.667,D],[20.3,21.63,D-0.667,D]].forEach(([x0,x1,z0,z1])=>B(x0,x1,0.15,0.8,z0-0.02,z1+0.02,M.dark,{...fs,name:'Screened foundation vent',spec:'1 sf net per 150 sf of crawl (779/150 ≈ 5.2 sf), one within 3 ft of each corner (A0.0, A3.0); held ≈4" below the plate'}));
+  [[0,0.667,1.3,2.63],[0,0.667,D-2.63,D-1.3],[W-0.667,W,1.3,2.63],[W-0.667,W,D-2.63,D-1.3],[0,0.667,13,14.33],[W-0.667,W,18,19.33]].forEach(([x0,x1,z0,z1])=>B(x0-0.02,x1+0.02,0.15,0.8,z0,z1,M.dark,{...fs,name:'Screened foundation vent',spec:'Plastic vent box set in the forms; concrete pumped under it carefully'}));
+  for(let x=1;x<W;x+=6){B(x-0.03,x+0.03,SW,SW+0.25,0.3,0.36,M.steel,{...fs,name:'Anchor bolt ½"×10"',spec:'6 ft o.c., within 12" of plate ends, 3/16" plate washer (he missed one corner bolt on this unit — epoxy redhead)'});B(x-0.03,x+0.03,SW,SW+0.25,D-0.36,D-0.3,M.steel,{...fs,name:'Anchor bolt ½"×10"'});}
+  for(let z=1;z<D;z+=6){B(0.3,0.36,SW,SW+0.25,z-0.03,z+0.03,M.steel,{...fs,name:'Anchor bolt ½"×10"'});B(W-0.36,W-0.3,SW,SW+0.25,z-0.03,z+0.03,M.steel,{...fs,name:'Anchor bolt ½"×10"'});}
+  B(W-0.26,W-0.2,SW,SW+0.6,D-1.0,D-0.94,M.steel,{...fs,name:'Ufer ground',spec:'20 ft of rebar tied into the footing, stubbed up at the front-right corner for the panel ground',src:'Part 3 / A3.0 "½" reb grnd"'});
+  // porch post footings + slab + step
+  [[PX-5,32.08],[PX+5,32.08]].forEach(([x,z])=>B(x-1,x+1,-1.1,-0.43,z-1,z+1,M.conc,{...fs,name:'Post footing "B" 24×24×8',spec:'2 ea #4 each way; 4×4, 4×6 or 6×6 post (A2.0/A3.0 footing table); at 7\'-8½" and 17\'-8½" from the left'}));
+  B(PX-5,PX+5,-1.55,0.42,D,D+2,M.gravel,{...fs,name:'Backfill / compacted rock',spec:'Never pour on loose fill: compact rock under the porch slab',src:'Part 5'});B(PX-5,PX+5,0,0.42,D+2,D+5,M.gravel,{...fs,name:'Compacted rock under slab'});
+  B(PX-5,PX+5,0.42,PS,D,D+5,M.conc,{...fs,name:'Porch slab 10\'×5\' × 4"',spec:'#4 at 18" grid (A2.0/A3.0 "4" conc slab #4 18" grid"), broom finish; modeled 5½" below the finished floor',src:'A3.0 + Part 5'});
+  B(PX-5,PX+5,0,0.3,D+5,D+6.5,M.conc,{...fs,name:'Step 18" deep × 5½"',src:'Part 5 ("about 20 inches of grade difference" at his porch)'});
+  [[-2,0,-2,30],[W,30,-2,30],[0,W,-2,0],[0,PX-5,D,30],[PX+5,W,D,30],[-2,30,30,35]].forEach(([x0,x1,z0,z1])=>B(x0,x1,-1.55,0,z0,z1,M.soil,{...fs,name:'Backfill',spec:'3" perf footing drain + 3" sch-40 gutter drains before backfilling; slope away from the wall',src:'A3.0 + Part 3'}));
+  B(0.667,W-0.667,-1.55,-1.5,0.667,D-0.667,M.dark,{...fs,name:'6-mil vapor barrier on crawl floor',spec:'Over undisturbed native soil sloped to the foundation drains (A3.0)'});
+}
+// ================= FLOOR SYSTEM (stage 2)
+{ const s={stage:2};
+  [[0,W,0,0.604],[0,W,D-0.604,D],[0,0.604,0.604,D-0.604],[W-0.604,W,0.604,D-0.604]].forEach(([x0,x1,z0,z1])=>B(x0,x1,SW,SW+0.125,z0,z1,M.pt,{...s,name:'PT mud sill',spec:'2×6 PT per A3.0 (he used 2×8 PT) on sill sealer, bolted with 3/16" plate washers',src:'A3.0 + Part 4'}));
+  for(let x=1;x<W;x+=2){B(x-0.0625,x+0.0625,SW-0.99,SW,0.604,D-0.604,M.eng,{...s,name:'Floor joist 11⅞" BCI 6000 1.7',spec:'24" o.c. with joist hangers (A3.0 floor framing), running front-to-back, bearing on the center pony walls',src:'A3.0 floor framing'});}
+  const pw=(x0,x1,z0,z1,n)=>{B(x0,x1,-0.9,-0.775,z0,z1,M.pt,{...s,name:'Pony wall PT plate'});if(x1-x0>z1-z0){for(let x=x0+0.1;x<x1;x+=2)B(x,x+0.125,-0.775,-0.24,z0,z1,M.wood,{...s,name:'Pony wall stud 2×4',spec:'24" o.c. (A3.0 detail 2 "interior pony wall")',src:'A3.0'});}else{for(let z=z0+0.1;z<z1;z+=2)B(x0,x1,-0.775,-0.24,z,z+0.125,M.wood,{...s,name:'Pony wall stud 2×4',src:'A3.0'});}B(x0,x1,-0.24,0.01,z0,z1,M.wood,{...s,name:'Pony wall double top plate',spec:'Carries the joists at the '+n+' bearing line'});};
+  pw(0.667,W-0.667,11.15,11.45,'11\'-4"');pw(0.667,5.67,13.45,13.75,'13\'-7" (left)');pw(13.33,W-0.667,14.27,14.57,'14\'-5" (right)');pw(5.52,5.82,11.45,13.45,'5\'-8" cross');pw(13.18,13.48,11.45,14.27,'13\'-4" cross');
+  [[1,5],[9,13],[17,21],[25,27.2]].forEach(([a,b])=>B(a,b,-0.9,0.01,11.45,11.49,M.osb,{...s,name:'Pony wall shear 7/16" OSB',spec:'Every other 4 ft bay so air can move; anything under 24" tall gets sheared',src:'Part 4'}));
+  // underfloor plumbing — two wet lines
+  const p=(x,y,z,len,axis,r,mat,name,spec)=>{const c=cyl(r,len,mat,{...s,name,spec,src:'Part 4'});c.position.set(x,y,z);if(axis==='z')c.rotation.x=Math.PI/2;if(axis==='x')c.rotation.z=Math.PI/2;return c;};
+  p(13.0,0.35,14,26,'z',0.13,M.abs,'3" ABS waste main','Runs under the bath / master-bath wet wall line to the 6" sewer sleeve in the right stemwall; 2% fall');
+  p(20,0.35,D-2.2,14,'x',0.13,M.abs,'3" ABS to sewer sleeve','Out through the right (east) stemwall near the front corner — A3.0 "verify location"');
+  [[9.3,15.6,0.17,'Hall bath toilet 3" closet bend'],[7.0,13,0.09,'Tub drain 2"'],[11.5,15.8,0.09,'Vanity drain 2"'],[12.9,4.7,0.17,'Master bath toilet 3" closet bend'],[12.5,1.5,0.09,'Shower drain 2"'],[11.8,6.8,0.09,'Master vanity drain 2"'],[1.3,21.4,0.09,'Kitchen sink 2" w/ cleanout (comes up on a 45° past the window king studs)'],[1.1,23.5,0.09,'Dishwasher drain 2"'],[17.6,12.6,0.09,'W/D standpipe 2"']].forEach(([x,z,r,n])=>p(x,0.75,z,0.9,'y',r,M.abs,n,''));
+  p(1.3,0.35,18,8,'z',0.09,M.abs,'2" kitchen branch','');p(7.1,0.35,18,11.5,'x',0.09,M.abs,'2" branch to the main','');p(12.5,0.35,4,6,'z',0.09,M.abs,'2" master-bath branch','');
+  p(13.4,0.6,14,26,'z',0.04,M.pex_b,'PEX cold ¾"','Expanded-ring PEX; freeze-tolerant, fast');p(13.55,0.6,14,26,'z',0.04,M.pex_r,'PEX hot ¾"','From the exterior gas tankless on the right wall');
+  B(0,W,SW+0.125,FF,0,D,M.ply,{...s,name:'Subfloor 1⅛" T&G plywood',spec:'Glued, 2½" galvanized ring-shank 6"/12"; 7/8" T&G on A3.0',src:'A3.0 + Part 5'});
+  B(21.5,23.5,FF,FF+0.02,11.8,13.8,M.dark,{...s,name:'Crawl hatch 24"×24"',spec:'In the master closet floor (A1.0); 24×18 access through each pony wall below',src:'A1.0'});
+  B(0,W,SW-0.99-0.9,SW-0.99,0,D,M.batt,{stage:9,name:'Underfloor insulation R-30',spec:'Installed after dry-in so rain never wets it (A3.0)',src:'A3.0 + Part 4'});
+}
+// ================= WALL FRAMING helpers
+function frame(len,h,open,thick,o,hh){const mem=[];mem.push({u0:0,u1:len,v0:0,v1:0.125,n:'Bottom plate',inf:false});mem.push({u0:0,u1:len,v0:h-0.25,v1:h-0.125,n:'Top plate',inf:false});mem.push({u0:0,u1:len,v0:h-0.125,v1:h,n:'Double top plate',inf:false});
+  const inOp=u=>open.find(p=>u>p.at-0.3&&u<p.at+p.w+0.3);
+  const studs=[0];for(let u=1.333;u<len-0.2;u+=1.333)studs.push(u);studs.push(len-0.125);
+  studs.forEach(u=>{const p=inOp(u+0.0625);if(!p){mem.push({u0:u,u1:u+0.125,v0:0.125,v1:h-0.25,n:'Stud '+(thick>0.4?'2×6':'2×4'),inf:true});}});
+  open.forEach(p=>{const H=hh||0.79;const ht=p.head+H;mem.push({u0:p.at-0.25,u1:p.at-0.125,v0:0.125,v1:h-0.25,n:'King stud',inf:true});mem.push({u0:p.at+p.w+0.125,u1:p.at+p.w+0.25,v0:0.125,v1:h-0.25,n:'King stud',inf:true});
+    mem.push({u0:p.at-0.125,u1:p.at,v0:0.125,v1:p.head,n:'Trimmer',inf:true});mem.push({u0:p.at+p.w,u1:p.at+p.w+0.125,v0:0.125,v1:p.head,n:'Trimmer',inf:true});
+    mem.push({u0:p.at-0.125,u1:p.at+p.w+0.125,v0:p.head,v1:Math.min(ht,h-0.25),n:p.hdr||'Header 4×10 DF#2',inf:false,hdr:true});
+    if(p.sill>0.2)mem.push({u0:p.at,u1:p.at+p.w,v0:p.sill-0.125,v1:p.sill,n:'Sill',inf:true});
+    studs.forEach(u=>{if(u>p.at&&u+0.125<p.at+p.w){if(p.sill>0.3)mem.push({u0:u,u1:u+0.125,v0:0.125,v1:p.sill-0.125,n:'Cripple',inf:true});if(ht<h-0.3)mem.push({u0:u,u1:u+0.125,v0:ht,v1:h-0.25,n:'Cripple',inf:true});}});});
+  return mem;}
+function placeWall(w,mem,stage,extra){mem.forEach(m=>{const mat=m.inf?M.inf:M.wood;const o={stage,name:m.n,inf:m.inf,src:m.inf?'Not drawn — standard framing, position inferred':(m.hdr?'A2.0 header schedule':'A3.0 wall section'),...extra};
+  if(w.dir==='x')B(w.x+m.u0,w.x+m.u1,FF+m.v0,FF+m.v1,w.z,w.z+w.t,mat,o);else B(w.x,w.x+w.t,FF+m.v0,FF+m.v1,w.z+m.u0,w.z+m.u1,mat,o);});}
+const h8=8;
+const WALLS={
+ rear:{dir:'x',x:0,z:0,t:WT,len:W,ext:true,open:[{at:2.8,w:5,sill:3.0,head:7.0,type:'5040 X/O egress (bedroom #2)'},{at:13.0,w:3,sill:6.0,head:7.0,type:'3010 XO (master shower)',hdr:'Header 4×8 DF#2'},{at:19.4,w:5,sill:2.0,head:7.0,type:'5050 X/O egress (master)'}]},
+ front:{dir:'x',x:0,z:D-WT,t:WT,len:W,ext:true,open:[{at:3.5,w:3,sill:1.5,head:6.5,type:'3050 SH (dining)',hdr:'Header 4×8 DF#2'},{at:9.5,w:1.5,sill:1.5,head:6.5,type:'1630 SH tempered (sidelight)',hdr:'Header 4×8 DF#2'},{at:11.2,w:3,sill:0,head:6.75,type:'3068 half-lite entry door',hdr:'Header 4×8 DF#2'},{at:14.4,w:1.5,sill:1.5,head:6.5,type:'1630 SH tempered (sidelight)',hdr:'Header 4×8 DF#2'},{at:19.8,w:5,sill:1.5,head:6.5,type:'5050 XO (living, front)'}]},
+ left:{dir:'z',x:0,z:WT,t:WT,len:D-2*WT,ext:true,open:[{at:3.5-WT,w:5,sill:4.33,head:6.33,type:'5020 X/O (bedroom #2, high sill)'},{at:19.2-WT,w:4,sill:3.6,head:6.6,type:'4030 X/O (kitchen, over the sink)',hdr:'Header 4×8 DF#2'}]},
+ right:{dir:'z',x:W-WT,z:WT,t:WT,len:D-2*WT,ext:true,open:[{at:3.5-WT,w:5,sill:4.33,head:6.33,type:'5020 X/O (master, high sill — faces the next unit)'},{at:17.6-WT,w:5,sill:1.5,head:6.5,type:'5050 XO (living, right)'}]},
+ // interior
+ bf1:{dir:'x',x:WT,z:11.167,t:WT4,len:13.25-WT,open:[{at:0.9-WT,w:4,sill:0,head:6.75,type:'4\'-0" bifold (bedroom #2 closet)',hdr:'Header (2) 2×6'}]},
+ bf2:{dir:'x',x:16.25,z:11.167,t:WT4,len:W-WT-16.25,balloon:'N',open:[{at:20.3-16.25,w:5,sill:0,head:6.75,type:'5\'-0" bifold (master closet)',hdr:'Header 4×8 DF#2'}]},
+ b2m:{dir:'z',x:10.46,z:WT,t:WT,len:11.167-WT,open:[{at:8.4-WT,w:2.5,sill:0,head:6.75,type:'2\'-6" door (bedroom #2)',hdr:'Header (2) 2×6'}]},
+ mbm:{dir:'z',x:16.42,z:WT,t:WT4,len:11.167-WT,balloonZ:true,open:[{at:5.3-WT,w:2.5,sill:0,head:6.75,type:'2\'-6" pocket door (master bath)',hdr:'Header (2) 2×6'},{at:8.4-WT,w:2.5,sill:0,head:6.75,type:'2\'-6" door (master bedroom)',hdr:'Header (2) 2×6'}]},
+ mbS:{dir:'x',x:10.92,z:7.875,t:WT4,len:16.42-10.92,open:[]},
+ bathL:{dir:'z',x:5.375,z:11.46,t:WT4,len:16.54-11.46,open:[]},
+ bathR:{dir:'z',x:12.79,z:11.46,t:WT,len:16.54-11.46,open:[{at:0.74,w:2.33,sill:0,head:6.75,type:'2\'-4" pocket door (bath)',hdr:'Header (2) 2×6'}]},
+ bathF:{dir:'x',x:5.375,z:16.54,t:WT4,len:13.25-5.375,balloon:'S',open:[]},
+ cF:{dir:'x',x:WT,z:13.46,t:WT4,len:5.375-WT,open:[]},
+ wdL:{dir:'z',x:16.25,z:11.46,t:WT4,len:17.42-11.46,open:[{at:0.44,w:2.67,sill:0,head:6.75,type:'2\'-8" door (W/D closet)',hdr:'Header (2) 2×6'}]},
+ wdR:{dir:'z',x:19.83,z:11.46,t:WT4,len:15.46-11.46,open:[]},
+ wdF:{dir:'x',x:16.25,z:15.17,t:WT4,len:19.83+WT4-16.25,balloon:'S',open:[]},
+ mcF:{dir:'x',x:19.83,z:14.0,t:WT4,len:W-WT-19.83,balloon:'S',ridge:true,open:[]},
+};
+Object.entries(WALLS).forEach(([k,w])=>{placeWall(w,frame(w.len,h8,w.open,w.t,{}),3,{wall:k});});
+// balloon studs above the plate on the bearing walls (plan: "balloon frame walls (bearing)"), on the gable ends, and the inferred attic walls
+function balloonX(x0,x1,z,t,top,stage,name,src,inf=true){for(let x=x0+0.0625;x<x1;x+=1.333){if(top>PL+0.1)B(x-0.0625,x+0.0625,PL,top,z,z+t,inf?M.inf:M.wood,{stage,name,inf,src,roof:true});}B(x0,x1,PL,PL+0.125,z,z+t,M.wood,{stage,name:'Plate',src:'A3.0',roof:true});}
+function balloonZ(x,t,z0,z1,topFn,stage,name,src){for(let z=z0+0.0625;z<z1;z+=1.333){const top=topFn(z)-0.05;if(top>PL+0.1)B(x,x+t,PL,top,z-0.0625,z+0.0625,M.inf,{stage,name,inf:true,src,roof:true});}B(x,x+t,PL,PL+0.125,z0,z1,M.wood,{stage,name:'Plate',roof:true});}
+balloonX(16.25,W-WT,11.167,WT4,topY(11.3)-RD12,3,'Balloon stud 2×4 — bearing wall (bedroom-front, carries the master vault rafters)','A2.0 roof plan "balloon frame walls (bearing)" — layout inferred');
+balloonX(5.375,16.54,16.54,WT4,topY(16.69)-RD12,3,'Balloon stud 2×4 — bearing wall (bath-front, carries the kitchen/living front-slope rafters)','A2.0 roof plan "balloon frame walls (bearing)"');
+balloonX(16.25,19.83+WT4,15.17,WT4,topY(15.32)-RD12,3,'Balloon stud 2×4 — W/D closet front (attic/vault separation)','Inferred from the ceiling plan');
+balloonX(19.83,W-WT,14.0,WT4,RIDGE_BOT,3,'Balloon stud 2×4 — ridge bearing wall (master closet front)','Part 6: "balloon framed walls supporting the ridge" — the plan does not size the ridge');
+balloonZ(16.42,WT4,WT,11.167,gy,3,'Balloon stud 2×4 — master bath / master wall (bearing)','A2.0 roof plan');
+balloonZ(16.25,WT4,15.46,16.83,z=>topY(z)-RD12,3,'Attic wall stud (hall attic / living vault)','INFERRED — not drawn');
+// ridge posts in the cross walls (inferred engineered-ridge supports)
+[[5.52,'bath / closet wall'],[12.9,'bath / hall wall'],[16.3,'hall / W-D closet wall'],[19.85,'W-D / master closet wall']].forEach(([x,n])=>B(x,x+0.29,PL,RIDGE_BOT,RZ-0.146,RZ+0.146,M.inf,{stage:3,name:'Ridge post (2) 2×4 in the '+n,inf:true,src:'INFERRED — the plans show no ridge member; posts where the cross walls pass under the ridge',roof:true}));
+// gable end balloon studs
+balloonZ(0,WT,WT,D-WT,gy,3,'Gable balloon stud 2×6 (left)','Part 5 "balloon frame gable walls" — layout inferred');
+balloonZ(W-WT,WT,WT,D-WT,gy,3,'Gable balloon stud 2×6 (right)','Part 5 — layout inferred');
+// porch posts
+[[PX-5,'left'],[PX+5,'right']].forEach(([x,n])=>B(x-0.25,x+0.25,PS,PL-0.79,31.83,32.33,M.inf,{stage:3,name:'Porch post 6×6 ('+n+')',inf:true,spec:'Footing table allows 4×4, 4×6 or 6×6; Part 5: "six by six posts that hold up our gable"',src:'A3.0 + Part 5'}));
+// ================= CEILING JOISTS, RIDGE, RAFTERS, PORCH ROOF (stage 4)
+{ const s={stage:4,roof:true};
+  // ceiling joists 2×6 24" o.c. over the flat 8' ceilings (bed #2, both baths, vestibule, hall, closets)
+  const cj=(x,z0,z1,n)=>B(x-0.0625,x+0.0625,PL,PL+0.458,z0,z1,M.wood,{...s,name:'Ceiling joist 2×6 DF#2',spec:'24" o.c., max span 15\' (A2.0/A3.0 roof plan) — makes the 8 ft ceiling '+n,src:'A2.0 roof plan'});
+  for(let x=1;x<16.42;x+=2)cj(x,WT,11.167,'over bedroom #2 and the master bath');
+  for(let x=1;x<16.25;x+=2)cj(x,11.46,16.83,'over the bath, hall and bedroom #2 closet');
+  for(let x=17;x<20;x+=2)cj(x,11.167,15.46,'over the W/D closet');
+  for(let x=21;x<W-WT;x+=2)cj(x,11.167,14.29,'over the master closet');
+  B(1.5,15,PL+0.458,PL+0.53,11.6,15.6,M.osb,{...s,name:'Storage loft deck 7/8" OSB (4 × 12, inferred location)',spec:'"4 feet wide and 12 feet deep, got an outlet and a light, for ski storage" — reached through the 30×20 attic hatch',src:'Part 15 — location not drawn',inf:true});
+  // ridge
+  B(-1.333,W+1.333,RIDGE_BOT,RIDGE_TOP,RZ-0.073,RZ+0.073,M.lvl,{...s,name:'Ridge — engineered (modeled 1¾"×11⅞" LVL)',inf:true,spec:'Not on the plans. Part 6: "2×12s fastened to the supporting engineered ridge beam… balloon framed walls supporting all the weight — that\'s why we don\'t have a large glulam beam in this unit". Rafters held 1½" above it for the vent slot.',src:'INFERRED size; bearing per A2.0 roof plan'});
+  // rafters: rear slope 2×8 over bed #2 / baths (x<16.42), 2×12 over the master; front slope 2×12 everywhere
+  for(let x=0;x<=W;x+=2){const x0=Math.max(x-0.0625,0),x1=Math.min(x+0.0625,W);
+    if(x<16.3)slab('N',0,LEN_N-0.08,0.604/CA,0,x0,x1,M.wood,{...s,name:'Rafter 2×8 DF#2 (rear slope, attic)',spec:'24" o.c., 5:12, max span 19\'-5" (A2.0 "2×8 DF#2 rafters 24" o.c. per table R802.4.1(1)") — over the flat-ceiling half; 2×6 tail',src:'A2.0 roof plan'});
+    else slab('N',0,LEN_N-0.08,0.9375/CA,0,x0,x1,M.wood,{...s,name:'Rafter 2×12 DF#2 (rear slope, master vault)',spec:'24" o.c., 5:12, max span 26\' (A2.0); R-38 between; held 1½" above the ridge',src:'A2.0 roof plan'});
+    slab('S',0,LEN_S-0.08,0.9375/CA,0,x0,x1,M.wood,{...s,name:'Rafter 2×12 DF#2 (front slope)',spec:'24" o.c., 5:12, max span 26\' (A2.0); bears on the front wall, the balloon-framed bath-front / closet-front walls and the ridge; 2×6 tail, 2 back-nails + 2 toe-nails',src:'A2.0 roof plan + Part 6'});}
+  [-1.333,W+1.333].forEach(x=>{slab('N',0,LEN_N-0.08,0.9375/CA,0,x-0.0625,x+0.0625,M.wood,{...s,name:'Barge rafter 2×12',spec:'Carried by 2×4 lookouts in the notched end rafter; 16" gable overhang (A2.0 "16" overhangs")',src:'A2.0 + Part 7',mats:{7:M.trim}});slab('S',0,LEN_S-0.08,0.9375/CA,0,x-0.0625,x+0.0625,M.wood,{...s,name:'Barge rafter 2×12',src:'A2.0 + Part 7',mats:{7:M.trim}});});
+  for(let sd=2;sd<16;sd+=2){['N','S'].forEach(side=>{slab(side,sd-0.146,sd+0.146,0.125,0,-1.333,2.1,M.inf,{...s,name:'Lookout 2×4',inf:true,src:'Part 6/7 — not drawn on the plans',mats:{7:M.trim}});slab(side,sd-0.146,sd+0.146,0.125,0,W-2.1,W+1.333,M.inf,{...s,name:'Lookout 2×4',inf:true,src:'Part 6/7 — not drawn',mats:{7:M.trim}});});}
+  for(let x=0;x<W;x+=2){B(x+0.07,x+1.93,PL+0.125,PL+0.5,0,WT,M.inf,{...s,name:'Eave block w/ CorVent',inf:true,spec:'2×6 ripped to 4⅝" + corrugated vent strip = air intake for every rafter bay (A2.0 "vent as required")',src:'Part 6',mats:{7:M.trim}});B(x+0.07,x+1.93,PL+0.125,PL+0.5,D-WT,D,M.inf,{...s,name:'Eave block w/ CorVent',inf:true,src:'Part 6',mats:{7:M.trim}});}
+  // porch structure
+  [[PX-5,'left'],[PX+5,'right']].forEach(([x,n])=>B(x-0.13,x+0.13,PL-0.79,PL,D-0.3,32.33,M.glulam,{...s,name:'Porch beam RB02 3⅛"×9½" GLB 24F-V4/DF ('+n+')',spec:'Pocketed into the front wall, bearing on the 6×6 post (Part 6: "we\'re going to pocket the beams in")',src:'A2.0/A3.0 roof plan "3-1/8 x 9-1/2 GLB 24F-V4/DF RB02"'}));
+  for(let z=D+0.5;z<D+5;z+=2){B(PX-5,PX+5,PL,PL+0.604,z-0.0625,z+0.0625,M.wood,{...s,name:'Porch ceiling joist 2×8 DF#2',spec:'24" o.c. between the glulams (A2.0 "2×8 DF#2 CJ, 24" O.C.")',src:'A2.0'});}
+  B(PX-5.13,PX+5.13,PL+0.604,PL+0.73,D+4.9,32.46,M.wood,{...s,name:'Porch plate',src:'inferred',inf:true});
+  B(PX-0.0625,PX+0.0625,P_RT-RD6-0.6,P_RT-RD6-0.1,P_APEX,EZ_S+5,M.inf,{...s,name:'Porch ridge board 2×8',inf:true,src:'Not drawn — standard'});
+  for(let z=P_APEX+0.9;z<EZ_S+5;z+=2){const h1=Math.min(PH,z-P_APEX);if(h1<0.3)continue;['W','E'].forEach(side=>pslab(side,0.08,h1,0.458/CA,0,z-0.0625,z+0.0625,M.wood,{...s,name:h1<PH-0.01?'Porch jack rafter 2×6 (to the valley)':'Porch rafter 2×6 DF#2',spec:'24" o.c. at 5:12 (A2.0 "2×6 DF#2 rafters 24" O.C."); jack rafters land on the main roof at the valley',src:'A2.0'}));}
+  ['W','E'].forEach(side=>pslab(side,0.08,PH,0.458/CA,0,EZ_S+5-0.125,EZ_S+5,M.wood,{...s,name:'Porch barge rafter 2×6',src:'A2.0'}));
+}
+</script>
+<script>
+// ================= SHEATHING / WRB (5), ROOFING (6), SIDING/WINDOWS (7)
+function skinWall(w,z0,z1,x0,x1,o){const ops=[...w.open].sort((a,b)=>a.at-b.at);let cur=0;
+  const push=(u0,u1,v0,v1)=>{if(u1-u0<0.01||v1-v0<0.01)return;const mats={5:M.osb,7:std({map:tex(T.siding,(u1-u0)/2,(v1-v0)/2)})};const q={stage:5,name:'Wall sheathing 7/16" OSB → DrainWrap → 6" lap siding',spec:'7/16" OSB nailed 8d 6"/12" (4" at braced panel edges per N-1), Tyvek DrainWrap, 6" horizontal lap siding (A1.0 / A3.0 wall section)',src:'A3.0',mats,...o};
+    if(w.dir==='x')B(w.x+u0,w.x+u1,FF+v0,FF+v1,z0,z1,M.osb,q);else B(x0,x1,FF+v0,FF+v1,w.z+u0,w.z+u1,M.osb,q);};
+  ops.forEach(p=>{push(cur,p.at,0,h8);push(p.at,p.at+p.w,0,p.sill);push(p.at,p.at+p.w,p.head,h8);cur=p.at+p.w;});push(cur,w.len,0,h8);}
+skinWall(WALLS.rear,-0.04,0,0,0,{});skinWall(WALLS.front,D,D+0.04,0,0,{});skinWall(WALLS.left,0,0,-0.04,0,{});skinWall(WALLS.right,0,0,W,W+0.04,{});
+{ const gpts=[[0,PL],[D,PL],[D,gy(D)],[RZ,RT-RD12],[0,gy(0)]];const sid=()=>std({map:tex(T.siding,D/2,4)});
+  triZ(gpts,-0.04,0,M.osb,{stage:5,name:'Left gable sheathing → lap siding',mats:{5:M.osb,7:sid()},src:'Left elevation A1.0 (lap siding to the peak)',roof:true});
+  triZ(gpts,W,W+0.04,M.osb,{stage:5,name:'Right gable sheathing → lap siding',mats:{5:M.osb,7:sid()},src:'Right elevation A1.0',roof:true});
+  // porch pediment (above the beam, inside the gable)
+  tri([[PX-PH,PL],[PX+PH,PL],[PX+PH,P_RT-PT*PH-RD6],[PX,P_RT-RD6],[PX-PH,P_RT-PT*PH-RD6]],null,32.42,32.46,M.osb,{stage:5,name:'Porch gable (pediment) sheathing → lap siding',mats:{5:M.osb,7:std({map:tex(T.siding,PH,1.5)})},src:'Front elevation A1.0',roof:true});
+}
+// roof deck (5) → shingles (6)
+['N','S'].forEach(side=>{const L=(side==='N')?LEN_N:LEN_S;const sh=std({map:tex(T.roof,(W+2.67)/2,L/2)});slab(side,-0.1,L+0.02,0.052,-0.052,-1.333,W+1.333,M.ply,{stage:5,name:'Roof deck 5/8" CDX → 30-lb synthetic → comp shingles',spec:'5/8" plywood (BC on the exposed eave bays), held back 1" at the ridge for the vent; #15 felt per A2.0/A3.0, 30-lb synthetic as built; architectural comp "slate gray"',src:'A3.0 + Part 6/7',mats:{5:M.ply,6:sh},roof:true});});
+['W','E'].forEach(side=>pplane(side,0.052,-0.052,M.ply,{stage:5,name:'Porch roof deck → shingles (valley against the main roof)',spec:'Porch gable at 5:12 — valleys land on the main slope; apex at z = '+P_APEX.toFixed(1)+' ft from the rear wall',src:'A2.0 roof plan + front elevation',mats:{5:M.ply,6:std({map:tex(T.roof,3,5)})},roof:true}));
+B(-1.333,W+1.333,RT+0.05,RT+0.25,RZ-0.7,RZ+0.7,M.dark,{stage:6,name:'Vented ridge + cap',spec:'Plastic vent strip over the 1" slot, architectural ridge cap over it',src:'Part 7',roof:true});
+B(PX-0.7,PX+0.7,P_RT+0.05,P_RT+0.25,P_APEX+0.3,EZ_S+5,M.dark,{stage:6,name:'Porch ridge cap',src:'Part 7',roof:true});
+B(-1.43,W+1.43,topY(EZ_N)-1.0,topY(EZ_N)+0.05,EZ_N-0.1,EZ_N,M.trim,{stage:6,name:'Fascia 2×12 "vintage" + gutter (rear eave)',spec:'3" sch-40 gutter drains to storm; painted before the roofers arrive',src:'Part 7 / A3.0 "facia gutter"',roof:true});
+[[-1.43,PX-PH],[PX+PH,W+1.43]].forEach(([a,b])=>B(a,b,topY(EZ_S)-1.0,topY(EZ_S)+0.05,EZ_S,EZ_S+0.1,M.trim,{stage:6,name:'Fascia 2×12 + gutter (front eave)',src:'A3.0',roof:true}));
+['N','S'].forEach(side=>{const L=(side==='N')?LEN_N:LEN_S;[-1.45,W+1.333].forEach(x=>slab(side,0,L,0.95,0.02,x,x+0.12,M.trim,{stage:6,name:'Barge board (painted 2×12)',src:'Part 7',roof:true}));});
+['W','E'].forEach(side=>pslab(side,0,PH+0.1,0.95,0.02,EZ_S+5,EZ_S+5.1,M.trim,{stage:6,name:'Porch barge board (painted 2×12)',src:'Part 7',roof:true}));
+[[PX-PH-0.1,PX-PH],[PX+PH,PX+PH+0.1]].forEach(([a,b])=>B(a,b,P_E-0.95,P_E+0.05,EZ_S,EZ_S+5.1,M.trim,{stage:6,name:'Porch eave fascia 2×12',src:'inferred',inf:true,roof:true}));
+// windows & doors (7)
+function windowAt(w,p,outZ,outX){const o={stage:7,name:p.type,spec:'Milgard vinyl, ½" oversize RO, sill caulk dam, flashed sides then head under the WRB; 4" trim per A1.0 (he uses 5/4×4 legs, 5/4×6 head with a 2" overhang, cedar sill)',src:'A1.0 window callouts + "How To Install a Window"'};
+  const fr=0.15,tw=0.33;const isDoor=p.sill===0;
+  const mk=(u0,u1,v0,v1,d0,d1,mat,nm)=>{if(w.dir==='x')B(w.x+u0,w.x+u1,FF+v0,FF+v1,d0,d1,mat,{...o,name:nm||p.type});else B(d0,d1,FF+v0,FF+v1,w.z+u0,w.z+u1,mat,{...o,name:nm||p.type});};
+  const dz0=(w.dir==='x')?w.z:w.x, dz1=dz0+w.t; const mid0=dz0+w.t/2-0.03,mid1=dz0+w.t/2+0.03;
+  if(isDoor){mk(p.at,p.at+p.w,0,p.head,dz0+0.1,dz0+0.25,M.door,'Entry door 3068 half-lite (horizontal 5-panel style, Kwikset entry + deadbolt)');mk(p.at+0.5,p.at+p.w-0.5,3.6,6.2,dz0+0.09,dz0+0.26,M.glass,'Door lite');}
+  else{mk(p.at,p.at+p.w,p.sill,p.head,mid0,mid1,M.glass);
+    mk(p.at,p.at+fr,p.sill,p.head,dz0,dz1,M.white,'Window frame');mk(p.at+p.w-fr,p.at+p.w,p.sill,p.head,dz0,dz1,M.white,'Window frame');mk(p.at,p.at+p.w,p.sill,p.sill+fr,dz0,dz1,M.white,'Window frame');mk(p.at,p.at+p.w,p.head-fr,p.head,dz0,dz1,M.white,'Window frame');
+    if(p.w>2.6)mk(p.at+p.w/2-0.04,p.at+p.w/2+0.04,p.sill,p.head,mid0-0.05,mid1+0.05,M.white,'Mullion');}
+  const ox0=(outZ!==undefined)?outZ:outX;const t0=ox0,t1=ox0+(ox0<dz0?-0.08:0.08);const a=Math.min(t0,t1),b=Math.max(t0,t1);
+  mk(p.at-tw,p.at,p.sill-0.2,p.head+0.5,a,b,M.trim,'Casing 4" (5/4×4)');mk(p.at+p.w,p.at+p.w+tw,p.sill-0.2,p.head+0.5,a,b,M.trim,'Casing 4" (5/4×4)');mk(p.at-tw-0.17,p.at+p.w+tw+0.17,p.head,p.head+0.5,a,b,M.trim,'Head 5/4×6');if(!isDoor){mk(p.at-tw,p.at+p.w+tw,p.sill-0.2,p.sill,a,b,M.trim,'Cedar sill + 5/4×4 apron');}
+}
+WALLS.rear.open.forEach(p=>windowAt(WALLS.rear,p,-0.04));WALLS.front.open.forEach(p=>windowAt(WALLS.front,p,D+0.04));WALLS.left.open.forEach(p=>windowAt(WALLS.left,p,undefined,-0.04));WALLS.right.open.forEach(p=>windowAt(WALLS.right,p,undefined,W+0.04));
+[[-0.1,0.3,-0.1,0.3],[W-0.3,W+0.1,-0.1,0.3],[-0.1,0.3,D-0.3,D+0.1],[W-0.3,W+0.1,D-0.3,D+0.1]].forEach(([x0,x1,z0,z1])=>B(x0,x1,FF,PL,z0,z1,M.trim,{stage:7,name:'Corner trim 4" (A1.0)',src:'A1.0 "4" corner trim"'}));
+B(PX-PH-0.1,PX+PH+0.1,PL-0.1,PL+0.78,32.44,32.52,M.trim,{stage:7,name:'Porch beam / pediment trim band (1×10)',src:'Front elevation',roof:true});
+B(PX-4.87,PX+4.87,PL-0.04,PL,D,32.4,M.trim,{stage:7,name:'Porch ceiling (painted plywood)',src:'A1.0 covered porch'});['W','E'].forEach(side=>pplane(side,0.02,0.53,M.trim,{stage:7,name:'Porch gable soffit (painted)',src:'Part 7 (eaves painted before roofing)',roof:true}));
+[[PX-5,'left'],[PX+5,'right']].forEach(([x,n])=>B(x-0.3,x+0.3,PS,PL-0.79,31.78,32.38,M.trim,{stage:7,name:'Post wrap 1× (painted)',src:'Front elevation',inf:true}));
+B(15.3,15.8,FF+6.9,FF+7.6,D+0.04,D+0.34,M.dark,{stage:7,name:'Exterior light — Westinghouse galvanized (≈$45)',src:'Shopping Guide + Part 11'});
+B(19.5,20,FF+6.9,FF+7.6,-0.34,-0.04,M.dark,{stage:7,name:'Exterior light — Westinghouse galvanized (rear)',src:'Shopping Guide'});
+// ================= ROUGH MEP (8)
+{ const s={stage:8};
+  B(10,12.8,0.3,2.7,-2.9,-1.9,M.steel,{...s,name:'Heat pump outdoor unit — Daikin (24k BTU as built)',spec:'Rear wall, away from the tenant; all mechanicals on the back/side so service never enters the unit',src:'Part 15'});
+  B(W+0.04,W+0.5,FF+2.2,FF+4.2,12,13.2,M.steel,{...s,name:'Exterior gas tankless water heater',spec:'A1.0 "TANKLESS W.H." on the right wall at the master closet; he ran gas (iron-to-flare, ¾" flex)',src:'A1.0 + Parts 12/15'});
+  B(W+0.04,W+0.35,FF+1.5,FF+3,23,24,M.dark,{...s,name:'Gas meter',spec:'A1.0 "GAS METER" on the right wall; delivery of the meters gated final inspection',src:'A1.0 + Part 14'});
+  B(25.8,27.1,FF+2.5,FF+5.5,D+0.04,D+0.3,M.dark,{...s,name:'200 A all-in-one meter/panel',spec:'A1.0 "ELEC METER & PANEL", front-right corner; minisplit on a 15 A breaker, no separate disconnect because the panel is in sight',src:'A1.0 + Part 12'});
+  const mast=cyl(0.1,7,M.steel,{...s,name:'Service mast + guy wires',src:'Parts 11/14'});mast.position.set(26.5,PL+2.5,D+0.3);
+  B(16.8,20.1,FF+6.8,FF+7.9,15.5,15.95,M.white,{...s,name:'Minisplit head — ONE 24,000 BTU Daikin',spec:'Plan draws three heads (bedroom #2, master, hall) + Cadet wall heaters in both baths; he installed one 24k head here, aimed down the hall toward the bedrooms — a second head was +$3,100',src:'A1.0 + Parts 6/11/15'});
+  const v1=cyl(0.12,2.6,M.abs,{...s,name:'3" vent through roof (hall bath)',src:'Part 7 (top-out)',roof:true});v1.position.set(9,topY(16)-0.4,16);
+  const v2=cyl(0.12,2.6,M.abs,{...s,name:'3" vent through roof (master bath)',src:'Part 7',roof:true});v2.position.set(11.5,topY(5)-0.4,5);
+  const d1=cyl(0.17,2.5,M.steel,{...s,name:'Bath fan duct (timer switch, vented outside)',src:'Part 12',roof:true});d1.position.set(9.5,PL+0.3,14.3);d1.rotation.z=Math.PI/2;
+  const d2=cyl(0.17,2.5,M.steel,{...s,name:'Master bath fan duct (vented outside)',src:'Part 12',roof:true});d2.position.set(13.5,PL+0.3,5);d2.rotation.z=Math.PI/2;
+  B(12.95,13.05,FF,FF+7,15.6,15.7,M.pex_b,{...s,name:'Supply risers in the bath wet wall (behind the vanity)'});B(13.05,13.15,FF,FF+7,15.7,15.8,M.pex_r,{...s,name:'Hot riser'});
+  B(10.6,10.7,FF,FF+7,6.5,6.6,M.pex_b,{...s,name:'Supply risers (master bath vanity)'});
+  B(0.5,0.58,FF+1,FF+1.1,1,D-1,M.dark,{...s,name:'Romex runs (not modeled in detail — Parts 9/10 missing)',inf:true});
+}
+// ================= INSULATION (9)
+{ const s={stage:9,name:'R-21 wall batts',spec:'Kraft-faced in 2×6 bays; cold corners stuffed before sheathing',src:'A0.0 energy table + A3.0'};
+  function batts(w,z0,z1,x0,x1){let cur=0;const push=(u0,u1,v0,v1)=>{if(u1-u0<0.05||v1-v0<0.05)return;if(w.dir==='x')B(w.x+u0+0.05,w.x+u1-0.05,FF+v0+0.13,FF+v1-0.13,z0,z1,M.batt,s);else B(x0,x1,FF+v0+0.13,FF+v1-0.13,w.z+u0+0.05,w.z+u1-0.05,M.batt,s);};
+    [...w.open].sort((a,b)=>a.at-b.at).forEach(p=>{push(cur,p.at-0.25,0,h8);push(p.at,p.at+p.w,0,p.sill-0.1);push(p.at,p.at+p.w,p.head+0.85,h8);cur=p.at+p.w+0.25;});push(cur,w.len,0,h8);}
+  batts(WALLS.rear,0.13,WT-0.02);batts(WALLS.front,D-WT+0.02,D-0.13);batts(WALLS.left,0,0,0.13,WT-0.02);batts(WALLS.right,0,0,W-WT+0.02,W-0.13);
+  const att={stage:9,name:'R-49 attic insulation over the flat ceilings',spec:'A3.0 section "R-49 insul" (A2.0 slab detail says R-38); 1/150 attic venting',src:'A3.0',roof:true};
+  B(WT+0.1,16.32,PL+0.05,PL+1.3,WT+0.1,11.07,M.batt,att);B(WT+0.1,16.15,PL+0.05,PL+0.44,11.56,16.73,M.batt,{...att,name:'R-19 between the joists under the storage-loft deck (inferred — R-49 is not possible under a deck)',inf:true});
+  B(16.35,20.02,PL+0.05,PL+1.3,11.27,15.36,M.batt,att);B(20.22,W-WT-0.1,PL+0.05,PL+1.3,11.27,14.19,M.batt,att);
+  const vb={stage:9,name:'R-38 vault batts with vent chute',spec:'2×12 bays (A2.0 "R-38 insulation"); 1"+ air space above, CorVent intake at the eave, out the ridge',src:'A2.0',roof:true};
+  const sF=(EZ_S-27.375)/CA;slab('S',sF,(EZ_S-16.83)/CA,0.75,0.2,WT+0.1,16.15,M.batt,vb);slab('S',sF,(EZ_S-15.46)/CA,0.75,0.2,16.35,20.02,M.batt,vb);slab('S',sF,(EZ_S-14.29)/CA,0.75,0.2,20.22,W-WT-0.1,M.batt,vb);
+  slab('N',(WT-EZ_N)/CA,(11.167-EZ_N)/CA,0.75,0.2,16.81,W-WT-0.1,M.batt,{...vb,name:'R-38 vault batts (master bedroom)'});
+  triZ([[16.83,PL+0.1],[27.375,PL+0.1],[27.375,gy(27.375)-0.25],[16.83,gy(16.83)-0.25]],0.1,WT-0.05,M.batt,{stage:9,name:'Gable batts (kitchen vault)',roof:true});
+  triZ([[WT,PL+0.1],[11.167,PL+0.1],[11.167,gy(11.167)-0.25],[WT,gy(WT)-0.25]],W-WT+0.05,W-0.1,M.batt,{stage:9,name:'Gable batts (master vault)',roof:true});
+  triZ([[14.29,PL+0.1],[27.375,PL+0.1],[27.375,gy(27.375)-0.25],[14.29,gy(14.29)-0.25]],W-WT+0.05,W-0.1,M.batt,{stage:9,name:'Gable batts (living vault)',roof:true});
+}
+// ================= DRYWALL (10)
+{ const s={stage:10,name:'½" gypsum board',spec:'Taped, 2 coats, hand "antique" texture, PVA primer',src:'A3.0 + Part 11'};
+  const dw=(x0,x1,y0,y1,z0,z1,n,o)=>B(x0,x1,y0,y1,z0,z1,M.drywall,{...s,name:n||s.name,...(o||{})});
+  function innerSkin(w,z0,z1,x0,x1,ins=0){let cur=ins;const push=(u0,u1,v0,v1)=>{if(u1-u0<0.01||v1-v0<0.01)return;if(w.dir==='x')dw(w.x+u0,w.x+u1,FF+v0,FF+v1,z0,z1);else dw(x0,x1,FF+v0,FF+v1,w.z+u0,w.z+u1);};
+    [...w.open].sort((a,b)=>a.at-b.at).forEach(p=>{push(cur,p.at,0,h8);push(p.at,p.at+p.w,0,p.sill);push(p.at,p.at+p.w,p.head,h8);cur=p.at+p.w;});push(cur,w.len-ins,0,h8);}
+  innerSkin(WALLS.rear,WT,WT+0.04);innerSkin(WALLS.front,D-WT-0.04,D-WT);innerSkin(WALLS.left,0,0,WT,WT+0.04);innerSkin(WALLS.right,0,0,W-WT-0.04,W-WT);
+  ['bf1','bf2','b2m','mbm','mbS','bathL','bathR','bathF','cF','wdL','wdR','wdF','mcF'].forEach(k=>{const w=WALLS[k];if(w.dir==='z'){innerSkin(w,0,0,w.x-0.04,w.x,0.05);innerSkin(w,0,0,w.x+w.t,w.x+w.t+0.04,0.05);}else{innerSkin(w,w.z-0.04,w.z,0,0,0.05);innerSkin(w,w.z+w.t,w.z+w.t+0.04,0,0,0.05);}});
+  const fc={roof:true};
+  // window reveals: drywall returns on three sides (Part 11) + a 1×8 stool, and interior-wall end caps
+  function reveals(w,inner){w.open.forEach(p=>{if(p.sill===0)return;const d0=(w.dir==='x')?w.z:w.x,d1=d0+w.t;const a=Math.min(d0,inner),b=Math.max(d1,inner);const mk=(u0,u1,v0,v1,n,mat)=>{if(w.dir==='x')B(w.x+u0,w.x+u1,FF+v0,FF+v1,a,b,mat||M.drywall,{...s,name:n});else B(a,b,FF+v0,FF+v1,w.z+u0,w.z+u1,mat||M.drywall,{...s,name:n});};
+    mk(p.at-0.13,p.at+0.01,p.sill-0.01,p.head+0.01,'Drywall jamb return');mk(p.at+p.w-0.01,p.at+p.w+0.13,p.sill-0.01,p.head+0.01,'Drywall jamb return');mk(p.at-0.13,p.at+p.w+0.13,p.head-0.01,p.head+0.1,'Drywall head return');mk(p.at-0.05,p.at+p.w+0.05,p.sill-0.07,p.sill,'1×8 pine stool + 1×3 apron',M.trim);});}
+  reveals(WALLS.rear,WT+0.06);reveals(WALLS.front,D-WT-0.06);reveals(WALLS.left,WT+0.06);reveals(WALLS.right,W-WT-0.06);
+  ['bf1','bf2','b2m','mbm','mbS','bathL','bathR','bathF','cF','wdL','wdR','wdF','mcF'].forEach(k=>{const w=WALLS[k];[0,w.len].forEach(u=>{const u0=u===0?u-0.04:u-0.049,u1=u===0?u+0.049:u+0.04;if(w.dir==='x')dw(w.x+u0,w.x+u1,FF,FF+h8,w.z-0.04,w.z+w.t+0.04,'Wall end cap');else dw(w.x-0.04,w.x+w.t+0.04,FF,FF+h8,w.z+u0,w.z+u1,'Wall end cap');});});
+  dw(WT,16.42,PL-0.04,PL,WT,11.167,'8 ft ceiling (bedroom #2, master bath, vestibule)',fc);dw(WT,16.25,PL-0.04,PL,11.46,16.83,'8 ft ceiling (bath, hall, bedroom #2 closet)',fc);dw(16.25,20.125,PL-0.04,PL,11.167,15.46,'8 ft ceiling (W/D closet)',fc);dw(20.125,W-WT,PL-0.04,PL,11.167,14.29,'8 ft ceiling (master closet)',fc);
+  B(12.6,15.1,PL-0.05,PL-0.04,8.6,10.3,M.trim,{...s,name:'Attic access 30"×20" (A1.0)',src:'A1.0',roof:true});
+  const sF=(EZ_S-27.375)/CA;const vd={...s,name:'Vaulted ceiling drywall (under the 2×12 rafters)',roof:true};
+  slab('S',sF-0.5,(EZ_S-16.83)/CA,0.04,RD12,WT,16.25,M.drywall,vd);slab('S',sF-0.5,(EZ_S-15.46)/CA,0.04,RD12,16.25,20.125,M.drywall,vd);slab('S',sF-0.5,(EZ_S-14.29)/CA,0.04,RD12,20.125,W-WT,M.drywall,vd);
+  slab('N',(WT-EZ_N)/CA-0.5,(11.167-EZ_N)/CA,0.04,RD12,16.71,W-WT,M.drywall,{...vd,name:'Vaulted ceiling drywall (master bedroom)'});
+  dw(16.71,W-WT,PL,topY(11.3)-RD12-0.02,11.167-0.04,11.167,'Bearing wall above 8 ft (master side)',fc);dw(19.83,W-WT,PL,topY(14.29)-RD12-0.02,14.29,14.33,'Living room rear wall above 8 ft (TV wall)',fc);dw(19.83,20.165,PL,topY(15.2)-RD12-0.02,14.29,15.17,'Boxed chase above the W/D closet corner',{...fc,inf:true});
+  dw(16.71,W-WT,PL-0.02,gy(WT)+0.06,WT,WT+0.04,'Raised-heel strip above 8 ft (master rear wall)',fc);dw(WT,W-WT,PL-0.02,gy(D-WT)+0.06,D-WT-0.04,D-WT,'Raised-heel strip above 8 ft (front wall)',fc);dw(16.54,20.125,PL,topY(15.46)-RD12-0.02,15.46,15.5,'Living wall above 8 ft (over the W/D closet)',fc);dw(WT,16.54,PL,topY(16.83)-RD12-0.02,16.83,16.87,'Kitchen/living rear wall above 8 ft (over the bath + hall opening)',fc);
+  triZ([[WT,PL],[11.167,PL],[11.167,gy(11.167)-0.02],[WT,gy(WT)-0.02]],16.71,16.75,M.drywall,{...s,name:'Master wall above 8 ft (bath side balloon wall)',roof:true});
+  triZ([[15.46,PL],[16.83,PL],[16.83,gy(16.83)-0.02],[15.46,gy(15.46)-0.02]],16.54,16.58,M.drywall,{...s,name:'Attic wall drywall (living side)',inf:true,roof:true});
+  triZ([[16.83,PL],[27.375,PL],[27.375,gy(27.375)-0.02],[16.83,gy(16.83)-0.02]],WT,WT+0.04,M.drywall,{...s,name:'Left gable interior (kitchen vault)',roof:true});
+  triZ([[WT,PL],[11.167,PL],[11.167,gy(11.167)-0.02],[WT,gy(WT)-0.02]],W-WT-0.04,W-WT,M.drywall,{...s,name:'Right gable interior (master vault)',roof:true});
+  triZ([[14.29,PL],[27.375,PL],[27.375,gy(27.375)-0.02],[14.29,gy(14.29)-0.02]],W-WT-0.04,W-WT,M.drywall,{...s,name:'Right gable interior (living vault)',roof:true});
+}
+// ================= FINISHES + FURNITURE (11)
+{ const s={stage:11};
+  const oak=std({map:tex(T.oak,W/4,D/4)});B(WT,W-WT,FF,FF+0.065,WT,D-WT,oak,{...s,name:'¾" × 3¼" red oak, 3 coats oil (throughout, both bedrooms too)',src:'Parts 14/15'});
+  B(5.67,12.79,FF+0.065,FF+0.07,11.46,16.54,std({map:tex(T.tile,3.5,2.5)}),{...s,name:'12×24 ceramic tile on ¼" Hardie (hall bath)',src:'Part 12'});B(10.92,16.42,FF+0.065,FF+0.07,WT,7.875,std({map:tex(T.tile,2.75,3.7)}),{...s,name:'12×24 ceramic tile on ¼" Hardie (master bath)',src:'Part 12'});
+  // kitchen — one-wall galley on the left wall (A1.0): pantry nook, range + OTR microwave, sink under the 4030, dishwasher, full-depth fridge box at the front corner
+  B(WT,2.45,FF,FF+7,13.9,16.4,M.cab,{...s,name:'Tall pantry cabinet (the 3\'-1" nook beside the bath — inferred use)',inf:true,src:'A1.0 nook; use inferred'});
+  B(WT,2.45,FF+0.1,FF+2.9,16.5,19.0,M.steel,{...s,name:'Range 30" — Shopping Guide lists the Frigidaire 24" gas / electric; as built a 30⅛" opening',src:'Shopping Guide + Part 14; A1.0 "ELEC OVEN"'});
+  B(WT,2.0,FF+5.4,FF+6.7,16.5,19.0,M.steel,{...s,name:'Frigidaire 1000 W over-the-range microwave, vented outside (A1.0 "MICRO OVER / VTO")',src:'Shopping Guide + A1.0'});B(WT,1.5,FF+6.8,FF+8,16.5,19.0,M.cab,{...s,name:'Upper over the microwave'});
+  B(WT,2.45,FF,FF+2.95,19.0,23.0,M.cab,{...s,name:'Alder shaker sink base + drawers (≈$200/LF)',src:'Part 15'});
+  B(WT,2.45,FF+0.1,FF+2.9,23.0,25.0,M.steel,{...s,name:'Frigidaire 24" built-in dishwasher (24⅛" opening)',src:'Shopping Guide + Part 14'});
+  B(WT+0.1,2.45,FF+2.95,FF+3.05,16.5,25.05,M.granite,{...s,name:'Prefab granite ($315/slab, cut with a $40 diamond blade)',src:'Part 14'});
+  B(0.7,2.2,FF+2.95,FF+3.02,20.1,22.2,M.steel,{...s,name:'Lordear 25"×22" drop-in sink (Guide) — "15-gauge handmade, $150" as built; GIMILI faucet',src:'Shopping Guide + Part 15'});
+  B(WT,2.9,FF,FF+5.1,25.1,27.3,M.steel,{...s,name:'Frigidaire 10.1 cu ft compact fridge (24"×61") in a full-depth box',src:'Shopping Guide + Part 14; A1.0 "REF"'});B(WT,2.9,FF+5.3,FF+8,25.1,27.3,M.cab,{...s,name:'Full-depth fridge box upper (24")',src:'Part 14'});
+  B(WT,1.5,FF+4.5,FF+8,23.2,25.05,M.cab,{...s,name:'42" upper cabinet (beside the window)',src:'524 walkthrough / Part 14'});
+  // dining
+  B(7,10,FF,FF+2.5,20.5,25.5,M.cab,{...s,name:'Dining table 36"×60"'});[[5.8,6.9,21,22.1],[10.1,11.2,21,22.1],[5.8,6.9,23.9,25],[10.1,11.2,23.9,25]].forEach(([x0,x1,z0,z1])=>B(x0,x1,FF,FF+1.5,z0,z1,M.cab,{...s,name:'Chair'}));
+  // living
+  B(22,26.5,FF+3.0,FF+5.6,14.33,14.45,M.dark,{...s,name:'TV 55" on the blank wall (master closet back)',spec:'The only windowless wall in the living room',src:'A1.0'});B(21.5,27,FF,FF+1.8,14.33,15.8,M.cab,{...s,name:'Console'});
+  B(20.5,26.5,FF,FF+2.6,20.5,23.5,M.sofa,{...s,name:'Sofa (3-seat, 6 ft) — scale check: living 14\'-3" × 12\'-9"',src:'A1.0'});B(20.5,26.5,FF+2.6,FF+3.3,22.8,23.5,M.sofa,{...s,name:'Sofa back'});
+  B(21.8,25.2,FF,FF+1.4,17.3,19.3,M.cab,{...s,name:'Coffee table'});B(17.5,19.8,FF,FF+2.6,17.5,19.8,M.sofa,{...s,name:'Armchair'});B(17.2,27,FF+0.07,FF+0.1,16,24.3,M.wool,{...s,name:'Rug 8×10'});
+  // hall bath (7'-0" × 5'-1")
+  B(5.67,8.17,FF,FF+1.5,11.46,16.54,M.white,{...s,name:'5 ft fiberglass tub/shower (A1.0 "T/S 2\'6"×5")',spec:'Set before the walls closed; insulation + sealed Masonite behind; Moen Brantford trim, BRIOFOX rod',src:'A1.0 + Part 6 + Shopping Guide'});B(5.67,8.17,FF+1.5,FF+6.5,11.46,12.0,M.white,{...s,name:'Shower surround'});B(5.67,6.2,FF+1.5,FF+6.5,11.46,16.54,M.white,{...s,name:'Shower surround'});B(5.67,8.17,FF+1.5,FF+6.5,16.0,16.54,M.white,{...s,name:'Shower surround'});
+  B(8.9,10.2,FF,FF+1.3,14.6,16.0,M.white,{...s,name:'Toilet'});B(9.1,10.0,FF+1.3,FF+2.4,15.8,16.5,M.white,{...s,name:'Toilet tank'});
+  B(10.6,12.75,FF,FF+2.9,14.6,16.5,M.cab,{...s,name:'Vanity + solid-surface top',src:'Part 14'});B(10.8,12.5,FF+4,FF+6.2,16.3,16.5,M.steel,{...s,name:'Medicine cabinet'});
+  // master bath (5'-6" × 7'-5", 3×5 shower)
+  B(11.0,16.42,FF,FF+0.3,WT,3.46,M.white,{...s,name:'3\'×5\' shower pan with a low step-in (A1.0 "3\'×5\' SHWR")',spec:'"a slight step in for a shower so somebody with mobility issues can use this second bathroom"',src:'A1.0 + Part 15'});B(11.0,16.42,FF+0.3,FF+6.5,WT,WT+0.06,M.white,{...s,name:'Shower surround'});B(11.0,16.42,FF+0.3,FF+6.5,3.4,3.46,M.glass,{...s,name:'Shower glass'});
+  B(11.3,13.0,FF,FF+1.3,3.9,5.4,M.white,{...s,name:'Toilet (master bath)'});B(10.95,11.6,FF+1.3,FF+2.4,4.0,5.3,M.white,{...s,name:'Toilet tank'});
+  B(10.92,12.7,FF,FF+2.9,5.6,7.8,M.cab,{...s,name:'Master vanity + top',src:'Part 14 ("both vanities in this unit")'});B(10.92,11.1,FF+4,FF+6.2,5.9,7.5,M.steel,{...s,name:'Medicine cabinet'});
+  // laundry
+  B(16.6,19.0,FF,FF+6.3,11.5,14.0,M.white,{...s,name:'Whirlpool 4.5 cf front-load washer + 7.4 cf gas dryer, stacked',spec:'A1.0 "STACK W/D" in the hall closet; "full-size two-piece stackables" so one failure does not pull both',src:'Shopping Guide + Part 15'});
+  // bedrooms
+  const bed=(x0,n)=>{B(x0,x0+5,FF,FF+0.8,WT+0.3,7.1,M.cab,{...s,name:'Bed frame (queen 60×80) — '+n});B(x0+0.1,x0+4.9,FF+0.8,FF+1.8,WT+0.4,7.0,M.bed,{...s,name:'Queen mattress — '+n});B(x0+0.4,x0+2.3,FF+1.8,FF+2.2,WT+0.5,1.7,M.white,{...s,name:'Pillow'});B(x0+2.7,x0+4.6,FF+1.8,FF+2.2,WT+0.5,1.7,M.white,{...s,name:'Pillow'});B(x0-1.5,x0-0.2,FF,FF+2,WT+0.3,1.9,M.cab,{...s,name:'Nightstand'});B(x0+5.2,x0+6.5,FF,FF+2,WT+0.3,1.9,M.cab,{...s,name:'Nightstand'});};
+  bed(2.8,'bedroom #2 (10\'-0" × 10\'-8")');bed(19.6,'master (11\'-0" × 10\'-8", vaulted)');
+  B(WT,2.0,FF,FF+2.8,4.0,7.5,M.cab,{...s,name:'Dresser under the high 5020 (bedroom #2)'});B(W-WT-1.5,W-WT,FF,FF+2.8,4.0,7.5,M.cab,{...s,name:'Dresser under the high 5020 (master)'});
+  // closets: "single pole on one side, double shelf and pole on the other, hooks in the corners"
+  const closet=(x0,x1,z0,z1,n)=>{B(x0,x1,FF+5.5,FF+5.6,z0,z0+1.0,M.white,{...s,name:'Closet shelf ('+n+')'});const r=cyl(0.06,x1-x0,M.steel,{...s,name:'Closet pole ('+n+')',src:'Part 15'});r.position.set((x0+x1)/2,FF+5.2,z0+0.9);r.rotation.z=Math.PI/2;B(x0,(x0+x1)/2,FF+3.0,FF+3.1,z0,z0+1.0,M.white,{...s,name:'Second shelf + pole (double side)'});};
+  closet(WT+0.1,5.3,11.5,13.4,'bedroom #2 closet 2\'-3" deep');closet(20.2,W-WT-0.1,11.5,13.9,'master closet 7\'-5" × 2\'-10" (crawl hatch in the floor)');
+  [[0.9,1.0,10.3,11.167],[4.8,4.9,10.3,11.167],[20.3,20.4,10.3,11.167],[25.2,25.3,10.3,11.167]].forEach(([x0,x1,z0,z1])=>B(x0,x1,FF,FF+6.7,z0,z1,M.trim,{...s,name:'Bifold door (shown open)',src:'A1.0'}));
+  B(10.46-2.5,10.46,FF,FF+6.7,8.4,8.5,M.trim,{...s,name:'Bedroom #2 door 2\'-6" (shown open) — Kwikset Pismo privacy',src:'A1.0 + Shopping Guide'});B(16.71,19.2,FF,FF+6.7,8.4,8.5,M.trim,{...s,name:'Master door 2\'-6" (shown open) — Kwikset Pismo privacy',src:'A1.0 + Shopping Guide'});
+  // pendants over the dining end + a barn pendant
+  [21.5,24].forEach(z=>{const top=gy(z)-0.05;const c=cyl(0.02,top-(FF+7.2),M.dark,{...s,name:'Pendant cord'});c.position.set(8.5,(top+FF+7.2)/2,z);B(8.15,8.85,FF+6.8,FF+7.2,z-0.35,z+0.35,M.dark,{...s,name:'Westinghouse galvanized pendant (dining)',src:'Shopping Guide'});});
+  // porch furniture + door mat
+  [[8.5,10.3,29,30.8],[15.1,16.9,29,30.8]].forEach(([x0,x1,z0,z1])=>{B(x0,x1,PS,PS+1.3,z0,z1,M.cab,{...s,name:'Porch chair'});B(x0,x1,PS+1.3,PS+2.6,z0,z0+0.3,M.cab,{...s,name:'Porch chair'});});
+  // interior door jambs + casing (cover the amber king/trimmer framing)
+  ['bf1','bf2','b2m','mbm','bathR','wdL'].forEach(k=>{const w=WALLS[k];w.open.forEach(p=>{const t=0.06,c=0.3;const jam=(u0,u1,v0,v1,d0,d1,n)=>{if(w.dir==='x')B(w.x+u0,w.x+u1,FF+v0,FF+v1,d0,d1,M.trim,{...s,name:n});else B(d0,d1,FF+v0,FF+v1,w.z+u0,w.z+u1,M.trim,{...s,name:n});};
+    const d0=(w.dir==='x')?w.z:w.x,d1=d0+w.t;jam(p.at-0.13,p.at+0.005,0,p.head+0.01,d0-0.05,d1+0.05,'Door jamb');jam(p.at+p.w-0.005,p.at+p.w+0.13,0,p.head+0.01,d0-0.05,d1+0.05,'Door jamb');jam(p.at-0.13,p.at+p.w+0.13,p.head-0.005,p.head+0.1,d0-0.05,d1+0.05,'Door head jamb');
+    jam(p.at-c,p.at-t,0,p.head+c,d0-0.09,d0-0.05,'1×3 casing');jam(p.at+p.w+t,p.at+p.w+c,0,p.head+c,d0-0.09,d0-0.05,'1×3 casing');jam(p.at-c,p.at+p.w+c,p.head+t,p.head+c+0.1,d0-0.09,d0-0.05,'1×5 head casing with a bead');
+    jam(p.at-c,p.at-t,0,p.head+c,d1+0.05,d1+0.09,'1×3 casing');jam(p.at+p.w+t,p.at+p.w+c,0,p.head+c,d1+0.05,d1+0.09,'1×3 casing');jam(p.at-c,p.at+p.w+c,p.head+t,p.head+c+0.1,d1+0.05,d1+0.09,'1×5 head casing with a bead');});});
+  // base trim
+  B(WT,W-WT,FF+0.07,FF+0.34,WT,WT+0.05,M.trim,{...s,name:'3¼" base'});B(WT,W-WT,FF+0.07,FF+0.34,D-WT-0.05,D-WT,M.trim,{...s,name:'3¼" base'});B(WT,WT+0.05,FF+0.07,FF+0.34,WT,D-WT,M.trim,{...s,name:'3¼" base'});B(W-WT-0.05,W-WT,FF+0.07,FF+0.34,WT,D-WT,M.trim,{...s,name:'3¼" base'});
+}
+// ================= ASSEMBLY (layers) models, placed far from the house
+const ASM=new THREE.Group();ASM.position.set(70,0,10);scene.add(ASM);ASM.visible=false;
+const LAYERS=[];
+function lay(mesh,k,n){mesh.userData.k=k;mesh.userData.n=n;mesh.userData.home=mesh.position.clone();LAYERS.push(mesh);}
+function label(text,x,y,z,g){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='rgba(30,26,20,0.82)';ctx.fillRect(0,0,512,96);ctx.font='600 40px -apple-system,Segoe UI,Roboto,sans-serif';ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(text,18,48);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));sp.scale.set(5.2,0.98,1);sp.position.set(x,y,z);(g||ASM).add(sp);return sp;}
+{ const g=new THREE.Group();ASM.add(g);const A=(x0,x1,y0,y1,z0,z1,m,o)=>B(x0,x1,y0,y1,z0,z1,m,{...o,group:g,stage:0});const n=new THREE.Vector3(1,0,0);
+  lay(A(-0.04,0,0,8,0,4,M.drywall,{name:'½" gypsum board, hand texture'}),0,n);
+  const sg=new THREE.Group();g.add(sg);[0,1.333,2.667,3.875].forEach(z=>B(0,WT,0.125,7.75,z,z+0.125,M.wood,{name:'2×6 stud 16" o.c.',group:sg,stage:0}));B(0,WT,0,0.125,0,4,M.pt,{name:'Bottom plate',group:sg,stage:0});B(0,WT,7.75,8,0,4,M.wood,{name:'Double top plate',group:sg,stage:0});[0.125,1.458,2.79].forEach(z=>B(0.02,WT-0.02,0.13,7.74,z,z+1.21,M.batt,{name:'R-21 kraft batt',group:sg,stage:0}));lay(sg,1,n);
+  lay(A(WT,WT+0.04,0,8,0,4,M.osb,{name:'7/16" OSB sheathing (continuous, braced-wall method)'}),2,n);
+  lay(A(WT+0.04,WT+0.06,0,8,0,4,M.white,{name:'Tyvek DrainWrap'}),3,n);
+  const sdg=new THREE.Group();g.add(sdg);for(let y=0;y<8;y+=0.5){const m=B(WT+0.06,WT+0.14,y,y+0.58,0,4,std({color:0xf1ecdf}),{name:'6" lap siding, 5" exposure',group:sdg,stage:0});m.rotation.z=-0.12;m.position.x+=0.03;}lay(sdg,4,n);
+  label('WALL (inside → out)',1.5,9,2,g);
+}
+{ const g=new THREE.Group();g.position.set(10,2.5,0);g.rotation.z=ANG;ASM.add(g);const A=(x0,x1,y0,y1,z0,z1,m,o)=>B(x0,x1,y0,y1,z0,z1,m,{...o,group:g,stage:0});const n=new THREE.Vector3(0,1,0);
+  lay(A(0,6,-0.04,0,0,4,M.drywall,{name:'½" gypsum (vault ceiling)'}),0,n);
+  const rg=new THREE.Group();g.add(rg);[0,2,3.875].forEach(z=>B(0,6,0,0.9375,z,z+0.125,M.wood,{name:'2×12 rafter 24" o.c. (5:12)',group:rg,stage:0}));[0.125,2.125].forEach(z=>B(0.05,5.95,0.02,0.8,z,z+1.75,M.batt,{name:'R-38 batt (leaves a 1"+ vent chute above)',group:rg,stage:0}));lay(rg,1,n);
+  lay(A(0,6,0.9375,0.99,0,4,M.ply,{name:'5/8" CDX decking (BC at eaves)'}),2,n);
+  lay(A(0,6,0.99,1.01,0,4,M.dark,{name:'30-lb synthetic underlayment (#15 felt on A2.0/A3.0)'}),3,n);
+  lay(A(0,6,1.01,1.06,0,4,std({map:tex(T.roof,2,3)}),{name:'Architectural comp shingles "slate gray"'}),4,n);
+  label('ROOF, vaulted (ceiling → shingles)',3,-1.3,2,g);
+}
+{ const g=new THREE.Group();g.position.set(20,0,0);ASM.add(g);const A=(x0,x1,y0,y1,z0,z1,m,o)=>B(x0,x1,y0,y1,z0,z1,m,{...o,group:g,stage:0});const n=new THREE.Vector3(0,1,0);
+  lay(A(0,6,1.6,1.64,0,4,M.drywall,{name:'½" gypsum (flat 8 ft ceiling)'}),0,n);
+  const cg=new THREE.Group();g.add(cg);[0,2,3.875].forEach(z=>B(0,6,1.64,2.1,z,z+0.125,M.wood,{name:'2×6 ceiling joist 24" o.c.',group:cg,stage:0}));lay(cg,1,n);
+  lay(A(0.05,5.95,2.1,3.3,0.1,3.9,M.batt,{name:'R-49 attic insulation (A3.0) — vented attic above'}),2,n);
+  label('FLAT CEILING (bedroom #2, baths, hall)',3,4.3,2,g);
+}
+{ const g=new THREE.Group();g.position.set(-10,0,0);ASM.add(g);const A=(x0,x1,y0,y1,z0,z1,m,o)=>B(x0,x1,y0,y1,z0,z1,m,{...o,group:g,stage:0});const n=new THREE.Vector3(0,1,0);
+  lay(A(0,6,0,0.6,0,0.667,M.conc,{name:'Stemwall + PT sill (2×6/2×8 PT, sill sealer)'}),0,n);
+  const jg=new THREE.Group();g.add(jg);[0.9,2.9,4.9].forEach(x=>{B(x-0.0625,x+0.0625,0.6,1.59,0,4,M.eng,{name:'11⅞" BCI 6000 24" o.c., hung from the rim',group:jg,stage:0});});[1,3].forEach(x=>B(x,x+1.85,0.7,1.5,0,4,M.batt,{name:'R-30 underfloor batt',group:jg,stage:0}));lay(jg,1,n);
+  lay(A(0,6,1.59,1.69,0,4,M.ply,{name:'1⅛" T&G plywood, glued + ring-shank (7/8" on A3.0)'}),2,n);
+  lay(A(0,6,1.69,1.755,0,4,std({map:tex(T.oak,2,2)}),{name:'¾" red oak (or ¼" Hardie + 12×24 tile, same thickness)'}),3,n);
+  label('FLOOR (sill → oak)',3,3.6,2,g);
+}
+function explode(t){LAYERS.forEach(m=>{const off=m.userData.n.clone().multiplyScalar(t*m.userData.k*0.9);m.position.copy(m.userData.home).add(off);});}
+
+// ================= QA assertions
+(function qa(){const box=new THREE.Box3();scene.updateMatrixWorld(true);ALL.forEach(m=>{if(m.userData.ground||m.parent===ASM||m.parent.parent===ASM||m.parent.parent?.parent===ASM)return;box.setFromObject(m);const st=m.userData.stage;const crawl=/Pony wall|Underfloor insulation|Crawl|waste|branch|PEX|closet bend|drain|standpipe/i.test(m.userData.name);const minY=(st>=2&&!crawl)?-0.05:-1.8;if(box.min.y<minY)QA.issues.push(`${m.userData.name} (stage ${st}) min y ${box.min.y.toFixed(2)} below ${minY}`);if(box.max.y>RT+0.4)QA.issues.push(`${m.userData.name} max y ${box.max.y.toFixed(2)} above the ridge`);});
+ const heel=gy(0)-PL;if(heel<0.25||heel>0.9)QA.issues.push('rafter heel at the plate '+heel.toFixed(2)+' ft (expected ≈0.3–0.9)');
+ if(!(P_APEX>D-6&&P_APEX<D))QA.issues.push('porch valley apex z '+P_APEX.toFixed(2)+' not within the house');
+ if(P_RT>=RT)QA.issues.push('porch ridge above the main ridge');
+ QA.count=ALL.length;QA.ok=QA.issues.length===0;window.__QA=QA;console.log('QAJSON '+JSON.stringify({count:QA.count,issues:QA.issues}));})();
+</script>
+<script>
+// ===================== STATE, VISIBILITY, CONTROLS, UI
+const S={mode:'house',stage:11,ghost:true,showInf:true,roofOff:false,walk:false,theme:null,dirty:true};
+function matFor(m,cur){const u=m.userData;let mat=u.base;if(u.mats){let best=-1;for(const k in u.mats){const kk=+k;if(kk<=cur&&kk>best){best=kk;mat=u.mats[k];}}}return mat;}
+function applyStage(){const cur=S.stage;ALL.forEach(m=>{const u=m.userData;if(u.k!==undefined&&u.stage===0&&m.parent!==root&&!u.ground){return;}
+  const st=u.stage;let vis=st<=cur;if(u.until!==undefined&&cur>u.until)vis=false;
+  if(S.mode==='house'){vis=st<=11;if(u.until!==undefined)vis=false;}
+  let ghost=false;if(S.mode==='build'&&S.ghost&&st===cur+1){vis=true;ghost=true;}
+  if(u.inf&&!S.showInf&&!ghost)vis=false;
+  if(S.roofOff&&u.roof)vis=false;
+  m.visible=vis;m.material=ghost?M.ghost:matFor(m,S.mode==='house'?11:cur);});
+  S.dirty=true;}
+
+// ---- camera / controls
+const cam={target:new THREE.Vector3(14,5,16),theta:-0.75,phi:1.12,radius:72};
+const eye={pos:new THREE.Vector3(22,FF+5.4,22),yaw:Math.PI,pitch:0};
+function updateCamera(){const fv=S.walk?64:42;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix();}if(S.walk){camera.position.copy(eye.pos);const d=new THREE.Vector3(Math.sin(eye.yaw)*Math.cos(eye.pitch),Math.sin(eye.pitch),Math.cos(eye.yaw)*Math.cos(eye.pitch));camera.lookAt(eye.pos.clone().add(d));}
+  else{const rf=camera.aspect<1?0.82:1;const p=new THREE.Vector3(Math.sin(cam.theta)*Math.sin(cam.phi)*cam.radius*rf,Math.cos(cam.phi)*cam.radius*rf,Math.cos(cam.theta)*Math.sin(cam.phi)*cam.radius*rf);camera.position.copy(cam.target).add(p);camera.lookAt(cam.target);}S.dirty=true;}
+let tween=null;function flyTo(o,ms=700){const from={target:cam.target.clone(),theta:cam.theta,phi:cam.phi,radius:cam.radius};const t0=performance.now();tween=()=>{const t=Math.min(1,(performance.now()-t0)/ms);const e=1-Math.pow(1-t,3);cam.target.lerpVectors(from.target,o.target,e);cam.theta=from.theta+(o.theta-from.theta)*e;cam.phi=from.phi+(o.phi-from.phi)*e;cam.radius=from.radius+(o.radius-from.radius)*e;updateCamera();if(t>=1)tween=null;};}
+const VIEWS={
+ front:{target:new THREE.Vector3(14,6,16),theta:-0.7,phi:1.15,radius:72},rear:{target:new THREE.Vector3(14,6,13),theta:2.5,phi:1.2,radius:70},
+ left:{target:new THREE.Vector3(14,6,15),theta:-1.5,phi:1.25,radius:70},right:{target:new THREE.Vector3(14,6,15),theta:1.5,phi:1.25,radius:70},
+ top:{target:new THREE.Vector3(14,4,15),theta:-0.4,phi:0.45,radius:74},porch:{target:new THREE.Vector3(12.7,6,29),theta:0.25,phi:1.3,radius:30},
+ section:{target:new THREE.Vector3(14,7,14),theta:-1.571,phi:1.35,radius:58},
+ layers:{target:new THREE.Vector3(73,4.5,10),theta:-0.55,phi:1.22,radius:44},
+};
+const ROOMS={living:{pos:[21.5,FF+5.4,25.6],yaw:Math.PI*0.93},kitchen:{pos:[8,FF+5.4,21.5],yaw:Math.PI*1.5},hall:{pos:[14.75,FF+5.4,20.5],yaw:Math.PI},bed2:{pos:[5.3,FF+5.4,10.4],yaw:Math.PI},master:{pos:[22,FF+5.4,10.4],yaw:Math.PI},mbath:{pos:[13.7,FF+5.4,7.5],yaw:Math.PI},bath:{pos:[9.3,FF+5.4,12.0],yaw:0},porchin:{pos:[12.7,PS+5.4,32.6],yaw:Math.PI}};
+function goRoom(k){S.walk=true;const r=ROOMS[k];eye.pos.set(...r.pos);eye.yaw=r.yaw;eye.pitch=-0.05;updateCamera();renderHud();}
+const el=renderer.domElement;const ptrs=new Map();let tapInfo=null,lastPinch=null,lastMid=null;
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1)tapInfo={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};if(ptrs.size===2){const a=[...ptrs.values()];lastPinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);lastMid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};}});
+el.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(tapInfo)tapInfo.moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptrs.size===1){if(S.walk){eye.yaw-=dx*0.004;eye.pitch=Math.max(-1.2,Math.min(1.2,eye.pitch+dy*0.003));}else{cam.theta-=dx*0.006;cam.phi=Math.max(0.15,Math.min(1.52,cam.phi+dy*0.005));}updateCamera();}
+  else if(ptrs.size===2){const a=[...ptrs.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};if(lastPinch){const r=lastPinch/d;if(S.walk){const f=new THREE.Vector3(Math.sin(eye.yaw),0,Math.cos(eye.yaw));eye.pos.add(f.multiplyScalar((1-r)*6));}else cam.radius=Math.max(6,Math.min(160,cam.radius*r));}
+    if(lastMid&&!S.walk){const mdx=mid.x-lastMid.x,mdy=mid.y-lastMid.y;const right=new THREE.Vector3(),up=new THREE.Vector3();camera.matrix.extractBasis(right,up,new THREE.Vector3());const k=cam.radius*0.0012;cam.target.add(right.multiplyScalar(-mdx*k)).add(up.multiplyScalar(mdy*k));}
+    lastPinch=d;lastMid=mid;updateCamera();}});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2){lastPinch=null;lastMid=null;}if(tapInfo&&ptrs.size===0){if(tapInfo.moved<8&&performance.now()-tapInfo.t<350)onTap(e.clientX,e.clientY);tapInfo=null;}};
+el.addEventListener('pointerup',endPtr);el.addEventListener('pointercancel',endPtr);
+el.addEventListener('wheel',e=>{e.preventDefault();if(S.walk){const f=new THREE.Vector3(Math.sin(eye.yaw),0,Math.cos(eye.yaw));eye.pos.add(f.multiplyScalar(-e.deltaY*0.01));}else cam.radius=Math.max(6,Math.min(160,cam.radius*(1+e.deltaY*0.001)));updateCamera();},{passive:false});
+const ray=new THREE.Raycaster();
+function onTap(cx,cy){const r=el.getBoundingClientRect();const v=new THREE.Vector2(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(v,camera);const objs=ALL.filter(m=>m.visible&&m.material!==M.ghost);const hits=ray.intersectObjects(objs,false);if(!hits.length){hidePick();return;}const h=hits[0];const u=h.object.userData;
+  if(S.walk&&(/oak|tile|Subfloor|Porch slab|loft deck|Rug/i.test(u.name))){eye.pos.set(h.point.x,h.point.y+5.4,h.point.z);updateCamera();return;}
+  showPick(u);}
+function showPick(u){const p=document.getElementById('pick');p.style.display='block';document.getElementById('pkName').textContent=u.name||'—';document.getElementById('pkSpec').textContent=u.spec||'';document.getElementById('pkSrc').innerHTML=(u.inf?'<span class="inf">Inferred — not drawn on the plans.</span> ':'')+(u.src?'Source: '+u.src:'')+(u.stage!==undefined&&STAGES[u.stage]?' · Stage: '+STAGES[u.stage].name:'');}
+function hidePick(){document.getElementById('pick').style.display='none';}
+document.getElementById('pickX').onclick=hidePick;
+function resize(){const hh=document.querySelector('header').offsetHeight;document.getElementById('tabs').style.top=(innerWidth<900?hh:0)+'px';const st=document.getElementById('stage');const w=st.clientWidth,h=st.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();S.dirty=true;}
+addEventListener('resize',resize);
+function loop(){requestAnimationFrame(loop);if(tween)tween();if(S.dirty){renderer.render(scene,camera);S.dirty=false;}}
+function setTheme(t){S.theme=t;if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');const dark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches);scene.background=new THREE.Color(dark?0x1b1d22:0xeceef1);scene.fog=new THREE.Fog(dark?0x1b1d22:0xeceef1,130,280);S.dirty=true;try{localStorage.setItem('adu810-theme',t||'');}catch(e){}}
+document.getElementById('themeBtn').onclick=()=>{const dark=document.documentElement.getAttribute('data-theme')==='dark'||(!S.theme&&matchMedia('(prefers-color-scheme: dark)').matches);setTheme(dark?'light':'dark');};
+function renderHud(){const h=document.getElementById('hud');let b='';
+  if(S.mode==='layers'){b+=`<span class="pill">Tap a layer for its name</span>`;}
+  else{b+=`<button data-v="front">Front</button><button data-v="rear">Rear</button><button data-v="top">Above</button><button data-v="section">Side</button><button data-v="porch">Porch</button>`;
+    b+=`<button data-act="roof" class="${S.roofOff?'on':''}">Lift roof</button>`;
+    if(S.mode==='house')b+=`<button data-act="walk" class="${S.walk?'on':''}">Walk inside</button>`;
+    if(S.mode==='build')b+=`<button data-act="ghost" class="${S.ghost?'on':''}">Ghost next</button><button data-act="inf" class="${S.showInf?'on':''}">Inferred</button>`;}
+  h.innerHTML=b;h.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{S.walk=false;flyTo(VIEWS[x.dataset.v]);renderHud();});
+  h.querySelectorAll('[data-act]').forEach(x=>x.onclick=()=>{const a=x.dataset.act;if(a==='roof'){S.roofOff=!S.roofOff;applyStage();}if(a==='ghost'){S.ghost=!S.ghost;applyStage();}if(a==='inf'){S.showInf=!S.showInf;applyStage();}if(a==='walk'){S.walk=!S.walk;if(S.walk)goRoom('living');else{flyTo(VIEWS.front);}updateCamera();}renderHud();});
+  document.getElementById('legend').innerHTML=S.mode==='build'?`<i style="background:#d2b283"></i>drawn on plans &nbsp;<i style="background:#e6a24e"></i>inferred &nbsp;<i style="background:#7fb0d0"></i>next stage<br><small>Drag = orbit · pinch = zoom · 2 fingers = pan · tap = identify</small>`:(S.mode==='house'?`<small>Drag = orbit · pinch = zoom · tap = identify<br>Walk inside: drag to look, tap the floor to move</small>`:`<small>Drag = orbit · slider spreads the layers</small>`);}
+function setMode(m){S.mode=m;document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));root.visible=(m!=='layers');ASM.visible=(m==='layers');S.walk=false;
+  if(m==='layers'){flyTo(VIEWS.layers);setTab('house');}else{if(m==='house'){S.stage=11;setTab('house');}else{setTab('build');}flyTo(VIEWS.front);}
+  applyStage();renderHud();}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);if(b.dataset.tab==='build'&&S.mode!=='build')setMode('build');if(b.dataset.tab==='sheets')initSheets();});
+
+// ---- BUILD tab
+function srcTag(s){return s==='plan'?'<span class="tag plan">plans</span>':s==='vid'?'<span class="tag vid">his video</span>':'<span class="tag inf">inferred</span>';}
+function renderBuild(){const st=STAGES[S.stage];const el=document.getElementById('tab-build');
+  el.innerHTML=`<div class="stepper"><button id="prev" aria-label="Previous stage">‹</button><input type="range" id="rng" min="0" max="11" value="${S.stage}"><button id="next" aria-label="Next stage">›</button></div>
+  <div class="stagehead"><div class="n">Stage ${S.stage+1} of 12 · ${st.days}</div><div class="t">${st.name}</div></div>
+  <div class="chips">${st.vids.map(v=>`<span class="chip">▶ ${vlink(v)}</span>`).join('')}</div>
+  <p>${st.what}</p>
+  <h3>Takeoff for this stage</h3><table><tr><th>Item</th><th>Quantity / spec</th></tr>${st.takeoff.map(r=>`<tr><td>${r[0]}${srcTag(r[2])}</td><td>${r[1]}</td></tr>`).join('')}</table>
+  <h3>Tips & gotchas from the series</h3><ul>${st.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <p class="muted"><small>Built parts are solid; the next stage is ghosted blue. Amber members are inferred (standard framing the plans do not draw). Tap any part in the model to see what it is and where it came from. Parts 8, 9, 10 and 13 have no transcript, so stages 6–9 and the hardwood part of 12 lean on the plans and the stand-alone window video.</small></p>
+  <h3>All stages</h3><div class="grid">${STAGES.map((s,i)=>`<button data-s="${i}" style="${i===S.stage?'border-color:var(--accent);color:var(--accent)':''}">${i+1}. ${s.name}</button>`).join('')}</div>`;
+  document.getElementById('prev').onclick=()=>goStage(S.stage-1);document.getElementById('next').onclick=()=>goStage(S.stage+1);document.getElementById('rng').oninput=e=>goStage(+e.target.value);
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>goStage(+b.dataset.s));}
+function goStage(i){S.stage=Math.max(0,Math.min(11,i));if(S.mode!=='build'){S.mode='build';document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode==='build'));root.visible=true;ASM.visible=false;}applyStage();renderBuild();renderHud();if(S.stage<=1&&cam.phi<0.9)flyTo(VIEWS.front);}
+
+// ---- HOUSE tab
+document.getElementById('tab-house').innerHTML=`<h2>The finished front unit</h2>
+<p>28' × 27'-10" (779 sf on the plans, "810" in his videos), two bedrooms and two baths, with a 10' × 5' covered entry porch under its own 5:12 gable. 8 ft walls; the main 5:12 gable runs parallel to the street with the ridge 15'-3" above the floor. The front half (living, kitchen/dining) and the master bedroom are vaulted; bedroom #2, both baths, the hall and the closets have 8 ft ceilings with a vented attic above. One-wall galley kitchen on the left wall, hall bath and a stacked washer/dryer closet off a 3 ft hall, master bath en suite with a 3' × 5' step-in shower. Tankless water heater, gas meter and the all-in-one panel are on the outside walls; one 24,000 BTU mini-split head in the hall does the whole unit.</p>
+<div class="grid" id="roomBtns"><button data-r="living">Walk: living</button><button data-r="kitchen">Walk: kitchen</button><button data-r="hall">Walk: hall</button><button data-r="bed2">Walk: bedroom #2</button><button data-r="master">Walk: master</button><button data-r="mbath">Walk: master bath</button><button data-r="bath">Walk: hall bath</button><button data-r="porchin">Walk: porch</button></div>
+<p class="muted"><small>Inside: drag to look around, tap a floor spot to walk there, pinch to step forward/back. Use "Lift roof" to see the plan from above.</small></p>
+<h3>Rooms (clear dimensions from A1.0)</h3>
+<div class="kv"><div>Living</div><div>14'-3" × 12'-9", sloped ceiling</div><div>Kitchen / dining</div><div>12'-9" × 10'-6", sloped ceiling; counter run ≈ 10'-6" + fridge</div><div>Master bedroom</div><div>11'-0" × 10'-8", sloped ceiling; closet 7'-8½" × 2'-10" with 5'-0" bifolds</div><div>Master bath</div><div>5'-6" × 7'-5", 8' ceiling; 3' × 5' shower, 2'-6" pocket door</div><div>Bedroom #2</div><div>10'-0" × 10'-8", 8' ceiling; closet 5'-2½" × 2'-3" with 4'-0" bifolds</div><div>Hall bath</div><div>7'-0" × 5'-1", 8' ceiling; 2'-6" × 5' tub/shower, 2'-4" pocket door</div><div>Hall</div><div>3'-0" wide; 3'-7" W/D closet; 30" × 20" attic access in the vestibule ceiling</div><div>Covered porch</div><div>10'-0" × 5'-0", two 6×6 posts, 5:12 gable</div><div>Ridge</div><div>15'-3⅜" above the floor (A0.0 / A1.0)</div></div>
+<h3>Windows and doors</h3>
+<div class="kv"><div>Rear</div><div>5040 X/O egress (bed #2) · 3010 XO (shower, high) · 5050 X/O egress (master)</div><div>Left</div><div>5020 X/O high sill (bed #2) · 4030 X/O over the sink</div><div>Right</div><div>5020 X/O high sill (master) · 5050 XO (living)</div><div>Front</div><div>3050 SH (dining) · 3068 half-lite door with two 1630 tempered sidelights · 5050 XO (living)</div><div>As built</div><div>He says one wall facing the neighbor got no windows and a 6'-0" slider was added to a rear patio — neither is on this plan set (see Sources).</div></div>
+<h3>Could I live here?</h3>
+<p>The queen beds, 6 ft sofa, 36" × 60" table and 24" fridge are real sizes. Both bedrooms take a queen with nightstands and a walk-around; the master has its own bath and a 7'-8" closet. The living room takes a sofa facing a 55" TV on the one blank wall (the back of the master closet), with the dining table at the kitchen end under the front window. It is a small two-bed house, not a studio: two people can shut two doors. His pitch for it is the second bath — "most houses this size are only going to have one" — and 15 ft of vault with light paint so 10 × 11 bedrooms feel bigger than they are.</p>
+<h3>How it differs from the Barn Cabin 524</h3><ul><li>Ridge runs parallel to the street at 5:12 (the 524 is 9:12 with the ridge across the porch); no loft, no glulam ridge — interior balloon-framed bearing walls carry an engineered ridge.</li><li>Half the ceilings are flat 8 ft with 2×6 joists and a vented attic (2×8 rafters there); the other half vaulted on 2×12s.</li><li>Entry porch is a 10 × 5 gable on two posts with valleys, not a full-width shed with a storage attic.</li><li>Two wet rooms + laundry on two short plumbing runs; crawlspace has five pony-wall lines instead of one.</li><li>Windows on all four walls on the plans; 11 openings vs 6.</li></ul>`;
+document.querySelectorAll('#roomBtns button').forEach(b=>b.onclick=()=>{if(S.mode!=='house')setMode('house');goRoom(b.dataset.r);});
+
+// ---- TAKEOFF tab
+document.getElementById('tab-takeoff').innerHTML=`<h2>Materials takeoff by stage</h2><p class="muted">Quantities derived from the plan sheets (A2.0 slab/roof/sections + header schedule, A3.0 crawlspace/floor framing/wall details, A0.0 energy table, N-1 bracing) with waste noted. "His video" items are what he actually used; "inferred" quantities are standard practice the plans do not spell out. Verify every count against your own cut list.</p>`+STAGES.map((s,i)=>`<details ${i<2?'open':''}><summary>${i+1}. ${s.name}</summary><table>${s.takeoff.map(r=>`<tr><td>${r[0]}${srcTag(r[2])}</td><td>${r[1]}</td></tr>`).join('')}</table></details>`).join('')+`<h3>Whole-house summary</h3><table><tr><th>System</th><th>Headline quantity</th></tr><tr><td>Concrete</td><td>≈ 12 cy (footing, stemwall, 5 pony-wall footing lines, porch slab, 2 post footings)</td></tr><tr><td>Floor</td><td>15 lines of 11⅞" BCI 6000 @ 24" o.c. over 5 pony walls, 25 sheets 1⅛" T&G</td></tr><tr><td>Walls</td><td>≈ 110 2×6 studs, 336 LF 2×6 plates, 12 exterior headers, ≈ 70 interior studs + ≈ 40 balloon studs</td></tr><tr><td>Roof</td><td>16 × 2×12 (front) + 7 × 2×12 + 9 × 2×8 (rear) + 4 barge, 18 ft; 20 × 2×6 CJ; engineered ridge 30'-8"; 36 + 5 sheets 5/8"; 12½ squares shingles</td></tr><tr><td>Porch</td><td>2 × 6×6, 2 × 3⅛×9½ GLB, 4 × 2×8 CJ, ≈ 12 × 2×6 rafters, pediment</td></tr><tr><td>Envelope</td><td>36 sheets 7/16" OSB, 1 roll WRB, ≈ 2,650 LF 6" lap, 11 windows, 1 entry door + 2 sidelights</td></tr><tr><td>Insulation</td><td>R-21 790 sf, R-49 attic 380 sf, R-38 vault 640 sf, R-30 floor 779 sf</td></tr><tr><td>Drywall</td><td>≈ 3,280 sf (≈ 85 sheets 4×12)</td></tr><tr><td>Finish floors</td><td>770 sf oak, 80 sf tile (two baths)</td></tr></table>`;
+
+// ---- COSTS tab
+document.getElementById('tab-costs').innerHTML=`<h2>His actual costs (2023)</h2>
+<div class="warn"><b>Read this first.</b> These are Derek Sherrell's own numbers from the series, spoken on camera in spring–summer 2023 in Southern Oregon (Ashland/Medford). He built THIS 810 sf unit TOGETHER with the 524 sf Barn Cabin on the same corner lot, and most figures he quotes cover BOTH buildings (1,334 sf). The "Covers" column says which. His own labor is not counted; he self-managed and did much of the work. Lumber, concrete and labor have moved since 2023, Oklahoma pricing differs, and Oregon's $32k of system-development charges simply do not exist in OKC. Treat these as a 2023 calibration, not a 2026 budget. Lines marked "my arithmetic" are this page's pro-rating, not his words.</div>
+<table><tr><th>Item</th><th>His cost</th><th>Covers</th><th>Said in</th></tr>${COSTS.map(r=>`<tr><td>${r[0]}${r[4]?`<br><small class="muted">${r[4]}</small>`:''}</td><td class="num">${r[1]}</td><td>${r[2]}</td><td>${r[3].split(' / ').map(v=>VID[v]?vlink(v):v).join(' / ')}</td></tr>`).join('')}</table>
+<h3>His rules for keeping it near $100/sf</h3><ul><li>"Affordable, simple and repeatable": a rectangle, 28 × 30 roughly, two short wet walls, no loft structure to speak of.</li><li>Self-manage; hire the six subs (concrete, plumbing, electrical, HVAC, drywall, roofing) and work beside everyone else.</li><li>Same materials every build (same sink, faucets, lights, paint color) so there is no decision fatigue and touch-ups never guess.</li><li>Buy the "buy once cry once" items (hardwood, granite, 1⅛" ply, premium paint) and save on labor you can do at night.</li><li>Order windows, appliances and finishes the day the permit is approved.</li></ul>
+<h3>Missing cost detail</h3><p class="muted">Parts 8, 9, 10 and 13 have no transcript, so his siding, rough electrical, top-out plumbing, insulation and hardwood-install bills are not captured here except where later videos mention them. Nothing in the series itemises this unit's appliances.</p>`;
+
+// ---- SHEETS tab
+let sheetsInit=false;const SHEETNAMES=['A0.0 Cover — front elevation, code & energy summary','A1.0 Floor plan + 4 elevations','A2.0 Slab foundation, roof plan, sections, header schedule','A3.0 Crawlspace foundation, floor framing, roof plan, wall details','A4.0 / N-1 Bracing summary & notes'];
+function initSheets(){if(sheetsInit)return;sheetsInit=true;const el=document.getElementById('tab-sheets');
+  el.innerHTML=`<h2>Plan sheets</h2><p class="muted">The 5-sheet free set ("Model 779 ADU"), 150 dpi. Pinch or scroll-wheel to zoom, drag to pan, double-tap to reset. <a href="ADU-810sf-2bdrm.pdf" target="_blank">Original PDF (5.4 MB)</a></p><div class="sheetbar" id="sheetbar">${SHEETNAMES.map((n,i)=>`<img src="sheets/t${i+1}.jpg" alt="${n}" data-i="${i+1}" class="${i===1?'on':''}">`).join('')}</div><div id="sheetName"><b>${SHEETNAMES[1]}</b></div><div id="viewer"><img id="sheetImg" src="sheets/s2.jpg" alt="Plan sheet"></div><div class="vbtns"><button id="zin">Zoom +</button><button id="zout">Zoom −</button><button id="zfit">Fit</button></div>`;
+  const vw=document.getElementById('viewer'),img=document.getElementById('sheetImg');let sc=1,tx=0,ty=0;const apply=()=>{img.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;};
+  const fit=()=>{sc=vw.clientWidth/2400;tx=0;ty=(vw.clientHeight-1600*sc)/2;apply();};img.onload=fit;setTimeout(fit,50);
+  const pp=new Map();let lp=null,lm=null,lastTap=0;
+  vw.addEventListener('pointerdown',e=>{vw.setPointerCapture(e.pointerId);pp.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pp.size===1){const n=performance.now();if(n-lastTap<300){fit();}lastTap=n;}if(pp.size===2){const a=[...pp.values()];lp=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);lm={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};}});
+  vw.addEventListener('pointermove',e=>{if(!pp.has(e.pointerId))return;const p=pp.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(pp.size===1){tx+=dx;ty+=dy;apply();}else if(pp.size===2){const a=[...pp.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);const m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};const r=vw.getBoundingClientRect();const mx=m.x-r.left,my=m.y-r.top;const k=d/lp;tx=mx-(mx-tx)*k;ty=my-(my-ty)*k;sc*=k;tx+=m.x-lm.x;ty+=m.y-lm.y;lp=d;lm=m;apply();}});
+  const up=e=>{pp.delete(e.pointerId);if(pp.size<2){lp=null;lm=null;}};vw.addEventListener('pointerup',up);vw.addEventListener('pointercancel',up);
+  vw.addEventListener('wheel',e=>{e.preventDefault();const r=vw.getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;const k=Math.exp(-e.deltaY*0.0015);tx=mx-(mx-tx)*k;ty=my-(my-ty)*k;sc*=k;apply();},{passive:false});
+  const zoomc=k=>{const mx=vw.clientWidth/2,my=vw.clientHeight/2;tx=mx-(mx-tx)*k;ty=my-(my-ty)*k;sc*=k;apply();};
+  document.getElementById('zin').onclick=()=>zoomc(1.5);document.getElementById('zout').onclick=()=>zoomc(1/1.5);document.getElementById('zfit').onclick=fit;
+  document.querySelectorAll('#sheetbar img').forEach(t=>t.onclick=()=>{document.querySelectorAll('#sheetbar img').forEach(x=>x.classList.remove('on'));t.classList.add('on');img.src=`sheets/s${t.dataset.i}.jpg`;document.getElementById('sheetName').innerHTML='<b>'+SHEETNAMES[t.dataset.i-1]+'</b>';});}
+
+// ---- FIXTURES tab
+document.getElementById('tab-fix').innerHTML=`<h2>Fixtures & sourcing — his exact products</h2>
+<p class="muted">From the official 2024 "ADU Galley Kitchen" Shopping Guide (thataduguy.com; he earns Amazon commissions on those links), cross-checked against what the plans draw and what he says on camera for this unit. Model names are his; prices are not in the guide. Where this unit departs from the guide (24k vs 12k mini-split, 30" vs 24" range) the note says so.</p>
+${FIX.map(r=>`<h3>${r.room}</h3><table><tr><th>Item</th><th>His pick</th><th>Note</th></tr>${r.items.map(i=>`<tr><td>${i[0]}</td><td>${i[1]}</td><td><small class="muted">${i[2]}</small></td></tr>`).join('')}</table>`).join('')}
+<p class="muted"><small>Contact on the guide: ThatADUguy.com · ThatADUguy@gmail.com · (541) 238-7073. The plan set is free under his Resources tab.</small></p>`;
+
+// ---- OKC tab
+document.getElementById('tab-okc').innerHTML=`<h2>Oklahoma City reality check</h2>
+<div class="warn"><b>Not advice. Items to verify.</b> Meciah is in OKC with no lot chosen; these plans were drawn for Medford, Oregon (2021 Oregon Residential Specialty Code, seismic D1, 25 psf snow, 100 mph wind, climate zone 4C). ADUs are legal in OKC under ordinance 27,847 (effective 2025-06-20). A dedicated OKC viability file was being researched separately and had not landed when this page was built, so the items below reuse the 2026-11-29 research done for the 524 page (mostly secondary sources; several okc.gov PDFs could not be read) plus notes specific to this 2-bed plan. Each item carries a confidence tag. Before any money moves: call OKC Planning (405-297-2623), OKC Development Services (405-297-2525), OKC Utilities, OG&E, and an Oklahoma-licensed engineer.</div>
+${OKC.map(o=>`<div class="card"><b>${o.h}</b><span class="conf ${o.c}">${o.c==='h'?'high':o.c==='m'?'medium':'low / unverified'}</span><p>${o.t}</p>${o.src.length?`<small class="muted">Sources: ${o.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' · ')}</small>`:''}</div>`).join('')}
+<h3>What changes on these drawings for OKC</h3><ul><li><b>Size rule first:</b> 779 / 810 / 829 sf — find out how OKC measures before anything else; the 524 clears every cap, this one may not.</li><li><b>Foundation:</b> five interior pony-wall lines + a perimeter stemwall on expansive clay is a local engineering job; the A2.0 slab option with 4" rigid under it is the likelier OKC starting point, redesigned.</li><li><b>Wind up, snow down:</b> keep every hurricane tie, add hold-downs at the braced panels, strap the porch beams to the 6×6 posts and the posts to the footings.</li><li><b>Ridge:</b> the plans never size the ridge or detail the balloon bearing walls — an OKC examiner will ask; get it engineered.</li><li><b>HVAC:</b> one 24k head down a hall behind two bedroom doors is an Oregon decision; run a Manual J for 3A.</li><li><b>Energy:</b> zone 3A lets you drop to R-13/R-20 walls and U-0.32–0.38 windows, but keep the R-38 vault; it is a cooling climate too.</li><li><b>Fees:</b> no $32k SDC bill; expect hundreds for permits plus utility tap/impact fees (sewer reported +$50 per bathroom — two here).</li></ul>`;
+
+// ---- NOTES tab
+document.getElementById('tab-notes').innerHTML=`<h2>Sources and honesty notes</h2>
+<h3>Plan set</h3><p>"Model 779 ADU" — 5 sheets (A0.0 cover, A1.0 floor plan + elevations, A2.0 slab foundation / roof / sections / header schedule, A3.0 crawlspace foundation / floor framing / roof / wall details, A4.0 N-1 bracing notes), 36 × 24 in, drawn to the 2021 Oregon Residential Specialty Code for Medford OR, distributed free by That ADU Guy. Raster scan; every dimension was read by eye from 150 dpi renders and cross-checked against 300 dpi OCR; nothing on this page comes from OCR alone. The plan disclaimer applies: all dimensions must be verified by the builder.</p>
+<h3>Shopping Guide</h3><p>"ADU Galley Kitchen designed and built by Derek Sherrell" — the 2024 Shopping Guide PDF (Fixtures tab).</p>
+<h3>Video transcripts used</h3><div class="chips">${['p01','p02','p03','p04','p05','p06','p07','p11','p12','p14','p15','site','win','walk'].map(v=>`<span class="chip">${vlink(v)}</span>`).join('')}</div>
+<p class="muted">Much of the series is about this unit: it is "the front unit", its floor was rolled first (Part 4), its walls stood on day 20 (Part 5), it got the first 2×12 and the balloon-framed interior bearing walls (Part 6), it was fully framed on day 33 and dried in on day 35 (Part 7), its texture went on first (Part 11), its three-bathroom-day tile (Part 12), its L-kitchen and both vanities (Part 14) and the whole of Part 15 is a walkthrough of it.</p>
+<h3>Transcripts that could not be retrieved</h3><p>${['p08','p09','p10','p13','ladder'].map(v=>vlink(v)).join(', ')} — YouTube refused the captions repeatedly. By series order these most likely cover WRB/siding and window install (8), top-out plumbing and rough electrical (9–10), and the hardwood install (13). Stages 7–9 and the hardwood part of stage 12 are therefore reconstructed from the plans, the stand-alone window video, and mentions in later parts. Treat their tips as thinner.</p>
+<h3>Where the plans contradict the brief / his videos</h3><ul><li>Area: plans say 779 sf; he says 810.</li><li>Pitch: plans 5:12 (cover adds "& 7/12", roof plan tags the porch 7:12); he says 6:12 on camera.</li><li>Windows: plans put windows on all four walls; he says one wall facing the neighbor is blank.</li><li>HVAC: plans draw three mini-split heads and electric wall heaters in both baths; he installed one 24k head (and the Shopping Guide's stock pick is 12k).</li><li>Patio slider and rear patio: in the video, not on the plans.</li><li>Kitchen: plans draw a straight galley; as built it got an L. Range: plan "ELEC OVEN", guide 24", as built a 30" opening with gas + 220 stubbed.</li><li>Ridge: plans draw none; he says "supporting engineered ridge beam" on balloon walls.</li></ul>
+<h3>Dimensions I could not read reliably or had to infer</h3><ul>${UNREAD.map(u=>`<li>${u}</li>`).join('')}</ul>
+<h3>Build timeline from the series (2023)</h3><div class="kv"><div>Day 1–7</div><div>Both pads cut, rock, sewer/water, batter boards</div><div>Week 2</div><div>Footings + stemwalls poured (20 cy for both units)</div><div>Day 16</div><div>Underfloor framing + plumbing passed (this unit first)</div><div>Day 20</div><div>Walls standing; both porches poured</div><div>Day 33</div><div>This unit fully framed; framers paid $6,800 so far</div><div>Day 35</div><div>This unit weather-tight; shingles next morning</div><div>≈ Day 60–75</div><div>Drywall, texture, paint, tile (three baths in a day)</div><div>Day 89–91</div><div>Appliances, gas meters, final inspection passed on day 91 for both</div></div>
+<h3>Model method</h3><p>three.js r128, every member is an explicit box tagged with its construction stage, its source (sheet reference, video, or "inferred"), and its spec. Framing the plans do not draw is amber and can be hidden. A Box3 check runs at load: no above-ground part may dip below grade, nothing may rise above the ridge, the rafter heel at the plate must be plausible, and the porch valley apex must land inside the house. Result for this build: <span id="qaOut"></span>.</p>
+<h3>Not modeled</h3><p>The slab-foundation option (A2.0); the as-built L-kitchen, rear patio and 6-0 slider; Cadet wall heaters; the second and third mini-split heads; hangers, nails and straps as objects; wire and pipe routing above the floor (no transcript for those parts); gutters' downspouts; door slabs for the pocket doors (shown open).</p>`;
+
+// ---- boot (query params are for the headless QA renders: ?mode=build&stage=4&view=rear&room=living&roof=1&theme=dark&inf=0)
+function boot(){resize();const q=new URLSearchParams(location.search);setTheme(q.get('theme')||(()=>{try{return localStorage.getItem('adu810-theme')||null;}catch(e){return null;}})());
+  const lay=document.createElement('div');lay.innerHTML='<div class="layers"><span class="muted">Spread layers</span><input type="range" id="explode" min="0" max="100" value="55"></div><details><summary>Assembly layers (Layers mode)</summary><div class="kv"><div>Wall, in → out</div><div>½" gypsum · 2×6 studs 16" o.c. with R-21 · 7/16" OSB · Tyvek DrainWrap · 6" lap siding</div><div>Vaulted roof, in → out</div><div>½" gypsum · 2×12 rafters 24" o.c. with R-38 + 1" vent chute · 5/8" CDX · 30-lb synthetic (#15 felt on the plans) · architectural comp shingles</div><div>Flat ceiling, in → up</div><div>½" gypsum · 2×6 ceiling joists 24" o.c. · R-49 · vented attic under 2×8 rafters</div><div>Floor, down → up</div><div>stemwall + PT sill on sill sealer · 11⅞" BCI 24" o.c. with R-30 · 1⅛" T&G ply · ¾" red oak (or ¼" Hardie + tile)</div></div></details>';document.getElementById('tab-house').prepend(lay);const ex=document.getElementById('explode');explode(0.55);ex.oninput=()=>{explode(ex.value/100);S.dirty=true;};
+  if(q.get('mode'))setMode(q.get('mode'));if(q.get('stage')!==null)goStage(+q.get('stage'));if(q.get('roof')==='1'){S.roofOff=true;}if(q.get('inf')==='0'){S.showInf=false;}if(q.get('ghost')==='0'){S.ghost=false;}
+  applyStage();if(q.get('cam')){const c=q.get('cam').split(',').map(Number);cam.target.set(c[0],c[1],c[2]);cam.theta=c[3];cam.phi=c[4];cam.radius=c[5];tween=null;}if(q.get('view')&&VIEWS[q.get('view')]){const v=VIEWS[q.get('view')];cam.target.copy(v.target);cam.theta=v.theta;cam.phi=v.phi;cam.radius=v.radius;tween=null;}if(q.get('room')){goRoom(q.get('room'));}if(q.get('eye')){const e=q.get('eye').split(',').map(Number);S.walk=true;eye.pos.set(e[0],e[1],e[2]);}if(q.get('yaw'))eye.yaw=+q.get('yaw');if(q.get('pitch'))eye.pitch=+q.get('pitch');
+  updateCamera();renderHud();renderBuild();if(q.get('tab')){setTab(q.get('tab'));if(q.get('tab')==='sheets')initSheets();}
+  document.getElementById('qaOut').textContent=QA.ok?`${QA.count} parts checked, 0 issues`:`${QA.issues.length} issue(s): ${QA.issues.slice(0,5).join('; ')}`;
+  console.log('SWJSON '+JSON.stringify({sw:document.documentElement.scrollWidth,iw:innerWidth,ih:innerHeight}));loop();}
+boot();
+</script>
+</body>
+</html>
