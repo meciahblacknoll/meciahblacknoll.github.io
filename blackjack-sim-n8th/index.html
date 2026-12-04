@@ -151,8 +151,8 @@ ul{padding-left:1.2em}li{margin:.35em 0}.toc{display:flex;flex-wrap:wrap;gap:6px
 .felt img.card{width:52px;height:72px;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 .felt img.card.later{opacity:.0;transition:opacity .4s}
 .felt.reveal img.card.later{opacity:1}
-.felt .chip{position:absolute;right:12px;top:10px;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:999px;font-size:.78rem}
-.felt .sign{position:absolute;left:12px;top:10px;font-size:.7rem;opacity:.85;text-shadow:0 1px 2px #000;letter-spacing:.05em}
+.felt .chip{display:inline-block;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:999px;font-size:.78rem;margin:0 0 8px}
+.felt .sign{display:block;font-size:.7rem;opacity:.85;text-shadow:0 1px 2px #000;letter-spacing:.05em;margin-bottom:4px}
 .felt .result{position:absolute;left:12px;bottom:10px;font-size:.82rem;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:8px}
 .pingrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media(max-width:760px){.pingrid{grid-template-columns:minmax(0,1fr)}}
@@ -210,7 +210,7 @@ const usd=(x,d=0)=>(x<0?"−$":"$")+Math.abs(x).toLocaleString(undefined,{maximu
 const pct=(x,d=1)=>(x>=0?"+":"")+(100*x).toFixed(d)+"%";
 const sgn=(x,d=2)=>(x>=0?"+":"")+x.toFixed(d);
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h;}
-function cardImg(rank,seed,later){const h=hash(seed);const suit=SUITS[h%4];let n=rank===0?1:rank===9?[10,11,12,13][(h>>3)%4]:rank+1;const src=IMG[suit+n];return `<img class="card${later?' later':''}" src="${src||''}" alt="${RANKS[rank]}" title="${RANKS[rank]} of ${suit}s">`;}
+function cardImg(rank,seed,later){const h=hash(seed);const suit=SUITS[h%4];let n=rank===0?1:rank===9?[10,11,12,13][(h>>>3)%4]:rank+1;const src=IMG[suit+n];return `<img class="card${later?' later':''}" src="${src||''}" alt="${RANKS[rank]}" title="${RANKS[rank]} of ${suit}s">`;}
 function backImg(cls){return `<img class="card ${cls||''}" src="${IMG.back||''}" alt="face down">`;}
 function felt(pin,data){
   const T=pin.table, cards=T.cards, seats=T.seats, hero=T.hero_seat;
