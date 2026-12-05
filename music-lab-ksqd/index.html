@@ -102,18 +102,17 @@ const SONGS=[
  loops:[{label:'Whole song (one loop repeats)',chords:'G B C Cm',roles:['home base','the "wait, what?" chord','the lift away','the lift, turned sad']}],
  notes:['The whole song is one four-chord loop.','Chord 2 (B) is a bright major chord that does not belong in this key. Chord 4 (Cm) is the sad twin of chord 3, borrowed from the minor key. Those two are what give it that restless, ache-y feel.']},
 {id:'caress',title:'Last Caress',artist:'Misfits',key:'C major',mood:'bright key, hard and fast',bpm:180,conf:'medium',voice:'power',
- loops:[{label:'Verse (sketch)',chords:'C F G F D C',roles:['home','lift','tension','lift','walk down','home']},{label:'Chorus (sketch)',chords:'C E A',roles:['home','sudden bright jump','big major chord that does not belong']}],
- notes:['It is played in power chords: just two notes (root + fifth), so there is no "happy or sad" third note. Real tabs call the chorus chords E and A, but with power chords nobody can tell major from minor by ear alone.','The chorus jump from C to E is the same move Creep makes (home to a bright major chord from outside the key).']},
-{id:'pol',title:'Politicians in My Eyes',artist:'Death',key:'E-flat minor',mood:'dark key, heavy',bpm:null,conf:'medium',voice:'full',
+ loops:[{label:'Verse (sketch)',chords:'C F G F D C',roles:['home','lift','tension','lift','walk down','home']},{label:'Chorus (sources disagree)',chords:'F G C Am',roles:['lift','tension','home','the sad twin of home']}],
+ notes:['It is played in power chords: just two notes (root + fifth), so there is no "happy or sad" third note. Verse C F G is consistent across sources. For the chorus, one source set says F, G, C, B/C, Am and an earlier version here said E and A, so treat the chorus as unconfirmed. With power chords nobody can tell major from minor by ear alone.','']},
+{id:'pol',title:'Politicians in My Eyes',artist:'Death',key:'E-flat minor',mood:'dark key, heavy',bpm:188,conf:'medium',voice:'full',
  loops:[{label:'Main riff (order not confirmed)',chords:'Ebm Db B Ab',roles:['home, dark','one step down','another step down','a major chord in a minor key: a flash of light']}],
- notes:['Three of the four chords are normal for a minor key. Ab is the odd one: major where you would expect minor, like a flash of light in a dark room.','Tempo was not looked up, so playback uses a neutral speed.']},
-{id:'down',title:'Come Down',artist:'Anderson .Paak',key:'B-flat minor',mood:'dark key, smooth groove',bpm:100,conf:'low',voice:'full',
+ notes:['Three of the four chords are normal for a minor key. Ab is the odd one: major where you would expect minor, like a flash of light in a dark room.','Tempo is about 188 BPM per tempo sites (an earlier version played it at half that, which is why it did not sound like the song). Chords Ebm Db B Ab were repeated by several tab sources, but the order is not confirmed.']},
+{id:'down',title:'Come Down',artist:'Anderson .Paak',key:'B-flat minor',mood:'dark key, smooth groove (my own label, not sourced)',bpm:98,conf:'low',voice:'full',
  loops:[{label:'One reading (sources disagree)',chords:'Bbm Bbm Gb Fm',roles:['home, dark','still home','big, cinematic lift','sad pull back']}],
  notes:['Every chord here is normal for a minor key, so nothing is "borrowed". My earlier claim that all four songs use outside chords was wrong for this one, and only partly right for Politicians.','This one is the least reliable. Chord sites auto-detected it and disagree. A groove song like this probably lives in the bass and drums, which I cannot pull from a chord chart.']}
 ];
 const EAR=[
 {song:'Creep',orig:'G B C Cm',plain:'G Bm C C',why:'Original uses a bright major B and a sad minor C. The plain version swaps in the ordinary in-key chords.'},
-{song:'Last Caress (chorus)',orig:'C E A',plain:'C Em Am',why:'Original jumps to bright major chords from outside the key. The plain version uses the ordinary minor chords there.'},
 {song:'Politicians in My Eyes',orig:'Ebm Db B Ab',plain:'Ebm Db B Abm',why:'Original ends on a major chord in a minor key (the flash of light). The plain version stays all-minor.'},
 {song:'Come Down',orig:'Bbm Bbm Gb Fm',plain:'Bb Bb Eb F',why:'Here there is no "outside chord". The plain version is an everyday bright major-key pop loop, so this tests dark versus bright.'}
 ];
@@ -154,7 +153,7 @@ let earRound=0,earOrder=[];
 function startEar(){earRound=0;earOrder=EAR.map(()=>Math.random()<0.5);renderEar()}
 function renderEar(){const el=$('#t-ear'),d=load();
  if(earRound>=EAR.length){const keys=Object.keys(d.ear);const liked=keys.filter(k=>d.ear[k].like==='orig').length,surp=keys.filter(k=>d.ear[k].surprise==='orig').length;
-  el.innerHTML=`<h2>Ear test done</h2><div class="card"><p>You liked the <b>original</b> loop more in <span class="big">${liked}</span> of ${EAR.length}.</p><p>You found the original more <b>surprising</b> in ${surp} of ${EAR.length}.</p><p class="mute small">Four rounds is a hint, not proof. If the original wins by a lot, the unusual chords may be part of your taste. If it is a mix, they are not what ties these songs together, and the secret is probably in the groove and sound instead.</p><div class="row"><button class="primary" id="again">Run it again</button></div></div>`;$('#again').onclick=startEar;return}
+  el.innerHTML=`<h2>Ear test done</h2><div class="card"><p>You liked the <b>original</b> loop more in <span class="big">${liked}</span> of ${EAR.length}.</p><p>You found the original more <b>surprising</b> in ${surp} of ${EAR.length}.</p><p class="mute small">A few rounds is a hint, not proof. If the original wins by a lot, the unusual chords may be part of your taste. If it is a mix, they are not what ties these songs together, and the secret is probably in the groove and sound instead.</p><div class="row"><button class="primary" id="again">Run it again</button></div></div>`;$('#again').onclick=startEar;return}
  const r=EAR[earRound],aIsOrig=earOrder[earRound];const A=aIsOrig?r.orig:r.plain,B=aIsOrig?r.plain:r.orig;
  const cur=d.ear[r.song]||{};
  el.innerHTML=`<h2>Round ${earRound+1} of ${EAR.length}</h2><div class="card"><p class="mute small">Same speed, same sound. Only the chords differ. Listen to each at least once, then answer without overthinking.</p>
