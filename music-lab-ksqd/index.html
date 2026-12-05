@@ -66,7 +66,8 @@ const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:
 const QUAL={maj:[0,4,7],min:[0,3,7],pow:[0,7]};
 
 function parseChord(s){const m=/^([A-G][b#]?)(m|5)?$/.exec(s);if(!m)throw new Error('bad chord '+s);return{name:s,pc:PC[m[1]],q:m[2]==='m'?'min':m[2]==='5'?'pow':'maj'}}
-function numeralChord(num,tonic){const flat=num[0]==='b';const base=flat?num.slice(1):num;const minor=base===base.toLowerCase();const k=(flat?'b':'')+base.toUpperCase();if(!(k in OFF))throw new Error('bad numeral '+num);const pc=(tonic+OFF[k])%12;return{name:NAMES[pc]+(minor?'m':''),pc,q:minor?'min':'maj'}}
+const FLATNAMES=NAMES.map((n,i)=>i===6?'Gb':n);
+function numeralChord(num,tonic,mode){const flat=num[0]==='b';const base=flat?num.slice(1):num;const minor=base===base.toLowerCase();const k=(flat?'b':'')+base.toUpperCase();if(!(k in OFF))throw new Error('bad numeral '+num);const pc=(tonic+OFF[k])%12;const useFlat=mode==='minor'?![4,9].includes(tonic):[5,10,3].includes(tonic);return{name:(useFlat?FLATNAMES:NAMES)[pc]+(minor?'m':''),pc,q:minor?'min':'maj'}}
 const midi2f=m=>440*Math.pow(2,(m-69)/12);
 function voicing(ch){const notes=QUAL[ch.q].map(i=>{const pc=(ch.pc+i)%12;let m=pc+60;while(m>67)m-=12;while(m<55)m+=12;return m});let b=ch.pc+36;while(b<36)b+=12;while(b>47)b-=12;return{notes,bass:b}}
 
@@ -180,7 +181,7 @@ function genProg(){const d=load(),{mode,adv}=settings,V=VOCAB[mode],home=mode===
  return ['I','vi','IV','V']}
 function newCard(){const seq=genProg();cur={seq,key:seq.join(' '),tonic:PC[settings.key],mode:settings.mode};renderRate()}
 function renderRate(){const el=$('#t-rate'),d=load();if(!cur){newCard();return}
- const chords=cur.seq.map(n=>numeralChord(n,cur.tonic)),roles=cur.seq.map(n=>ROLES[cur.mode][n]);
+ const chords=cur.seq.map(n=>numeralChord(n,cur.tonic,cur.mode)),roles=cur.seq.map(n=>ROLES[cur.mode][n]);
  const learned=learnedHtml(d);
  el.innerHTML=`<h2>Rate and evolve</h2><p class="mute">Rate each loop from "nope" to "love". I start from what hit songs do plus your four favorites, then shift toward whatever you rate highly.</p>
  <div class="card"><div class="row"><div style="flex:1"><label>Key</label><select id="sk">${KEYS.map(k=>`<option ${k===settings.key?'selected':''}>${k}</option>`).join('')}</select></div><div style="flex:1"><label>Feel</label><select id="sm"><option value="major" ${settings.mode==='major'?'selected':''}>Brighter (major)</option><option value="minor" ${settings.mode==='minor'?'selected':''}>Darker (minor)</option></select></div></div>
