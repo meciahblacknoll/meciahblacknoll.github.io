@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Music Lab</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--mute:#6b665e;--line:#e3dfd6;--acc:#b4451f;--acc2:#1f6f78;--ok:#2e7d4f;--chip:#efe9dc}
+@media (prefers-color-scheme:dark){:root{--bg:#14120f;--card:#1e1b17;--ink:#f1ede4;--mute:#a49d90;--line:#35302a;--acc:#ee8a5e;--acc2:#6cc3cc;--ok:#6fcf97;--chip:#2a2620}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:18px;margin:20px 0 8px}h3{font-size:16px;margin:0}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px}
+.chip.warn{background:#f3d9a8;color:#4a3300}.chip.good{background:#cfe9d6;color:#14401f}.chip.bad{background:#f2c9c0;color:#5a1a0e}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+button.sel{outline:3px solid var(--acc2)}
+button:disabled{opacity:.45}
+.play{min-width:130px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.pill{border:1px solid var(--line);border-radius:12px;padding:6px 10px;min-width:64px;text-align:center;transition:background .12s}
+.pill b{display:block;font-size:17px}.pill span{font-size:12px;color:var(--mute)}
+.pill.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pill.on span{color:#fff}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.rate button{padding:8px 2px;font-size:13px;line-height:1.2}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;border-radius:0;background:none;min-height:56px;font-size:14px;color:var(--mute)}
+nav button.on{color:var(--acc);font-weight:700}
+section{display:none}section.on{display:block}
+label{display:block;font-size:14px;margin:10px 0 4px}
+select,input[type=range]{width:100%;font:inherit;min-height:40px}
+select{padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+dl{margin:8px 0}dt{font-weight:600;margin-top:8px}dd{margin:0;color:var(--mute);font-size:14px}
+.big{font-size:28px;font-weight:700}
+textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Music Lab</h1>
+<p class="mute">Your ears are the judge. Nothing here is a copy of a real recording. Every sound is built live in your browser. If you hear nothing, raise the volume and check the silent switch.</p>
+
+<section id="t-songs" class="on"></section>
+<section id="t-ear"></section>
+<section id="t-rate"></section>
+<section id="t-me"></section>
+</main>
+<nav>
+<button data-tab="songs" class="on">Songs</button>
+<button data-tab="ear">Ear test</button>
+<button data-tab="rate">Rate</button>
+<button data-tab="me">Me</button>
+</nav>
+
+<script>
+const PRIOR={"major":{"vi>I":615,"I>vi":1870,"I>IV":6679,"IV>II":195,"II>V":635,"V>I":6817,"IV>I":6965,"III>vi":296,"vi>III":78,"vi>ii":497,"ii>V":1536,"ii>iii":246,"iii>V":207,"I>V":3918,"IV>bVII":512,"bVII>IV":1280,"IV>iii":422,"iii>ii":415,"ii>I":860,"I>bVII":1670,"bVII>vi":104,"V>IV":2738,"IV>V":4384,"I>iii":433,"iii>vi":372,"vi>IV":1282,"I>ii":1408,"ii>IV":622,"iii>IV":511,"V>ii":431,"IV>ii":524,"ii>III":56,"III>IV":83,"bIII>I":168,"V>vi":740,"vi>V":714,"iv>bVI":90,"bVI>bVII":639,"bVII>I":1335,"IV>iv":198,"iv>IV":20,"IV>vi":440,"V>bVII":187,"I>III":104,"vi>II":307,"V>II":217,"II>I":320,"vi>bVI":30,"bIII>bVI":215,"bVI>I":132,"V>iii":298,"iv>I":379,"V>bIII":44,"I>bVI":283,"bVI>IV":127,"IV>bIII":265,"bIII>bVII":309,"IV>bVI":136,"bIII>vi":3,"V>iv":38,"iv>V":144,"bVII>bVI":280,"bIII>iv":61,"bVI>iv":81,"ii>vi":139,"vi>bVII":120,"I>iv":303,"II>IV":195,"I>bIII":528,"bIII>IV":442,"bVII>bIII":151,"bIII>II":31,"bVI>V":233,"V>bVI":161,"bVII>V":200,"iv>bIII":85,"I>II":527,"II>ii":52,"bIII>III":16,"iii>bIII":4,"bIII>V":48,"iii>I":130,"ii>bVI":14,"ii>bIII":19,"bVI>bIII":160,"bIII>ii":47,"IV>III":121,"iii>III":20,"ii>II":4,"II>bVII":76,"iv>vi":6,"iv>bVII":97,"ii>bVII":172,"vi>iii":375,"bVII>ii":19,"iv>ii":32,"ii>iv":60,"V>III":47,"bVII>iv":64,"vi>iv":36,"III>I":50,"iii>II":53,"iv>iii":4,"III>II":9,"II>bIII":20,"iv>II":11,"II>vi":65,"bVI>vi":11,"iii>bVII":18,"III>V":20,"III>bIII":5,"III>ii":9,"bIII>iii":5,"III>bVI":3,"II>iii":39,"bVII>iii":6,"bVII>II":9,"II>III":8,"vi>bIII":8,"bVII>III":3,"bVI>ii":6,"iv>III":3,"bVI>III":4,"II>bVI":5,"bVI>II":3},"minor":{"i>bVI":381,"bVI>bVII":356,"bVII>i":441,"i>iv":282,"iv>bIII":62,"bIII>bVI":91,"bVII>V":34,"V>i":442,"iv>i":192,"iv>bVII":58,"bVII>bIII":115,"bIII>bVII":108,"bIII>i":52,"i>bVII":316,"bVII>bVI":200,"bVI>v":46,"v>bVII":20,"v>IV":23,"IV>bVII":74,"bVII>IV":7,"bVI>V":251,"V>bVII":10,"i>v":140,"v>i":104,"i>V":114,"IV>i":286,"iv>V":47,"iv>bVI":102,"bVI>i":135,"V>bVI":22,"bIII>IV":145,"V>iv":13,"bVI>bIII":85,"bVII>v":45,"bIII>iv":68,"bVI>iv":13,"i>bIII":110,"i>IV":337,"v>bVI":97,"bVII>iv":85,"iv>v":64,"V>IV":10,"bIII>V":23,"IV>V":38,"IV>iv":27,"IV>bIII":50,"IV>bVI":11,"V>bIII":11,"v>iv":62,"iv>IV":13,"v>bIII":44,"bIII>v":7,"IV>v":48}};
+const NAMES=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const OFF={I:0,bII:1,II:2,bIII:3,III:4,IV:5,bV:6,V:7,bVI:8,VI:9,bVII:10,VII:11};
+const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const QUAL={maj:[0,4,7],min:[0,3,7],pow:[0,7]};
+
+function parseChord(s){const m=/^([A-G][b#]?)(m|5)?$/.exec(s);if(!m)throw new Error('bad chord '+s);return{name:s,pc:PC[m[1]],q:m[2]==='m'?'min':m[2]==='5'?'pow':'maj'}}
+function numeralChord(num,tonic){const flat=num[0]==='b';const base=flat?num.slice(1):num;const minor=base===base.toLowerCase();const k=(flat?'b':'')+base.toUpperCase();if(!(k in OFF))throw new Error('bad numeral '+num);const pc=(tonic+OFF[k])%12;return{name:NAMES[pc]+(minor?'m':''),pc,q:minor?'min':'maj'}}
+const midi2f=m=>440*Math.pow(2,(m-69)/12);
+function voicing(ch){const notes=QUAL[ch.q].map(i=>{const pc=(ch.pc+i)%12;let m=pc+60;while(m>67)m-=12;while(m<55)m+=12;return m});let b=ch.pc+36;while(b<36)b+=12;while(b>47)b-=12;return{notes,bass:b}}
+
+/* ---------- audio ---------- */
+let AC=null,player=null;
+function ctx(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.state==='suspended')AC.resume();return AC}
+let noiseBuf=null;
+function noise(){const c=ctx();if(!noiseBuf){noiseBuf=c.createBuffer(1,c.sampleRate*0.2,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf}
+function stopPlayer(){if(!player)return;const p=player;player=null;clearTimeout(p.timer);p.timers.forEach(clearTimeout);const c=ctx();try{p.master.gain.cancelScheduledValues(c.currentTime);p.master.gain.setTargetAtTime(0,c.currentTime,0.05)}catch(e){}setTimeout(()=>{try{p.master.disconnect()}catch(e){}},400);p.onStop&&p.onStop()}
+function play(chords,o){stopPlayer();const c=ctx();const bpm=o.bpm||108,bpc=o.bpc||4,beat=60/bpm,cd=bpc*beat;const master=c.createGain();master.gain.value=0.55;master.connect(c.destination);
+const p={master,timers:[],onStop:o.onStop};player=p;let t0=c.currentTime+0.08;const loopLen=chords.length*cd;
+const power=o.voice==='power';
+function sched(start){chords.forEach((ch,i)=>{const t=start+i*cd,v=voicing(ch);
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=power?1100:2000;lp.connect(master);
+ const notes=ch.q==='pow'||power?[v.notes[0],v.notes[0]+7,v.notes[0]+12]:v.notes;
+ notes.forEach(n=>{[['triangle',0],[power?'sawtooth':'sine',power?-6:5]].forEach(([type,det])=>{const os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.value=midi2f(n);os.detune.value=det;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(power?0.07:0.11,t+0.03);g.gain.setTargetAtTime(power?0.05:0.07,t+0.05,0.4);g.gain.setTargetAtTime(0,t+cd-0.08,0.05);os.connect(g);g.connect(lp);os.start(t);os.stop(t+cd+0.3)})});
+ [0,2].forEach(k=>{if(k*beat>=cd)return;const os=c.createOscillator(),g=c.createGain();os.type='sine';os.frequency.value=midi2f(v.bass);const bt=t+k*beat;g.gain.setValueAtTime(0,bt);g.gain.linearRampToValueAtTime(0.28,bt+0.02);g.gain.setTargetAtTime(0,bt+beat*1.6,0.12);os.connect(g);g.connect(master);os.start(bt);os.stop(bt+beat*2+0.3)});
+ if(o.beat!==false){for(let b=0;b<bpc;b++){const bt=t+b*beat;const ns=c.createBufferSource();ns.buffer=noise();const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=6500;const g=c.createGain();g.gain.setValueAtTime(b%2===0?0.05:0.03,bt);g.gain.exponentialRampToValueAtTime(0.0005,bt+0.07);ns.connect(hp);hp.connect(g);g.connect(master);ns.start(bt);ns.stop(bt+0.1);
+  if(b%2===0){const k=c.createOscillator(),kg=c.createGain();k.frequency.setValueAtTime(130,bt);k.frequency.exponentialRampToValueAtTime(45,bt+0.12);kg.gain.setValueAtTime(0.35,bt);kg.gain.exponentialRampToValueAtTime(0.001,bt+0.18);k.connect(kg);kg.connect(master);k.start(bt);k.stop(bt+0.2)}}}
+ const delay=Math.max(0,(t-c.currentTime)*1000);p.timers.push(setTimeout(()=>o.onChord&&player===p&&o.onChord(i),delay))})}
+let loops=0;const maxLoops=o.loops||99;
+function next(){if(player!==p)return;sched(t0);loops++;t0+=loopLen;if(loops>=maxLoops){p.timer=setTimeout(()=>{if(player===p){stopPlayer()}},(t0-c.currentTime)*1000)}else{p.timer=setTimeout(next,Math.max(50,(t0-c.currentTime-0.4)*1000))}}
+next()}
+
+/* ---------- data ---------- */
+const SONGS=[
+{id:'creep',title:'Creep',artist:'Radiohead',key:'G major',mood:'bright key, sad feeling',bpm:92,conf:'high',voice:'full',
+ loops:[{label:'Whole song (one loop repeats)',chords:'G B C Cm',roles:['home base','the "wait, what?" chord','the lift away','the lift, turned sad']}],
+ notes:['The whole song is one four-chord loop.','Chord 2 (B) is a bright major chord that does not belong in this key. Chord 4 (Cm) is the sad twin of chord 3, borrowed from the minor key. Those two are what give it that restless, ache-y feel.']},
+{id:'caress',title:'Last Caress',artist:'Misfits',key:'C major',mood:'bright key, hard and fast',bpm:180,conf:'medium',voice:'power',
+ loops:[{label:'Verse (sketch)',chords:'C F G F D C',roles:['home','lift','tension','lift','walk down','home']},{label:'Chorus (sketch)',chords:'C E A',roles:['home','sudden bright jump','big major chord that does not belong']}],
+ notes:['It is played in power chords: just two notes (root + fifth), so there is no "happy or sad" third note. Real tabs call the chorus chords E and A, but with power chords nobody can tell major from minor by ear alone.','The chorus jump from C to E is the same move Creep makes (home to a bright major chord from outside the key).']},
+{id:'pol',title:'Politicians in My Eyes',artist:'Death',key:'E-flat minor',mood:'dark key, heavy',bpm:null,conf:'medium',voice:'full',
+ loops:[{label:'Main riff (order not confirmed)',chords:'Ebm Db B Ab',roles:['home, dark','one step down','another step down','a major chord in a minor key: a flash of light']}],
+ notes:['Three of the four chords are normal for a minor key. Ab is the odd one: major where you would expect minor, like a flash of light in a dark room.','Tempo was not looked up, so playback uses a neutral speed.']},
+{id:'down',title:'Come Down',artist:'Anderson .Paak',key:'B-flat minor',mood:'dark key, smooth groove',bpm:100,conf:'low',voice:'full',
+ loops:[{label:'One reading (sources disagree)',chords:'Bbm Bbm Gb Fm',roles:['home, dark','still home','big, cinematic lift','sad pull back']}],
+ notes:['Every chord here is normal for a minor key, so nothing is "borrowed". My earlier claim that all four songs use outside chords was wrong for this one, and only partly right for Politicians.','This one is the least reliable. Chord sites auto-detected it and disagree. A groove song like this probably lives in the bass and drums, which I cannot pull from a chord chart.']}
+];
+const EAR=[
+{song:'Creep',orig:'G B C Cm',plain:'G Bm C C',why:'Original uses a bright major B and a sad minor C. The plain version swaps in the ordinary in-key chords.'},
+{song:'Last Caress (chorus)',orig:'C E A',plain:'C Em Am',why:'Original jumps to bright major chords from outside the key. The plain version uses the ordinary minor chords there.'},
+{song:'Politicians in My Eyes',orig:'Ebm Db B Ab',plain:'Ebm Db B Abm',why:'Original ends on a major chord in a minor key (the flash of light). The plain version stays all-minor.'},
+{song:'Come Down',orig:'Bbm Bbm Gb Fm',plain:'Bb Bb Eb F',why:'Here there is no "outside chord". The plain version is an everyday bright major-key pop loop, so this tests dark versus bright.'}
+];
+const ROLES={major:{I:'home',ii:'the setup',iii:'soft and floaty',IV:'the lift',V:'tension that wants to go home',vi:'the sad cousin of home',bVII:'open-road rock chord',bVI:'big and dramatic',iv:'the lift turned bittersweet',III:'the "wait, what?" chord',II:'bright surprise',bIII:'gritty rock chord'},
+ minor:{i:'home, dark',bIII:'strong and steady',iv:'brooding lift',v:'soft pull back',bVI:'big and dramatic',bVII:'one step down',V:'sharp tension toward home',IV:'a flash of light'}};
+const VOCAB={major:['I','ii','iii','IV','V','vi','bVII','bVI','iv','III','II','bIII'],minor:['i','bIII','iv','v','bVI','bVII','V','IV']};
+const RARE={major:['bVII','bVI','iv','III','II','bIII'],minor:['V','IV']};
+const ANCHORS={major:[['I','III','IV','iv'],['I','IV','V','IV','II','I'],['I','III']],minor:[['i','bVII','bVI','IV'],['i','bVI','v']]};
+const KEYS=['C','D','E','F','G','A','Bb','Eb'];
+
+/* ---------- storage ---------- */
+const SK='musiclab.v1';let mem=null;
+function load(){if(mem)return mem;let d=null;try{d=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}mem=d||{ear:{},ratings:[],cs:{},cn:{},ts:{},seed:true};return mem}
+function save(){try{localStorage.setItem(SK,JSON.stringify(load()))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- songs tab ---------- */
+function pillsHtml(id,chords,roles){return `<div class="pills" id="${id}">${chords.map((c,i)=>`<div class="pill"><b>${esc(c.name)}</b><span>${esc(roles&&roles[i]||'')}</span></div>`).join('')}</div>`}
+function highlighter(id){return i=>{const el=document.getElementById(id);if(!el)return;[...el.children].forEach((p,j)=>p.classList.toggle('on',j===i))}}
+function clearHl(id){const el=document.getElementById(id);if(el)[...el.children].forEach(p=>p.classList.remove('on'))}
+const playingBtn={};
+function bindPlay(btn,pid,chords,o){btn.addEventListener('click',()=>{if(player&&btn.dataset.on==='1'){stopPlayer();return}
+ document.querySelectorAll('button[data-on="1"]').forEach(b=>{b.dataset.on='0';b.textContent=b.dataset.label});
+ btn.dataset.on='1';btn.textContent='Stop';
+ play(chords,Object.assign({},o,{onChord:highlighter(pid),onStop:()=>{btn.dataset.on='0';btn.textContent=btn.dataset.label;clearHl(pid)}}))})}
+function renderSongs(){const el=$('#t-songs');let h='<h2>Your four songs, taken apart</h2><p class="mute">I can read the chords (the "harmony") and the speed. I cannot yet pull out the bass line, drums or vocal melody. That needs the actual audio file (see the Me tab).</p>';
+SONGS.forEach(s=>{const confCls=s.conf==='high'?'good':s.conf==='low'?'bad':'warn';
+ h+=`<div class="card"><h3>${esc(s.title)} <span class="mute">${esc(s.artist)}</span></h3><div class="chips"><span class="chip">${esc(s.key)}</span><span class="chip">${esc(s.mood)}</span><span class="chip">${s.bpm?s.bpm+' beats per minute':'speed unknown'}</span><span class="chip ${confCls}">chords: ${s.conf} confidence</span></div>`;
+ s.loops.forEach((l,i)=>{const id=`pl-${s.id}-${i}`;h+=`<p class="small"><b>${esc(l.label)}</b></p>${pillsHtml(id,l.chords.split(' ').map(parseChord),l.roles)}<div class="row"><button class="primary play" data-label="Play loop" id="b-${s.id}-${i}">Play loop</button></div>`});
+ h+='<dl>'+s.notes.map(n=>`<dd>${esc(n)}</dd>`).join('')+'</dl></div>'});
+h+=`<div class="card"><h3>What a normal hit looks like</h3><p class="small">From 874 charted songs (1958 to 1991): the three chords called home, lift and tension (I, IV, V) appear in about 90% of songs. A major chord from outside the key (like Creep's B) shows up in about 17%. The jump straight from home to that chord shows up in only about 4%.</p></div>`;
+el.innerHTML=h;
+SONGS.forEach(s=>s.loops.forEach((l,i)=>{const chords=l.chords.split(' ').map(parseChord);bindPlay($('#b-'+s.id+'-'+i),`pl-${s.id}-${i}`,chords,{bpm:s.bpm||100,bpc:s.bpm&&s.bpm>150?2:4,voice:s.voice,loops:4})}))}
+
+/* ---------- ear test ---------- */
+let earRound=0,earOrder=[];
+function startEar(){earRound=0;earOrder=EAR.map(()=>Math.random()<0.5);renderEar()}
+function renderEar(){const el=$('#t-ear'),d=load();
+ if(earRound>=EAR.length){const keys=Object.keys(d.ear);const liked=keys.filter(k=>d.ear[k].like==='orig').length,surp=keys.filter(k=>d.ear[k].surprise==='orig').length;
+  el.innerHTML=`<h2>Ear test done</h2><div class="card"><p>You liked the <b>original</b> loop more in <span class="big">${liked}</span> of ${EAR.length}.</p><p>You found the original more <b>surprising</b> in ${surp} of ${EAR.length}.</p><p class="mute small">Four rounds is a hint, not proof. If the original wins by a lot, the unusual chords may be part of your taste. If it is a mix, they are not what ties these songs together, and the secret is probably in the groove and sound instead.</p><div class="row"><button class="primary" id="again">Run it again</button></div></div>`;$('#again').onclick=startEar;return}
+ const r=EAR[earRound],aIsOrig=earOrder[earRound];const A=aIsOrig?r.orig:r.plain,B=aIsOrig?r.plain:r.orig;
+ const cur=d.ear[r.song]||{};
+ el.innerHTML=`<h2>Round ${earRound+1} of ${EAR.length}</h2><div class="card"><p class="mute small">Same speed, same sound. Only the chords differ. Listen to each at least once, then answer without overthinking.</p>
+ <div class="row"><button class="play" data-label="Play A" id="pa">Play A</button><button class="play" data-label="Play B" id="pb">Play B</button></div>
+ <p><b>1. Which felt more surprising?</b></p><div class="row" id="q1"><button data-v="a">A</button><button data-v="b">B</button><button data-v="n">Neither</button></div>
+ <p><b>2. Which do you like more?</b></p><div class="row" id="q2"><button data-v="a">A</button><button data-v="b">B</button><button data-v="n">Same</button></div>
+ <div class="row" style="margin-top:12px"><button class="primary" id="reveal" disabled>Reveal</button></div><div id="rv"></div></div>`;
+ const lp=t=>t.split(' ').map(parseChord);
+ bindPlay($('#pa'),'none',lp(A),{bpm:100,bpc:4,loops:2});bindPlay($('#pb'),'none',lp(B),{bpm:100,bpc:4,loops:2});
+ const ans={};function check(){$('#reveal').disabled=!(ans.q1&&ans.q2)}
+ ['q1','q2'].forEach(q=>$('#'+q).querySelectorAll('button').forEach(b=>b.onclick=()=>{ans[q]=b.dataset.v;$('#'+q).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));check()}));
+ $('#reveal').onclick=()=>{stopPlayer();const map=v=>v==='n'?'neither':(v==='a')===aIsOrig?'orig':'plain';
+  d.ear[r.song]={surprise:map(ans.q1),like:ans.q2==='n'?'same':map(ans.q2)};save();
+  $('#rv').innerHTML=`<p><b>${aIsOrig?'A':'B'} was the original</b> (${esc(r.orig)}). The other was the plain version (${esc(r.plain)}).</p><p class="mute small">${esc(r.why)}</p><div class="row"><button class="primary" id="nx">${earRound+1<EAR.length?'Next round':'See results'}</button></div>`;
+  $('#reveal').disabled=true;$('#nx').onclick=()=>{earRound++;renderEar()}}}
+
+/* ---------- rate tab ---------- */
+let cur=null,settings={key:'C',mode:'major',adv:0.5};
+function weightOf(mode,a,b,d,adv){const pri=(PRIOR[mode][a+'>'+b]||0)+0.5;let w=Math.sqrt(pri);
+ if(RARE[mode].includes(b))w*=0.2+1.8*adv;
+ let l=0;if(d.seed){const an=ANCHORS[mode];an.forEach(seq=>{for(let i=0;i<seq.length-1;i++)if(seq[i]===a&&seq[i+1]===b)l+=0.6;if(seq.includes(b))l+=0.1})}
+ l+=0.3*(d.cs[b]||0)+0.3*(d.ts[a+'>'+b]||0);w*=Math.exp(Math.max(-1.5,Math.min(1.5,l)));return w}
+function pick(ws){const t=ws.reduce((x,y)=>x+y[1],0);let r=Math.random()*t;for(const [k,w] of ws){r-=w;if(r<=0)return k}return ws[ws.length-1][0]}
+function genProg(){const d=load(),{mode,adv}=settings,V=VOCAB[mode],home=mode==='major'?'I':'i';
+ for(let tries=0;tries<30;tries++){const seq=[Math.random()<0.8?home:pick(V.map(v=>[v,1]))];
+  while(seq.length<4){const a=seq[seq.length-1];seq.push(pick(V.filter(b=>b!==a).map(b=>[b,weightOf(mode,a,b,d,adv)])))}
+  const key=seq.join(' ');if(!cur||cur.key!==key&&!d.ratings.some(x=>x.p===key&&x.k===settings.key&&x.m===mode))return seq}
+ return ['I','vi','IV','V']}
+function newCard(){const seq=genProg();cur={seq,key:seq.join(' '),tonic:PC[settings.key],mode:settings.mode};renderRate()}
+function renderRate(){const el=$('#t-rate'),d=load();if(!cur){newCard();return}
+ const chords=cur.seq.map(n=>numeralChord(n,cur.tonic)),roles=cur.seq.map(n=>ROLES[cur.mode][n]);
+ const learned=learnedHtml(d);
+ el.innerHTML=`<h2>Rate and evolve</h2><p class="mute">Rate each loop from "nope" to "love". I start from what hit songs do plus your four favorites, then shift toward whatever you rate highly.</p>
+ <div class="card"><div class="row"><div style="flex:1"><label>Key</label><select id="sk">${KEYS.map(k=>`<option ${k===settings.key?'selected':''}>${k}</option>`).join('')}</select></div><div style="flex:1"><label>Feel</label><select id="sm"><option value="major" ${settings.mode==='major'?'selected':''}>Brighter (major)</option><option value="minor" ${settings.mode==='minor'?'selected':''}>Darker (minor)</option></select></div></div>
+ <label>How adventurous? (left = safe, right = strange)</label><input type="range" id="adv" min="0" max="1" step="0.05" value="${settings.adv}">
+ <label><input type="checkbox" id="seed" ${d.seed?'checked':''}> Start from my four favorites</label></div>
+ <div class="card"><div class="small mute">Loop ${d.ratings.length+1}</div>${pillsHtml('pl-rate',chords,roles)}<div class="row"><button class="primary play" data-label="Play loop" id="pr">Play loop</button><button id="skip">Skip</button></div>
+ <div class="rate" id="rt">${['Nope','Meh','Okay','Like','Love'].map((t,i)=>`<button data-r="${i+1}">${i+1}<br>${t}</button>`).join('')}</div></div>${learned}`;
+ bindPlay($('#pr'),'pl-rate',chords,{bpm:100,bpc:4,loops:3});
+ $('#sk').onchange=e=>{settings.key=e.target.value;stopPlayer();newCard()};$('#sm').onchange=e=>{settings.mode=e.target.value;stopPlayer();newCard()};
+ $('#adv').onchange=e=>{settings.adv=+e.target.value};$('#seed').onchange=e=>{d.seed=e.target.checked;save()};
+ $('#skip').onclick=()=>{stopPlayer();newCard()};
+ $('#rt').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopPlayer();rateIt(+b.dataset.r)})}
+function rateIt(r){const d=load(),dv=r-3;d.ratings.push({p:cur.key,k:settings.key,m:cur.mode,r});
+ cur.seq.forEach(n=>{d.cs[n]=(d.cs[n]||0)+dv*0.4;d.cn[n]=(d.cn[n]||0)+1});
+ for(let i=0;i<cur.seq.length-1;i++){const k=cur.seq[i]+'>'+cur.seq[i+1];d.ts[k]=(d.ts[k]||0)+dv*0.4}
+ save();newCard()}
+function learnedHtml(d){if(d.ratings.length<5)return '<p class="mute small">Rate 5 loops and I will start telling you what I notice.</p>';
+ const rows=Object.keys(d.cn).filter(k=>d.cn[k]>=2).map(k=>[k,d.cs[k]/d.cn[k]]).sort((a,b)=>b[1]-a[1]);
+ const role=k=>ROLES.major[k]||ROLES.minor[k]||k;
+ const up=rows.filter(r=>r[1]>0.1).slice(0,3),dn=rows.filter(r=>r[1]<-0.1).slice(-3).reverse();
+ return `<div class="card"><h3>What I notice so far</h3><p class="small">Higher ratings: ${up.length?up.map(r=>`<b>${esc(r[0])}</b> (${esc(role(r[0]))})`).join(', '):'nothing clear yet'}</p><p class="small">Lower ratings: ${dn.length?dn.map(r=>`<b>${esc(r[0])}</b> (${esc(role(r[0]))})`).join(', '):'nothing clear yet'}</p></div>`}
+
+/* ---------- me tab ---------- */
+function renderMe(){const d=load(),el=$('#t-me');const ear=Object.entries(d.ear);
+ const out=JSON.stringify({ear:d.ear,ratings:d.ratings,seed:d.seed},null,0);
+ el.innerHTML=`<h2>Me</h2><div class="card"><h3>Ear test</h3>${ear.length?ear.map(([s,v])=>`<p class="small"><b>${esc(s)}</b>: liked ${v.like==='orig'?'the original':v.like==='plain'?'the plain one':'both the same'}; more surprising: ${v.surprise==='orig'?'the original':v.surprise==='plain'?'the plain one':'neither'}</p>`).join(''):'<p class="mute small">Not taken yet.</p>'}</div>
+ <div class="card"><h3>Ratings</h3><p class="small">${d.ratings.length} loops rated.</p>${learnedHtml(d)}</div>
+ <div class="card"><h3>Send me your results</h3><p class="small mute">Tap copy, then paste it into our chat and I will read it.</p><div class="row"><button class="primary" id="cp">Copy results</button><button id="rs">Reset everything</button></div><textarea id="ta" readonly>${esc(out)}</textarea></div>
+ <div class="card"><h3>Breaking songs into real parts</h3><p class="small mute">To pull out bass, drums, vocals and melody, I need the audio file. The free tool Demucs does the separating on your Mac. Then I can read the bass line and rhythm of a song you own and add them here. This page only knows chords and speed so far.</p></div>`;
+ $('#cp').onclick=async()=>{const ta=$('#ta');try{await navigator.clipboard.writeText(ta.value);$('#cp').textContent='Copied'}catch(e){ta.select();$('#cp').textContent='Select and copy'}};
+ $('#rs').onclick=()=>{if(confirm('Delete all your ratings and test answers?')){mem=null;try{localStorage.removeItem(SK)}catch(e){}cur=null;renderMe()}}}
+
+/* ---------- tabs ---------- */
+function show(t){stopPlayer();document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ if(t==='ear'&&!$('#t-ear').innerHTML)startEar();if(t==='rate')renderRate();if(t==='me')renderMe();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+renderSongs();
+</script>
+</body>
+</html>
