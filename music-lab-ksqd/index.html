@@ -73,7 +73,11 @@ function voicing(ch){const notes=QUAL[ch.q].map(i=>{const pc=(ch.pc+i)%12;let m=
 
 /* ---------- audio ---------- */
 let AC=null,player=null;
-function ctx(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.state==='suspended')AC.resume();return AC}
+let KEEP=null;
+function unlockIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+if(KEEP)return;try{const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+KEEP=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));KEEP.loop=true;KEEP.play().catch(()=>{})}catch(e){}}
+function ctx(){unlockIOS();if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.state!=='running')AC.resume();return AC}
 let noiseBuf=null;
 function noise(){const c=ctx();if(!noiseBuf){noiseBuf=c.createBuffer(1,c.sampleRate*0.2,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf}
 function stopPlayer(){if(!player)return;const p=player;player=null;clearTimeout(p.timer);p.timers.forEach(clearTimeout);const c=ctx();try{p.master.gain.cancelScheduledValues(c.currentTime);p.master.gain.setTargetAtTime(0,c.currentTime,0.05)}catch(e){}setTimeout(()=>{try{p.master.disconnect()}catch(e){}},400);p.onStop&&p.onStop()}
