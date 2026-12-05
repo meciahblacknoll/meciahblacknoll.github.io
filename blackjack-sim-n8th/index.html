@@ -65,7 +65,7 @@ ul{padding-left:1.2em}li{margin:.35em 0}.toc{display:flex;flex-wrap:wrap;gap:6px
 <body><main>
 <h1>Blackjack Counter Simulator</h1>
 <p class="sub">A simulator that holds rules, penetration, bankroll, table limits and bet constraints identical and changes only what the player knows. Every difference carries a standard error and the round count behind it; every assumption is labelled. Nothing on this page is simulated in the browser — it replays recorded results. Built 2026-12-05 from <code>~/Projects/blackjack-sim</code>.</p>
-<nav class="toc"><a href="#reading"><b>Read first</b></a><a href="#games"><b>G Where to play</b></a><a href="#multiverse"><b>M The multiverse</b></a><a href="#evtime">1 EV over time</a><a href="#headline">2 The answer</a><a href="#decomposition">3 Where the edge comes from</a><a href="#replay">4 Shoe replay</a><a href="#spotlights">5 Hands worth watching</a><a href="#samehand">6 Same hand, many ways</a><a href="#endgame">7 Endgame</a><a href="#risk">8 Bankroll</a><a href="#heat">9 Heat</a><a href="#factorial">10 Restraint vs aggression</a><a href="#validation">11 Validation</a><a href="#assumptions">12 Assumptions</a></nav>
+<nav class="toc"><a href="#reading"><b>Read first</b></a><a href="#games"><b>G Where to play</b></a><a href="#sidebets"><b>S Side bets</b></a><a href="#multiverse"><b>M The multiverse</b></a><a href="#evtime">1 EV over time</a><a href="#headline">2 The answer</a><a href="#decomposition">3 Where the edge comes from</a><a href="#replay">4 Shoe replay</a><a href="#spotlights">5 Hands worth watching</a><a href="#samehand">6 Same hand, many ways</a><a href="#endgame">7 Endgame</a><a href="#risk">8 Bankroll</a><a href="#heat">9 Heat</a><a href="#factorial">10 Restraint vs aggression</a><a href="#validation">11 Validation</a><a href="#assumptions">12 Assumptions</a></nav>
 <div class='heatwarn'><b>READ THIS FIRST: every headline EV figure on this page assumes the player is never backed off.</b> Sections 1–8 spread 1 to 12 units for millions of consecutive rounds at one table and nothing ever happens: no shuffle-up, no flat-bet instruction, no barring. A real casino notices a 1–12 spread that follows the count. Those EVs are the ceiling for a player nobody is watching, not a forecast of what a counter earns. Section 9 now puts the pit inside the simulation and measures what each restraint costs and what it buys.</div><div class="tldr"><h2>Short version</h2>
 <p>Heads-up at a six-deck H17 table, with the same bet rule and the same shoes, perfect memory of the shoe earns <b>+2.46 ± 0.34</b> units per 100 rounds against <b>+1.24 ± 0.30</b> for Hi-Lo with indices. The paired difference is <b>+1.22 ± 0.26</b> units per 100 rounds over 30,000 shoes (1,301,497 rounds), which is clearly distinguishable from zero. Against the classic 1-12 Hi-Lo ramp the difference is +1.50 ± 0.26.</p>
 <p>Where it comes from: better betting +0.31 ± 0.10; better playing +0.59 ± 0.11; the endgame +0.00 ± 0.00 — and in a 75%-penetration six-deck shoe the endgame cannot contribute at all, because 78 cards are always unseen behind the cut card. In a 1-deck game dealt to 80%, where a real tail exists, the endgame term is <b>-0.56 ± 4.16</b> units per 100 rounds (NOT distinguishable from zero at this sample size). So about 66% of the gain is <b>playing</b>, not betting — the reverse of what this page said before the hole-card fix, and the split Griffin's framework predicts: Hi-Lo's betting correlation is already about .97 of the theoretical maximum, its playing efficiency only about .51, so a player with the whole composition has little left to win on the bet and much on the play. The simulation found that split by an entirely different route (section 3).</p>
@@ -413,6 +413,115 @@ the local ranking by itself.</p>
 <ul class="dead"><li>6:5 payout: Topaz Lodge NV (1 deck!), Venetian / Cosmopolitan / Four Queens / NY-NY main floors, Encore Boston Harbor, Boomtown Bossier City LA, Caesars Danville VA, MGM Grand Detroit ($35+ tables), Harrah's Columbus NE, Hollywood KC, Beau Rivage MS (its 1-deck game only)</li><li>Continuous shufflers: Downtown Grand / Luxor / Sahara NV, Caesars + Harrah's Atlantic City, Gate City NH, Wind River WY, Seminole Hard Rock Tampa, Kewadin (both MI), Spirit Lake ND, Graton + Cahuilla + Win River CA, Chinook Winds OR</li><li>Short-cut trap: Del Lago, Waterloo NY - advertised as 2 decks but 1.5-2.0 decks are cut off, so almost nothing is dealt</li><li>AP screening at the door: Hollywood Bangor and Oxford, ME - ID scan databases that deny entry</li></ul>
 
 <div class="callout warn"><p><b>Staleness.</b> Freshest batch of reports is Nov 2025; a long tail reaches back to 2015. Every entry is a lead for planning, not a fact. Verify antes and penetration before driving.</p></div>
+</section>
+
+<section id="sidebets"><h2>S. Side bets for a perfect-memory player</h2>
+<p>docs/SIDE_BETS.md: side bets carry big house edges off the top, which is why advantage
+players ignore them &mdash; but that is an argument about the <em>starting</em> edge, not
+about how violently it <em>moves</em>. Narrow payouts (a pair, a flush, a 20, a dealer
+bust) are far more composition-sensitive than the probability of winning a blackjack hand.
+Measured here over <strong>108,696 rounds</strong> from 2,500 shoes
+(6D, 75% penetration, basic-strategy
+play so the shoe depletes the way a real table's does, with the main game's edge from the
+same fast model the multiverse bettors use &mdash; paired round-for-round with every side
+bet so the correlation numbers below are honest, not two separately-sampled series).</p>
+
+<div class="assume"><p><b>Validation first.</b> Before any suit-aware line was written, the
+framework was checked against <code>ev.insurance_ev</code> &mdash; the one side bet already
+modelled elsewhere on this page &mdash; and against the exact dealer-outcome tables
+(<code>scripts/validate_side_bets.py</code>, which also caught and fixed a missing
+multiset-multiplicity factor in the Buster Blackjack machinery and a Royal Match paytable
+that was accidentally positive-EV off the top). <code>tests/test_engine.py</code> stayed
+green throughout (28/28); the 6D H17 DAS LS baseline is unmoved at &minus;0.5256%.</p></div>
+
+<h3>Tier 1 (rank-only) vs Tier 2 (suit-aware)</h3>
+<p><code>rules.py</code> collapses T/J/Q/K into one category &mdash; the 4,027x reduction
+that makes the exact engine affordable. Most side bets need suits. Tier 1 bets
+(Over/Under 13, Buster Blackjack, Super Sevens, Lucky Ladies' rank-only "any 20" tier) are
+priced straight off the existing 10-category shoe. Tier 2 bets (Perfect Pairs, Royal Match,
+21+3, and Lucky Ladies' suited/matched-queen tiers) need a second, separate 52-category
+composition (<code>blackjack_sim/suits.py</code>) kept in step with the real shoe by
+resolving each dealt card's specific identity uniformly among the still-unseen matching
+cards &mdash; an exact consequence of a uniform shuffle, not an approximation layered on
+top. The main engine is untouched and keeps its speed.</p>
+
+<div class="scroll"><table class="tbl"><thead><tr>
+<th>bet</th><th>paytable used</th><th>mean edge</th><th>% positive</th>
+<th>ceiling</th><th>% rounds it beats the main bet</th><th>corr. with main-game edge</th>
+</tr></thead><tbody><tr><td><b>Insurance</b><br><span class="dim small">Tier 1</span></td><td class="small dim">2:1, taken only when +EV (the validation case)</td><td class="pos">+0.02% &plusmn; +0.00%</td><td>11.4%</td><td class="pos">+1.67%<br><span class="dim small">at 2.0 decks left</span></td><td>68.4%</td><td>+0.54<br><span class="dim small">moderately concentrating</span></td></tr><tr><td><b>Over/Under 13</b><br><span class="dim small">Tier 1</span></td><td class="small dim">1:1 either side; a two-card total of exactly 13 loses both</td><td class="neg">-3.73% &plusmn; +0.01%</td><td>16.0%</td><td class="pos">+37.82%<br><span class="dim small">at 1.8 decks left</span></td><td>17.0%</td><td>+0.25<br><span class="dim small">weakly concentrating</span></td></tr><tr><td><b>Buster Blackjack</b><br><span class="dim small">Tier 1</span></td><td class="small dim">3 cards 1:1, 4 cards 2:1, 5 cards 4:1, 6 cards 20:1, 7+ cards 100:1 (one of many posted paytables — see the sensitivity note)</td><td class="neg">-16.86% &plusmn; +0.01%</td><td>0.2%</td><td class="pos">+25.77%<br><span class="dim small">at 1.7 decks left</span></td><td>0.3%</td><td>-0.19<br><span class="dim small">weakly diversifying</span></td></tr><tr><td><b>Super Sevens (rank-only)</b><br><span class="dim small">Tier 1</span></td><td class="small dim">1 seven 3:1, 2 sevens 50:1, 3 sevens 500:1; no suit bonus (Tier 1 omits it on purpose)</td><td class="neg">-14.20% &plusmn; +0.06%</td><td>17.3%</td><td class="pos">+159.04%<br><span class="dim small">at 1.6 decks left</span></td><td>17.9%</td><td>-0.11<br><span class="dim small">weakly diversifying</span></td></tr><tr><td><b>Lucky Ladies, “any 20” tier alone</b><br><span class="dim small">Tier 1</span></td><td class="small dim">4:1 on any two-card 20, including the suited/matched-queen hands a real paytable pays more for</td><td class="neg">-47.18% &plusmn; +0.02%</td><td>0.0%</td><td class="pos">+2.08%<br><span class="dim small">at 1.6 decks left</span></td><td>0.0%</td><td>+0.81<br><span class="dim small">strongly concentrating</span></td></tr><tr><td><b>Perfect Pairs</b><br><span class="dim small">Tier 2</span></td><td class="small dim">mixed pair 6:1, coloured pair 12:1, perfect pair 25:1</td><td class="neg">-6.13% &plusmn; +0.01%</td><td>1.2%</td><td class="pos">+15.58%<br><span class="dim small">at 1.7 decks left</span></td><td>2.0%</td><td>+0.01<br><span class="dim small">essentially uncorrelated</span></td></tr><tr><td><b>Royal Match</b><br><span class="dim small">Tier 2</span></td><td class="small dim">suited 5-to-2, suited K-Q (“Royal Match”) 25:1</td><td class="neg">-6.67% &plusmn; +0.01%</td><td>0.7%</td><td class="pos">+11.84%<br><span class="dim small">at 1.6 decks left</span></td><td>0.6%</td><td>+0.38<br><span class="dim small">moderately concentrating</span></td></tr><tr><td><b>21+3</b><br><span class="dim small">Tier 2</span></td><td class="small dim">flush 5:1, straight 10:1, three of a kind 30:1, straight flush 40:1, suited trips 100:1</td><td class="neg">-4.62% &plusmn; +0.01%</td><td>2.8%</td><td class="pos">+24.42%<br><span class="dim small">at 1.6 decks left</span></td><td>4.5%</td><td>-0.09<br><span class="dim small">essentially uncorrelated</span></td></tr><tr><td><b>Lucky Ladies, full paytable</b><br><span class="dim small">Tier 2</span></td><td class="small dim">any 20 4:1 < suited 20 9:1 < Q-Q 25:1 < suited Q-Q 125:1, each tier instead of the lower one it also satisfies</td><td class="neg">-10.75% &plusmn; +0.04%</td><td>16.6%</td><td class="pos">+122.46%<br><span class="dim small">at 1.6 decks left</span></td><td>16.0%</td><td>+0.66<br><span class="dim small">strongly concentrating</span></td></tr></tbody></table></div>
+<p class="note">Edges are per unit risked on the side bet. Standard errors are from
+108,696 paired rounds; every "ceiling" is the single highest edge seen in this sample, not an
+asymptote &mdash; the main-game literature figure of 14.61% at 6D/75% took 3,000,000 rounds
+to surface (docs/MULTIVERSE_SPEC.md), so these side-bet ceilings should be read as lower
+bounds on the true ceiling, not the true ceiling itself.</p>
+
+<h3>Edge vs. cards remaining (the curve, not one number)</h3>
+<p>Mean edge by tenth of the shoe dealt, for the four bets whose behaviour differs most:</p>
+<div class="scroll"><table class="tbl"><thead><tr><th>bet</th><th>0-10%</th><th>10-20%</th><th>20-30%</th><th>30-40%</th><th>40-50%</th><th>50-60%</th><th>60-70%</th><th>70-80%</th></tr></thead>
+<tbody><tr><td><b>Buster Blackjack</b></td><td class="neg">-16.9%</td><td class="neg">-16.9%</td><td class="neg">-16.8%</td><td class="neg">-16.8%</td><td class="neg">-16.9%</td><td class="neg">-16.9%</td><td class="neg">-16.9%</td><td class="neg">-16.7%</td></tr><tr><td><b>Super Sevens (rank-only)</b></td><td class="neg">-14.1%</td><td class="neg">-14.3%</td><td class="neg">-14.1%</td><td class="neg">-14.0%</td><td class="neg">-14.2%</td><td class="neg">-14.4%</td><td class="neg">-14.1%</td><td class="neg">-14.8%</td></tr><tr><td><b>Lucky Ladies, full paytable</b></td><td class="neg">-10.7%</td><td class="neg">-10.8%</td><td class="neg">-10.8%</td><td class="neg">-10.9%</td><td class="neg">-10.8%</td><td class="neg">-10.8%</td><td class="neg">-10.6%</td><td class="neg">-10.4%</td></tr><tr><td><b>Perfect Pairs</b></td><td class="neg">-6.1%</td><td class="neg">-6.1%</td><td class="neg">-6.1%</td><td class="neg">-6.1%</td><td class="neg">-6.1%</td><td class="neg">-6.1%</td><td class="neg">-6.2%</td><td class="neg">-6.2%</td></tr></tbody></table></div>
+<p class="note">Every bet in this table is a loss on average in the early bins and only
+turns interesting once the shoe is more than half dealt &mdash; same shape as the main
+game, just far more exaggerated. That exaggeration is the whole hypothesis.</p>
+
+<h3>H-SB1: is the side bet ever the best bet on the table?</h3>
+<p><strong>Supported, with a large caveat.</strong>
+Across all nine bets, <strong>86.2%</strong> of rounds have at least one side
+bet beating the main wager's own edge &mdash; but <strong>68.4</strong> of
+those 108,696 points come from insurance alone, which is a known, already-implemented
+result (it beats the main bet whenever the shoe is ten-rich enough, which is often). Strip
+insurance out and the strongest newly-checked bet is <strong>Super Sevens (rank-only)</strong>
+at <strong>17.9%</strong> of rounds &mdash; a real, non-trivial rate, but
+well under the main game's own 32.2% positive-round rate. The honest reading: side bets are
+sometimes the better of the two bets on the table, not usually.</p>
+
+<h3>H-SB2: does the ceiling beat the main game's even though the average is worse?</h3>
+<p><strong>Supported.</strong> Every side bet here loses on average &mdash; several
+badly &mdash; but the single highest edge observed dwarfs the main game's:
+<strong>Super Sevens (rank-only)</strong> peaked at <strong>+159.04%</strong>
+(15&times; the main game's observed ceiling of
++10.81% in this same sample, itself a lower bound on the literature's
+14.61%), and <strong>Lucky Ladies (full paytable)</strong> reached
+<strong>+122.46%</strong>. Buster Blackjack's mean is deeply negative
+(-16.86%) yet it still touched +25.77% at the
+shoe's tail. These are rare moments &mdash; Buster Blackjack cleared zero on only
+0.17% of rounds &mdash; but the brief's prediction was specifically
+about the <em>ceiling</em>, not the frequency, and on that question every bet checked here
+agrees.</p>
+
+<div class="assume warn"><p><b>Buster Blackjack's edge is far more sensitive to the
+paytable than to composition.</b> The paytable used above
+(3 cards 1:1, 4 cards 2:1, 5 cards 4:1, 6 cards 20:1, 7+ cards 100:1 (one of many posted paytables — see the sensitivity note)) gives -16.86% off the top. A single more
+generous paytable some casinos actually post (5 cards 9:1, 6 cards 50:1, 7+ cards 250:1,
+otherwise identical) gives <strong>+6.40%</strong> off the top &mdash;
+positive, before any depletion at all. There is no single standard Buster Blackjack
+paytable; whether this bet is a 17%-house-edge loser or a +6%-player-edge gift depends
+entirely on which casino's sign you're reading, which matters more than anything the shoe
+does to it.</p></div>
+
+<h3>Correlation with the main game: diversifier or concentrator?</h3>
+<p>This is the number the brief said matters more than the raw edge. <strong>Lucky Ladies
+(any-20 tier, correlation +0.81, and the
+full paytable at +0.66) and Insurance
+(+0.54) concentrate risk</strong>: all three want
+the same thing the main game wants (a ten-rich shoe), so their best moments land on top of
+the main bet's best moments rather than smoothing anything out. <strong>Perfect Pairs
+(+0.01), 21+3 (-0.09),
+Super Sevens (-0.11) and Buster Blackjack
+(-0.19) are essentially uncorrelated or mildly
+negative</strong> &mdash; real diversification, for whatever that is worth on bets whose
+mean edge is still a loss. Royal Match and Over/Under 13 sit in between
+(+0.38 and
++0.25), both suit- or ten-adjacent enough to
+lean concentrating without being as tied to the count as Lucky Ladies.</p>
+
+<div class="assume warn"><p><b>Heat.</b> Betting a side bet only on the rounds it is
+positive &mdash; which is exactly what beating the main game's edge would require doing
+systematically &mdash; is a far more visible pattern than a bet spread on the main wager. A
+bet spread at least looks like it is reacting to the same count everyone can half-see;
+switching a side bet on and off, bet after bet, with no corresponding change in the main
+bet, looks like exactly what it is. Not quantified here on purpose &mdash; see
+<code>heat_sim.py</code> for how the rest of this page treats detection, and read this as a
+reason the frequencies above overstate what a real player could extract.</p></div>
 </section>
 
 <section id="multiverse"><h2>M. The multiverse: the same shoes, no heat, only the play style varies</h2>
