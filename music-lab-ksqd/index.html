@@ -237,7 +237,7 @@ function renderMe(){const d=load(),el=$('#t-me');const tal=earTally(d);const any
 
 /* ---------- tabs ---------- */
 function show(t){stopPlayer();document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
- if(t==='ear'&&!$('#t-ear').innerHTML)startEar();if(t==='rate')renderRate();if(t==='me')renderMe();window.scrollTo(0,0)}
+ if(t==='ear')renderEar();if(t==='rate')renderRate();if(t==='me')renderMe();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 renderSongs();
 </script>
