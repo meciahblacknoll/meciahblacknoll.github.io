@@ -149,26 +149,44 @@ el.innerHTML=h;
 SONGS.forEach(s=>s.loops.forEach((l,i)=>{const chords=l.chords.split(' ').map(parseChord);bindPlay($('#b-'+s.id+'-'+i),`pl-${s.id}-${i}`,chords,{bpm:s.bpm||100,bpc:s.bpm&&s.bpm>150?2:4,voice:s.voice,loops:4})}))}
 
 /* ---------- ear test ---------- */
-let earRound=0,earOrder=[];
-function startEar(){earRound=0;earOrder=EAR.map(()=>Math.random()<0.5);renderEar()}
+const REPS=8;
+function buildTrials(){const t=[];EAR.forEach((_,p)=>{for(let r=0;r<REPS;r++)t.push({p,origFirst:r<REPS/2})});
+ for(let i=t.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t[i],t[j]]=[t[j],t[i]]}return t}
+function lnC(n,k){let s=0;for(let i=0;i<k;i++)s+=Math.log(n-i)-Math.log(i+1);return s}
+function signP(h,n){if(!n)return 1;const m=Math.max(h,n-h);let tail=0;
+ for(let k=m;k<=n;k++)tail+=Math.exp(lnC(n,k)+n*Math.log(0.5));return Math.min(1,2*tail)}
+function startEar(){const d=load();d.trials=buildTrials();d.ti=0;save();renderEar()}
+function earTally(d){return EAR.map((r,i)=>{const t=(d.trials||[]).filter(x=>x.p===i&&x.choice);
+ const same=t.filter(x=>x.choice==='same').length,orig=t.filter(x=>x.choice==='orig').length;
+ const dec=t.length-same;return{song:r.song,done:t.length,same,orig,plain:dec-orig,dec,p:signP(orig,dec)}})}
+function verdict(o){if(o.dec<6)return'not enough answers yet';
+ if(o.p>0.2)return'no real preference &mdash; this looks like a coin flip';
+ const w=o.orig>o.plain?'the original':'the plain version';
+ return`you prefer <b>${w}</b> (${Math.max(o.orig,o.plain)} of ${o.dec}, p = ${o.p.toFixed(3)})`}
+function earResults(el,d,partial){const rows=earTally(d);
+ let h=`<h2>${partial?'Where you stand':'Ear test done'}</h2><div class="card"><p class="mute small">Each pair was played ${REPS} times with the order flipped half the time, so a result here is not a one-off guess. "p" is the chance of seeing a lean this strong by luck alone. Under 0.05 means it is probably real.</p>`;
+ rows.forEach(o=>{h+=`<p><b>${esc(o.song)}</b><br><span class="small">${o.done} of ${REPS} answered${o.same?`, ${o.same} called the same`:''} &mdash; ${verdict(o)}</span></p>`});
+ const anySig=rows.some(o=>o.dec>=6&&o.p<=0.05);
+ h+=`<p class="mute small">${anySig?'At least one pair came out clearly. That chord is doing real work for you.':'Nothing has separated from chance yet. Either the swap does not matter to you, or there are not enough answers yet.'}</p>
+ <div class="row"><button class="primary" id="again">${partial?'Keep going':'Run a fresh set'}</button></div></div>`;
+ el.innerHTML=h;$('#again').onclick=()=>{if(partial){renderEar()}else{startEar()}}}
 function renderEar(){const el=$('#t-ear'),d=load();
- if(earRound>=EAR.length){const keys=Object.keys(d.ear);const liked=keys.filter(k=>d.ear[k].like==='orig').length,surp=keys.filter(k=>d.ear[k].surprise==='orig').length;
-  el.innerHTML=`<h2>Ear test done</h2><div class="card"><p>You liked the <b>original</b> loop more in <span class="big">${liked}</span> of ${EAR.length}.</p><p>You found the original more <b>surprising</b> in ${surp} of ${EAR.length}.</p><p class="mute small">A few rounds is a hint, not proof. If the original wins by a lot, the unusual chords may be part of your taste. If it is a mix, they are not what ties these songs together, and the secret is probably in the groove and sound instead.</p><div class="row"><button class="primary" id="again">Run it again</button></div></div>`;$('#again').onclick=startEar;return}
- const r=EAR[earRound],aIsOrig=earOrder[earRound];const A=aIsOrig?r.orig:r.plain,B=aIsOrig?r.plain:r.orig;
- const cur=d.ear[r.song]||{};
- el.innerHTML=`<h2>Round ${earRound+1} of ${EAR.length}</h2><div class="card"><p class="mute small">Same speed, same sound. Only the chords differ. Listen to each at least once, then answer without overthinking.</p>
+ if(!d.trials||!d.trials.length){startEar();return}
+ if(d.ti>=d.trials.length){earResults(el,d,false);return}
+ const tr=d.trials[d.ti],r=EAR[tr.p];
+ const A=tr.origFirst?r.orig:r.plain,B=tr.origFirst?r.plain:r.orig;
+ el.innerHTML=`<h2>${d.ti+1} of ${d.trials.length}</h2>
+ <div class="card"><p class="mute small">Two versions of one loop. Same speed, same sound &mdash; only the chords differ. Play both, then pick. Do not overthink it; you will hear each pair several times.</p>
  <div class="row"><button class="play" data-label="Play A" id="pa">Play A</button><button class="play" data-label="Play B" id="pb">Play B</button></div>
- <p><b>1. Which felt more surprising?</b></p><div class="row" id="q1"><button data-v="a">A</button><button data-v="b">B</button><button data-v="n">Neither</button></div>
- <p><b>2. Which do you like more?</b></p><div class="row" id="q2"><button data-v="a">A</button><button data-v="b">B</button><button data-v="n">Same</button></div>
- <div class="row" style="margin-top:12px"><button class="primary" id="reveal" disabled>Reveal</button></div><div id="rv"></div></div>`;
+ <p><b>Which do you like more?</b></p>
+ <div class="row" id="q"><button data-v="a">A</button><button data-v="b">B</button><button data-v="n">They sound the same</button></div>
+ <p class="mute small" style="margin-top:14px"><a href="#" id="peek">See where I stand so far</a></p></div>`;
  const lp=t=>t.split(' ').map(parseChord);
  bindPlay($('#pa'),'none',lp(A),{bpm:100,bpc:4,loops:2});bindPlay($('#pb'),'none',lp(B),{bpm:100,bpc:4,loops:2});
- const ans={};function check(){$('#reveal').disabled=!(ans.q1&&ans.q2)}
- ['q1','q2'].forEach(q=>$('#'+q).querySelectorAll('button').forEach(b=>b.onclick=()=>{ans[q]=b.dataset.v;$('#'+q).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));check()}));
- $('#reveal').onclick=()=>{stopPlayer();const map=v=>v==='n'?'neither':(v==='a')===aIsOrig?'orig':'plain';
-  d.ear[r.song]={surprise:map(ans.q1),like:ans.q2==='n'?'same':map(ans.q2)};save();
-  $('#rv').innerHTML=`<p><b>${aIsOrig?'A':'B'} was the original</b> (${esc(r.orig)}). The other was the plain version (${esc(r.plain)}).</p><p class="mute small">${esc(r.why)}</p><div class="row"><button class="primary" id="nx">${earRound+1<EAR.length?'Next round':'See results'}</button></div>`;
-  $('#reveal').disabled=true;$('#nx').onclick=()=>{earRound++;renderEar()}}}
+ $('#peek').onclick=e=>{e.preventDefault();earResults(el,load(),true)};
+ $('#q').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopPlayer();
+  const v=b.dataset.v;tr.choice=v==='n'?'same':((v==='a')===tr.origFirst?'orig':'plain');
+  d.ti++;save();renderEar()})}
 
 /* ---------- rate tab ---------- */
 let cur=null,settings={key:'C',mode:'major',adv:0.5};
@@ -208,12 +226,12 @@ function learnedHtml(d){if(d.ratings.length<5)return '<p class="mute small">Rate
  return `<div class="card"><h3>What I notice so far</h3><p class="small">Higher ratings: ${up.length?up.map(r=>`<b>${esc(r[0])}</b> (${esc(role(r[0]))})`).join(', '):'nothing clear yet'}</p><p class="small">Lower ratings: ${dn.length?dn.map(r=>`<b>${esc(r[0])}</b> (${esc(role(r[0]))})`).join(', '):'nothing clear yet'}</p></div>`}
 
 /* ---------- me tab ---------- */
-function renderMe(){const d=load(),el=$('#t-me');const ear=Object.entries(d.ear);
- const out=JSON.stringify({ear:d.ear,ratings:d.ratings,seed:d.seed},null,0);
- el.innerHTML=`<h2>Me</h2><div class="card"><h3>Ear test</h3>${ear.length?ear.map(([s,v])=>`<p class="small"><b>${esc(s)}</b>: liked ${v.like==='orig'?'the original':v.like==='plain'?'the plain one':'both the same'}; more surprising: ${v.surprise==='orig'?'the original':v.surprise==='plain'?'the plain one':'neither'}</p>`).join(''):'<p class="mute small">Not taken yet.</p>'}</div>
+function renderMe(){const d=load(),el=$('#t-me');const tal=earTally(d);const anyEar=tal.some(o=>o.done);
+ const out=JSON.stringify({ear:tal,trials:d.trials,ratings:d.ratings,seed:d.seed},null,0);
+ el.innerHTML=`<h2>Me</h2><div class="card"><h3>Ear test</h3>${anyEar?tal.map(o=>`<p class="small"><b>${esc(o.song)}</b>: ${o.done} of ${REPS} answered &mdash; ${verdict(o)}</p>`).join(''):'<p class="mute small">Not taken yet.</p>'}</div>
  <div class="card"><h3>Ratings</h3><p class="small">${d.ratings.length} loops rated.</p>${learnedHtml(d)}</div>
  <div class="card"><h3>Send me your results</h3><p class="small mute">Tap copy, then paste it into our chat and I will read it.</p><div class="row"><button class="primary" id="cp">Copy results</button><button id="rs">Reset everything</button></div><textarea id="ta" readonly>${esc(out)}</textarea></div>
- <div class="card"><h3>Breaking songs into real parts</h3><p class="small mute">To pull out bass, drums, vocals and melody, I need the audio file. The free tool Demucs does the separating on your Mac. Then I can read the bass line and rhythm of a song you own and add them here. This page only knows chords and speed so far.</p></div>`;
+ <div class="card"><h3>Breaking songs into real parts</h3><p class="small mute">The chord-reading machine is now built and tested on your Mac. Give me a song file you own and it reads the chords straight off the recording instead of me copying them off a tab site. It got all four test progressions exactly right. It also splits out bass, drums and vocals. The chords on this page are still the hand-copied ones until you hand over audio.</p></div>`;
  $('#cp').onclick=async()=>{const ta=$('#ta');try{await navigator.clipboard.writeText(ta.value);$('#cp').textContent='Copied'}catch(e){ta.select();$('#cp').textContent='Select and copy'}};
  $('#rs').onclick=()=>{if(confirm('Delete all your ratings and test answers?')){mem=null;try{localStorage.removeItem(SK)}catch(e){}cur=null;renderMe()}}}
 
