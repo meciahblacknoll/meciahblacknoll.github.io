@@ -1,0 +1,192 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Beat Editor</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1c1a17;--mute:#6b6459;--line:#e3ddd2;--accent:#b4441f;
+--kick:#c2410c;--snare:#1d4ed8;--hat:#047857}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161513;--card:#1f1e1b;--ink:#ece8e1;
+--mute:#9a9389;--line:#32302b;--accent:#e8743f;--kick:#fb923c;--snare:#60a5fa;--hat:#34d399}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:17px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;padding:0 14px 120px}
+.wrap{max-width:620px;margin:0 auto}h1{font-size:25px;margin:22px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.mute{color:var(--mute);font-size:14px}.small{font-size:13px}
+button{font:inherit;padding:11px 14px;border-radius:11px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);min-height:46px}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px;margin-top:10px}
+.h{border:1px solid var(--line);border-radius:10px;padding:7px 3px;text-align:center;cursor:pointer;
+background:var(--card);user-select:none}
+.h b{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.h span{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.h.kick span{color:var(--kick)}.h.snare span{color:var(--snare)}.h.hat span{color:var(--hat)}
+.h.off{opacity:.3}.h.off span{text-decoration:line-through}
+.h.on{outline:3px solid var(--accent);outline-offset:1px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:9}
+.bar .wrap{display:flex;gap:8px}.bar button{flex:1}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);
+padding:16px;max-width:300px;width:88%}dialog::backdrop{background:rgba(0,0,0,.45)}
+textarea{width:100%;height:70px;font:13px monospace;border-radius:9px;border:1px solid var(--line);
+background:var(--bg);color:var(--ink);padding:8px;margin-top:8px}
+.lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:12px}
+</style></head><body><div class=wrap>
+<h1>Beat Editor</h1>
+<p class=mute>Your beatbox, hit by hit. Slow it down, find the number, change or remove it.</p>
+
+<div class=card>
+<div class=lbl><span>Speed</span><b id=spdv>100%</b></div>
+<input type=range id=spd min=20 max=150 value=100 step=5>
+<div class=lbl><span>Repeats</span><b id=lpv>2</b></div>
+<input type=range id=lp min=1 max=6 value=2 step=1>
+<div class=lbl><span>Pause before repeating</span><b id=smv>557 ms</b></div>
+<input type=range id=sm min=0 max=900 value=557 step=20>
+<div class=row style="margin-top:12px">
+<button id=gapmode>Removed hits: leave a rest</button></div>
+</div>
+
+<div class=card>
+<p class=small><b>The beat</b> &mdash; tap any number to change it</p>
+<div class=grid id=grid></div>
+<p class=mute small id=stat style="margin-top:10px"></p>
+</div>
+
+<div class=card>
+<p class=small><b>Tell me what you changed</b></p>
+<p class=mute small>Copy this and paste it into our chat.</p>
+<div class=row><button class=pri id=cp>Copy my edit</button><button id=rs>Undo everything</button></div>
+<textarea id=ta readonly></textarea></div>
+</div>
+
+<div class=bar><div class=wrap>
+<button class=pri id=play>Play</button>
+<button id=solo>Play from here</button>
+</div></div>
+
+<dialog id=dlg><p style="margin:0 0 10px"><b id=dtitle></b></p>
+<p class="mute small" id=dinfo style="margin:0 0 12px"></p>
+<div class=row style="flex-direction:column">
+<button data-a=kick>Make it a kick</button>
+<button data-a=snare>Make it a snare</button>
+<button data-a=hat>Make it a cymbal</button>
+<button data-a=toggle id=dtog>Remove this hit</button>
+<button data-a=close>Cancel</button></div></dialog>
+
+<script>
+const DATA={"hits":[{"t":0.0,"k":"kick","b":1996},{"t":0.4412,"k":"snare","b":3588},{"t":0.5921,"k":"snare","b":2757},{"t":0.9985,"k":"kick","b":1163},{"t":1.3235,"k":"hat","b":5420},{"t":1.4396,"k":"kick","b":2515},{"t":1.7531,"k":"hat","b":5499},{"t":2.3104,"k":"kick","b":1806},{"t":2.4381,"k":"hat","b":4911},{"t":2.589,"k":"hat","b":5114},{"t":2.7051,"k":"kick","b":2254},{"t":2.8561,"k":"kick","b":1900},{"t":2.9605,"k":"snare","b":4116},{"t":3.1231,"k":"hat","b":5205},{"t":3.2972,"k":"snare","b":3074},{"t":3.4017,"k":"hat","b":5236},{"t":3.5759,"k":"hat","b":4786},{"t":3.7036,"k":"hat","b":4621},{"t":4.0287,"k":"hat","b":5977},{"t":4.5511,"k":"kick","b":1270},{"t":4.9575,"k":"snare","b":4316},{"t":5.1084,"k":"snare","b":4452},{"t":5.2941,"k":"kick","b":1912},{"t":5.5263,"k":"hat","b":4637},{"t":5.7818,"k":"snare","b":3347},{"t":5.9443,"k":"hat","b":5717},{"t":6.1881,"k":"snare","b":3257},{"t":6.4551,"k":"kick","b":1075},{"t":6.7222,"k":"kick","b":1125}],"medgap":0.18};
+const NAME={kick:'kick',snare:'snare',hat:'cymbal'};
+const SK='beatedit.v1';
+let hits=load(), closeGaps=false, AC=null, player=null;
+function load(){try{const d=JSON.parse(localStorage.getItem(SK));if(d&&d.length===DATA.hits.length)return d}catch(e){}
+ return DATA.hits.map(h=>({t:h.t,k:h.k,on:true,ok:h.k}))}
+function save(){try{localStorage.setItem(SK,JSON.stringify(hits))}catch(e){}}
+const $=s=>document.querySelector(s);
+
+/* ---------- sound ---------- */
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC}
+let noiseBuf=null;
+function noise(c){if(noiseBuf)return noiseBuf;const n=c.sampleRate*0.3;noiseBuf=c.createBuffer(1,n,c.sampleRate);
+ const d=noiseBuf.getChannelData(0);let s=12345;for(let i=0;i<n;i++){s=(s*1103515245+12345)&0x7fffffff;d[i]=(s/0x3fffffff)-1}return noiseBuf}
+function hit(c,when,kind,out){
+ if(kind==='kick'){const o=c.createOscillator(),g=c.createGain();o.type='sine';
+  o.frequency.setValueAtTime(155,when);o.frequency.exponentialRampToValueAtTime(48,when+0.13);
+  g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(0.9,when+0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001,when+0.18);o.connect(g);g.connect(out);o.start(when);o.stop(when+0.2);return when+0.18}
+ if(kind==='snare'){const s=c.createBufferSource();s.buffer=noise(c);const bp=c.createBiquadFilter();
+  bp.type='bandpass';bp.frequency.value=1900;bp.Q.value=0.8;const g=c.createGain();
+  g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(0.55,when+0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001,when+0.14);
+  const o=c.createOscillator(),og=c.createGain();o.type='triangle';o.frequency.value=190;
+  og.gain.setValueAtTime(0.0001,when);og.gain.exponentialRampToValueAtTime(0.22,when+0.003);
+  og.gain.exponentialRampToValueAtTime(0.0001,when+0.12);
+  s.connect(bp);bp.connect(g);g.connect(out);o.connect(og);og.connect(out);
+  s.start(when);s.stop(when+0.16);o.start(when);o.stop(when+0.14);return when+0.14}
+ const s=c.createBufferSource();s.buffer=noise(c);const hp=c.createBiquadFilter();
+ hp.type='highpass';hp.frequency.value=7000;const g=c.createGain();
+ g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(0.3,when+0.002);
+ g.gain.exponentialRampToValueAtTime(0.0001,when+0.05);
+ s.connect(hp);hp.connect(g);g.connect(out);s.start(when);s.stop(when+0.07);return when+0.05}
+
+/* ---------- timing ---------- */
+function liveHits(){
+ const live=hits.filter(h=>h.on);
+ if(!closeGaps) return live.map(h=>({t:h.t,k:h.k,i:hits.indexOf(h)}));
+ // close up: rebuild the timeline from the gaps that remain
+ let t=0,out=[],prev=null;
+ live.forEach(h=>{const i=hits.indexOf(h);
+  if(prev!==null){const orig=hits[i].t-hits[prev].t;
+   // if hits were removed between, use the median gap instead of the whole hole
+   const between=hits.slice(prev+1,i).filter(x=>!x.on).length;
+   t+=between?DATA.medgap:orig}
+  out.push({t:t,k:h.k,i:i});prev=i});
+ return out}
+function speed(){return +$('#spd').value/100}
+function schedule(from=0){
+ const c=ctx(),sp=speed(),reps=+$('#lp').value,seam=+$('#sm').value/1000;
+ const master=c.createGain();master.gain.value=0.9;master.connect(c.destination);
+ const live=liveHits();if(!live.length)return null;
+ const span=live[live.length-1].t;
+ const loopLen=(span+seam)/sp;
+ const t0=c.currentTime+0.12;
+ const marks=[];
+ for(let r=0;r<reps;r++) live.forEach(h=>{
+   const w=t0+r*loopLen+h.t/sp;
+   if(w<t0+from)return;
+   hit(c,w,h.k,master);marks.push({w,i:h.i})});
+ return {t0,end:t0+reps*loopLen,marks,c}}
+function stop(){if(player){player.marks=[];if(player.timer)clearInterval(player.timer);
+ try{player.c.close()}catch(e){}AC=null;player=null}
+ $('#play').textContent='Play';document.querySelectorAll('.h.on').forEach(e=>e.classList.remove('on'))}
+function start(){stop();const p=schedule();if(!p)return;player=p;$('#play').textContent='Stop';
+ p.timer=setInterval(()=>{if(!player)return;const now=player.c.currentTime;
+  if(now>player.end+0.2){stop();return}
+  let cur=-1;player.marks.forEach(m=>{if(m.w<=now+0.02)cur=m.i});
+  document.querySelectorAll('.h').forEach((e,i)=>e.classList.toggle('on',i===cur))},40)}
+
+/* ---------- ui ---------- */
+function render(){
+ const grid=$('#grid');grid.innerHTML='';
+ hits.forEach((h,i)=>{const d=document.createElement('div');
+  d.className='h '+h.k+(h.on?'':' off');
+  d.innerHTML=`<b>${i+1}</b><span>${NAME[h.k][0].toUpperCase()}</span>`;
+  d.onclick=()=>open_(i);grid.appendChild(d)});
+ const live=hits.filter(h=>h.on).length;
+ const ch=hits.filter(h=>h.k!==h.ok).length;
+ $('#stat').textContent=`${live} of ${hits.length} playing`+(ch?`, ${ch} changed`:'')
+  +`. K = kick, S = snare, C = cymbal.`;
+ $('#ta').value=JSON.stringify(hits.map((h,i)=>({n:i+1,was:h.ok,now:h.on?h.k:'removed'}))
+   .filter(x=>x.was!==x.now));
+ save()}
+let cur=0;
+function open_(i){cur=i;const h=hits[i];
+ $('#dtitle').textContent=`Hit ${i+1} — ${NAME[h.k]}`;
+ const prev=i>0?Math.round((h.t-hits[i-1].t)*1000):null;
+ const nxt=i<hits.length-1?Math.round((hits[i+1].t-h.t)*1000):null;
+ $('#dinfo').textContent=`At ${h.t.toFixed(2)}s.`
+  +(prev!==null?` ${prev} ms after hit ${i}.`:'')+(nxt!==null?` ${nxt} ms before hit ${i+2}.`:'')
+  +(h.k!==h.ok?` You changed this from ${NAME[h.ok]}.`:'');
+ $('#dtog').textContent=h.on?'Remove this hit':'Put this hit back';
+ $('#dlg').showModal()}
+$('#dlg').addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+ if(a==='toggle')hits[cur].on=!hits[cur].on;else if(a!=='close')hits[cur].k=a;
+ $('#dlg').close();render();if(player)start()});
+['spd','lp','sm'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+ $('#spdv').textContent=$('#spd').value+'%';
+ $('#lpv').textContent=$('#lp').value;
+ $('#smv').textContent=$('#sm').value+' ms';
+ if(player)start()}));
+$('#gapmode').onclick=()=>{closeGaps=!closeGaps;
+ $('#gapmode').textContent=closeGaps?'Removed hits: close the gap':'Removed hits: leave a rest';
+ if(player)start()};
+$('#play').onclick=()=>{if(player)stop();else start()};
+$('#solo').onclick=()=>{$('#lp').value=1;$('#lpv').textContent='1';start()};
+$('#cp').onclick=async()=>{const ta=$('#ta');
+ try{await navigator.clipboard.writeText(ta.value||'[]');$('#cp').textContent='Copied'}
+ catch(e){ta.select();$('#cp').textContent='Select and copy'}
+ setTimeout(()=>$('#cp').textContent='Copy my edit',1600)};
+$('#rs').onclick=()=>{if(confirm('Undo every change?')){try{localStorage.removeItem(SK)}catch(e){}
+ hits=load();render();if(player)start()}};
+render();
+</script></body></html>
