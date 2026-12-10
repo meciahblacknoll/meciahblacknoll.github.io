@@ -24,6 +24,9 @@ background:var(--card);user-select:none}
 .h.kick span{color:var(--kick)}.h.snare span{color:var(--snare)}.h.hat span{color:var(--hat)}
 .h.off{opacity:.3}.h.off span{text-decoration:line-through}
 .h.on{outline:3px solid var(--accent);outline-offset:1px}
+.h.sel{background:var(--accent);border-color:var(--accent)}
+.h.sel b,.h.sel span{color:#fff !important}
+#selbar{display:none}#selbar.show{display:block}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
 padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:9}
 .bar .wrap{display:flex;gap:8px}.bar button{flex:1}
@@ -44,11 +47,18 @@ background:var(--bg);color:var(--ink);padding:8px;margin-top:8px}
 <div class=lbl><span>Pause before repeating</span><b id=smv>557 ms</b></div>
 <input type=range id=sm min=0 max=900 value=557 step=20>
 <div class=row style="margin-top:12px">
-<button id=gapmode>Removed hits: leave a rest</button></div>
+<button id=gapmode>Removed hits: leave a rest</button>
+<button id=selmode>Select several</button></div>
 </div>
 
 <div class=card>
-<p class=small><b>The beat</b> &mdash; tap any number to change it</p>
+<p class=small><b>The beat</b> &mdash; <span id=hint>tap any number to change it</span></p>
+<div class=card id=selbar style="margin:0 0 10px;padding:12px">
+<p class="small" style="margin:0 0 8px" id=selcount>Nothing selected</p>
+<div class=row style="margin-bottom:8px"><button id=selrange>Fill the range</button><button id=selall>Select all</button><button id=selnone>Clear</button></div>
+<div class=row><button data-m=kick>All kicks</button><button data-m=snare>All snares</button><button data-m=hat>All cymbals</button></div>
+<div class=row style="margin-top:8px"><button data-m=remove>Remove these</button><button data-m=restore>Put back</button></div>
+</div>
 <div class=grid id=grid></div>
 <p class=mute small id=stat style="margin-top:10px"></p>
 </div>
@@ -78,7 +88,7 @@ background:var(--bg);color:var(--ink);padding:8px;margin-top:8px}
 const DATA={"hits":[{"t":0.0,"k":"kick","b":1996},{"t":0.4412,"k":"snare","b":3588},{"t":0.5921,"k":"snare","b":2757},{"t":0.9985,"k":"kick","b":1163},{"t":1.3235,"k":"hat","b":5420},{"t":1.4396,"k":"kick","b":2515},{"t":1.7531,"k":"hat","b":5499},{"t":2.3104,"k":"kick","b":1806},{"t":2.4381,"k":"hat","b":4911},{"t":2.589,"k":"hat","b":5114},{"t":2.7051,"k":"kick","b":2254},{"t":2.8561,"k":"kick","b":1900},{"t":2.9605,"k":"snare","b":4116},{"t":3.1231,"k":"hat","b":5205},{"t":3.2972,"k":"snare","b":3074},{"t":3.4017,"k":"hat","b":5236},{"t":3.5759,"k":"hat","b":4786},{"t":3.7036,"k":"hat","b":4621},{"t":4.0287,"k":"hat","b":5977},{"t":4.5511,"k":"kick","b":1270},{"t":4.9575,"k":"snare","b":4316},{"t":5.1084,"k":"snare","b":4452},{"t":5.2941,"k":"kick","b":1912},{"t":5.5263,"k":"hat","b":4637},{"t":5.7818,"k":"snare","b":3347},{"t":5.9443,"k":"hat","b":5717},{"t":6.1881,"k":"snare","b":3257},{"t":6.4551,"k":"kick","b":1075},{"t":6.7222,"k":"kick","b":1125}],"medgap":0.18};
 const NAME={kick:'kick',snare:'snare',hat:'cymbal'};
 const SK='beatedit.v1';
-let hits=load(), closeGaps=false, AC=null, player=null;
+let hits=load(), closeGaps=false, AC=null, player=null, selMode=false, sel=new Set();
 function load(){try{const d=JSON.parse(localStorage.getItem(SK));if(d&&d.length===DATA.hits.length)return d}catch(e){}
  return DATA.hits.map(h=>({t:h.t,k:h.k,on:true,ok:h.k}))}
 function save(){try{localStorage.setItem(SK,JSON.stringify(hits))}catch(e){}}
@@ -151,13 +161,20 @@ function render(){
  hits.forEach((h,i)=>{const d=document.createElement('div');
   d.className='h '+h.k+(h.on?'':' off');
   d.innerHTML=`<b>${i+1}</b><span>${NAME[h.k][0].toUpperCase()}</span>`;
-  d.onclick=()=>open_(i);grid.appendChild(d)});
+  if(sel.has(i))d.classList.add('sel');
+  d.onclick=()=>{ if(selMode){ sel.has(i)?sel.delete(i):sel.add(i); render(); } else open_(i) };
+  grid.appendChild(d)});
  const live=hits.filter(h=>h.on).length;
  const ch=hits.filter(h=>h.k!==h.ok).length;
  $('#stat').textContent=`${live} of ${hits.length} playing`+(ch?`, ${ch} changed`:'')
   +`. K = kick, S = snare, C = cymbal.`;
  $('#ta').value=JSON.stringify(hits.map((h,i)=>({n:i+1,was:h.ok,now:h.on?h.k:'removed'}))
    .filter(x=>x.was!==x.now));
+ const c=sel.size;
+ $('#selcount').textContent=c?`${c} selected: ${[...sel].sort((a,b)=>a-b).map(i=>i+1).join(', ')}`:'Nothing selected';
+ $('#selbar').classList.toggle('show',selMode);
+ $('#hint').textContent=selMode?'tap numbers to select them':'tap any number to change it';
+ $('#selmode').textContent=selMode?'Done selecting':'Select several';
  save()}
 let cur=0;
 function open_(i){cur=i;const h=hits[i];
@@ -188,5 +205,13 @@ $('#cp').onclick=async()=>{const ta=$('#ta');
  setTimeout(()=>$('#cp').textContent='Copy my edit',1600)};
 $('#rs').onclick=()=>{if(confirm('Undo every change?')){try{localStorage.removeItem(SK)}catch(e){}
  hits=load();render();if(player)start()}};
+$('#selmode').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();render()};
+$('#selall').onclick=()=>{hits.forEach((h,i)=>sel.add(i));render()};
+$('#selnone').onclick=()=>{sel.clear();render()};
+$('#selrange').onclick=()=>{if(sel.size<2)return;const a=Math.min(...sel),b=Math.max(...sel);
+ for(let i=a;i<=b;i++)sel.add(i);render()};
+$('#selbar').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m||!sel.size)return;
+ sel.forEach(i=>{if(m==='remove')hits[i].on=false;else if(m==='restore')hits[i].on=true;else{hits[i].k=m;hits[i].on=true}});
+ render();if(player)start()});
 render();
 </script></body></html>
