@@ -49,12 +49,14 @@ textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace;background:
 <section id="t-songs" class="on"></section>
 <section id="t-ear"></section>
 <section id="t-rate"></section>
+<section id="t-mine"></section>
 <section id="t-me"></section>
 </main>
 <nav>
 <button data-tab="songs" class="on">Songs</button>
 <button data-tab="ear">Ear test</button>
 <button data-tab="rate">Rate</button>
+<button data-tab="mine">Mine</button>
 <button data-tab="me">Me</button>
 </nav>
 
@@ -193,6 +195,30 @@ function renderEar(){const el=$('#t-ear'),d=load();
   const v=b.dataset.v;tr.choice=v==='n'?'same':((v==='a')===tr.origFirst?'orig':'plain');
   d.ti++;save();renderEar()})}
 
+const GAPS=[[["vi","I","bVII","IV"],["IV","I","bVII","IV"]],[["IV","I","bVII","i"],["IV","I","bVII","IV"]],[["iii","IV","I","bVII"],["bVII","IV","I","bVII"]],[["i","bVII","I","bVII"],["I","bVII","I","bVII"]],[["I","vi","I","bVII"],["I","bVII","I","bVII"]],[["vi","I","bVII","I"],["bVII","I","bVII","I"]],[["bVI","I","V","IV"],["IV","I","V","IV"]],[["bVI","I","bVII","IV"],["IV","I","bVII","IV"]],[["iii","I","V","IV"],["IV","I","V","IV"]],[["iii","I","bVII","IV"],["IV","I","bVII","IV"]],[["iii","I","bVII","I"],["bVII","I","bVII","I"]],[["bVI","IV","I","bVII"],["bVII","IV","I","bVII"]],[["I","bVII","bVI","I"],["I","bVII","IV","I"]],[["bVII","bVI","I","bVII"],["bVII","IV","I","bVII"]],[["i","I","V","I"],["V","I","V","I"]],[["i","I","V","IV"],["IV","I","V","IV"]],[["i","I","vi","IV"],["V","I","vi","IV"]],[["II","bVII","I","bVII"],["I","bVII","I","bVII"]]];
+
+function mineKey(i){return 'g'+i}
+function renderMine(){const el=$('#t-mine'),d=load();d.mine=d.mine||{};
+ let h=`<h2>The unmined edge</h2><div class="card"><p class="small">Out of 331,776 possible four-chord patterns, only about <b>1.65%</b> have ever been used in a hit song. Nineteen patterns account for a quarter of all popular music.</p>
+ <p class="small">These ${GAPS.length} patterns are different. Every single chord change inside them is a move hit songs make constantly &mdash; but the whole four-chord pattern appears in <b>zero</b> of 802 charted songs. Nobody dug here.</p>
+ <p class="mute small">Each one is paired with the famous pattern it sits one step away from. Play the famous one, then the unused one. Your ear decides whether it was skipped for a reason.</p></div>`;
+ GAPS.forEach((g,i)=>{const [gap,vein]=g;const k=mineKey(i);const v=d.mine[k];
+  h+=`<div class="card"><p class="small"><b>Unused pattern ${i+1}</b></p>
+  ${pillsHtml('mv-'+i,vein.map(n=>numeralChord(n,0,'major')),vein)}
+  <div class="row"><button class="play" data-label="Play the famous one" id="bv-${i}">Play the famous one</button></div>
+  ${pillsHtml('mg-'+i,gap.map(n=>numeralChord(n,0,'major')),gap)}
+  <div class="row"><button class="primary play" data-label="Play the unused one" id="bg-${i}">Play the unused one</button></div>
+  <p class="small" style="margin-top:10px">Worth digging into?</p>
+  <div class="row" id="mq-${i}">${[['no','Nope'],['maybe','Interesting'],['yes','Love it']].map(([val,lab])=>`<button data-v="${val}" class="${v===val?'sel':''}">${lab}</button>`).join('')}</div></div>`});
+ const done=Object.keys(d.mine).length, yes=Object.values(d.mine).filter(x=>x==='yes').length;
+ h+=`<div class="card"><p class="small">${done?`You have judged ${done} of ${GAPS.length}. ${yes?`<b>${yes}</b> you would dig into.`:''}`:'Nothing judged yet.'}</p><p class="mute small">If you love one of these, you are holding a chord pattern that 802 hit songs never used.</p></div>`;
+ el.innerHTML=h;
+ GAPS.forEach((g,i)=>{const [gap,vein]=g;
+  bindPlay($('#bv-'+i),'mv-'+i,vein.map(n=>numeralChord(n,0,'major')),{bpm:100,bpc:4,loops:3});
+  bindPlay($('#bg-'+i),'mg-'+i,gap.map(n=>numeralChord(n,0,'major')),{bpm:100,bpc:4,loops:3});
+  $('#mq-'+i).querySelectorAll('button').forEach(b=>b.onclick=()=>{const dd=load();dd.mine=dd.mine||{};dd.mine[mineKey(i)]=b.dataset.v;save();renderMine()})});
+}
+
 /* ---------- rate tab ---------- */
 let cur=null,settings={key:'C',mode:'major',adv:0.5};
 function weightOf(mode,a,b,d,adv){const pri=(PRIOR[mode][a+'>'+b]||0)+0.5;let w=Math.sqrt(pri);
@@ -232,7 +258,7 @@ function learnedHtml(d){if(d.ratings.length<5)return '<p class="mute small">Rate
 
 /* ---------- me tab ---------- */
 function renderMe(){const d=load(),el=$('#t-me');const tal=earTally(d);const anyEar=tal.some(o=>o.done);
- const out=JSON.stringify({ear:tal,trials:d.trials,ratings:d.ratings,seed:d.seed},null,0);
+ const out=JSON.stringify({ear:tal,trials:d.trials,ratings:d.ratings,mine:d.mine,seed:d.seed},null,0);
  el.innerHTML=`<h2>Me</h2><div class="card"><h3>Ear test</h3>${anyEar?tal.map(o=>`<p class="small"><b>${esc(o.song)}</b>: ${o.done} of ${REPS} answered &mdash; ${verdict(o)}</p>`).join(''):'<p class="mute small">Not taken yet.</p>'}</div>
  <div class="card"><h3>Ratings</h3><p class="small">${d.ratings.length} loops rated.</p>${learnedHtml(d)}</div>
  <div class="card"><h3>Send me your results</h3><p class="small mute">Tap copy, then paste it into our chat and I will read it.</p><div class="row"><button class="primary" id="cp">Copy results</button><button id="rs">Reset everything</button></div><textarea id="ta" readonly>${esc(out)}</textarea></div>
@@ -242,7 +268,7 @@ function renderMe(){const d=load(),el=$('#t-me');const tal=earTally(d);const any
 
 /* ---------- tabs ---------- */
 function show(t){stopPlayer();document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
- if(t==='ear')renderEar();if(t==='rate')renderRate();if(t==='me')renderMe();window.scrollTo(0,0)}
+ if(t==='ear')renderEar();if(t==='rate')renderRate();if(t==='mine')renderMine();if(t==='me')renderMe();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 renderSongs();
 </script>
