@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Bot Plan</title>
+<style>
+  :root{
+    --bg:#faf8f5; --panel:#fff; --ink:#1b1a18; --muted:#5f5b55;
+    --line:#e3ddd4; --accent:#c8102e; --accent2:#0a6b4a; --chip:#f1ece4;
+    --code:#f5f1ea;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141413; --panel:#1c1c1a; --ink:#f0ece6; --muted:#a39d94;
+      --line:#2e2d2a; --accent:#ff5f6d; --accent2:#4ec99a; --chip:#262522;
+      --code:#232220;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141413; --panel:#1c1c1a; --ink:#f0ece6; --muted:#a39d94;
+    --line:#2e2d2a; --accent:#ff5f6d; --accent2:#4ec99a; --chip:#262522;
+    --code:#232220;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:32px 16px 96px}
+  header{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:28px}
+  h1{font-size:clamp(26px,6vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0;font-size:15px}
+  h2{font-size:clamp(20px,4.5vw,26px);margin:44px 0 12px;letter-spacing:-.01em}
+  h3{font-size:17px;margin:26px 0 8px}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 14px;padding-left:22px}
+  li{margin:0 0 7px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 6px;margin:0 0 16px}
+  .chip{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--muted);margin:0 6px 6px 0}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;margin:0 0 16px}
+  code:not(pre code){background:var(--code);padding:1px 5px;border-radius:5px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  .num{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .win{color:var(--accent2);font-weight:600}
+  .warn{border-left:3px solid var(--accent);padding-left:14px;color:var(--muted)}
+  .phase{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+  .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+  .msg{background:var(--code);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14.5px;white-space:pre-wrap}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+  .btn{background:var(--chip);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13.5px;color:var(--ink)}
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Auto-Saving Food Bot</h1>
+  <p class="sub">Design plan — Telegram front end, deal-solver core, discounted-tender layer. Drafted 11 Dec 2026 for Meciah.</p>
+</header>
+
+<p>Three things are being built, and they are worth keeping separate because each is useful alone:</p>
+<ol>
+  <li><strong>An ordering core</strong> — one adapter per restaurant that can read a menu, price a cart, and place an order.</li>
+  <li><strong>A savings engine</strong> — given a craving, search the deal space and pick the genuinely cheapest path, then pay with the cheapest dollars available.</li>
+  <li><strong>A Telegram skin</strong> — presets, one-tap reorders, and a single confirm button, because that is the interface you actually have in your pocket.</li>
+</ol>
+
+<h2>1. Why Telegram is the right front end</h2>
+<p>A chat bot is the only interface that solves the real problem: ordering happens when you are hungry and away from the terminal. Telegram specifically gives, free, what would otherwise be a web app: authenticated identity (your user ID, hardcoded as the only allowed sender), inline keyboards for one-tap presets, message editing so a live price can update in place, and push notifications for "your pizza is in the oven."</p>
+<p class="warn">Hard rule carried over from the browser work: the bot never completes a payment without an explicit tap. The confirm button shows the exact final total, the tender being used, and what was saved. Everything upstream of that button is automatic; the button itself is never automatic.</p>
+
+<h2>2. Architecture</h2>
+<pre>Telegram  ──▶  bot service (Python, python-telegram-bot, asyncio)
+                   │
+                   ├── presets + history ........ SQLite
+                   ├── savings engine ........... deal solver + promo tester
+                   ├── tender wallet ............ gift card inventory, balances
+                   └── restaurant adapters
+                          ├── dominos   → HTTP ordering API  (fast, exact)
+                          ├── papa j.   → HTTP where possible
+                          └── fallback  → ego-browser automation (DOM)
+</pre>
+<h3>Adapter contract</h3>
+<p>Every restaurant implements the same five calls, so the savings engine never learns site-specific tricks:</p>
+<pre>find_stores(address)        -> [Store]
+get_menu(store)             -> [Item]   # with coupon/deal catalog
+price_cart(store, cart,
+           coupons, tender) -> Quote    # exact subtotal, tax, total
+place_order(quote, payment) -> OrderId
+track(order_id)             -> Status</pre>
+<p><code>price_cart</code> is the keystone. Domino's exposes a real pricing endpoint (the same one its own site calls), which means the engine never has to <em>reason</em> about whether a deal applies — it submits the cart and reads the number back. That is the difference between a bot that guesses at savings and one that proves them.</p>
+
+<h2>3. The savings engine</h2>
+<p>This is the part you actually asked for: <em>always figure out the optimal play.</em> It runs as a search, not a rule list, because deal rules are inconsistent and change weekly.</p>
+
+<h3>Inputs gathered fresh on every order</h3>
+<div class="card">
+  <span class="chip">live deals page</span><span class="chip">menu à-la-carte prices</span>
+  <span class="chip">rewards point balance</span><span class="chip">tier thresholds</span>
+  <span class="chip">member-exclusive offers</span><span class="chip">active spend challenge</span>
+  <span class="chip">service method (carryout vs delivery fee)</span>
+  <span class="chip">public promo codes</span><span class="chip">gift card market rates</span>
+  <span class="chip">card/portal cashback</span>
+</div>
+
+<h3>The search</h3>
+<ol>
+  <li><strong>Enumerate candidate carts</strong> that satisfy the craving ("two pan pizzas", "something cheap and filling"). Deals constrain quantities and sizes, so the candidate set is small — dozens, not millions.</li>
+  <li><strong>Price each candidate for real</strong> through <code>price_cart</code>, including every plausible coupon combination the store allows. Never trust the advertised price; pan crust upcharges and per-store variance are exactly where advertised math breaks.</li>
+  <li><strong>Apply the tender layer</strong> — subtract the gift-card discount and cashback for each payment path.</li>
+  <li><strong>Score on true cost per unit of food</strong>, not on headline discount. A 50%-off coupon on an inflated menu price frequently loses to a flat deal price.</li>
+  <li><strong>Add the forward-value term.</strong> This is the step a naive bot gets wrong.</li>
+</ol>
+
+<h3>Forward value — the part that needs memory</h3>
+<p>Rewards points and spend challenges mean today's cheapest order is not always the best order. Today's real example: your account sits at 50 points. Redeeming the 40-point reward feels free, but it drops you to 10 and pushes the 60-point <em>free medium two-topping</em> weeks away. Ordering without redeeming lands you at 60, so the next order carries a free pizza. The engine therefore scores:</p>
+<pre>true_cost = cash_paid
+          - cashback
+          - (points_earned      × point_value)
+          + (points_spent       × point_value)
+          - (challenge_progress × challenge_value / challenge_target)</pre>
+<p>where <code>point_value</code> is derived, not assumed: the 60-point tier's best reward divided by 60, measured against what that item would otherwise cost at this store. When a redemption is genuinely optimal the engine takes it; when it is a trap, it says so in one line.</p>
+
+<h3>Promo codes</h3>
+<p>Codes are tested, not assumed. The engine keeps a code table (seen in emails, deal sites, past orders), tries each against the live cart via <code>price_cart</code>, and keeps whichever actually reduces the total. Failures are cached with a timestamp so a dead code is not retried daily. A found-working code is written back to the table with the cart shape it worked on, because most codes are conditional.</p>
+<p class="warn">Live example of why testing beats assuming: Domino's currently advertises <code>APPLEPAY</code> for 35% off <em>menu-priced</em> orders through 13 Dec. On a deal-priced cart it is worth nothing; on a large à-la-carte cart it beats every deal on the page. Only pricing both tells you which case you are in.</p>
+
+<h2>4. The discounted-tender layer</h2>
+<p>Separate from deals, and it stacks with them — this is where the quiet money is. The order of operations always ends with: pay with dollars that cost less than a dollar.</p>
+<table>
+  <tr><th>Source</th><th>What it gives</th><th>Role in the bot</th></tr>
+  <tr><td>CardBear</td><td>Aggregates discounted gift-card rates across resellers</td><td>Rate oracle — scrape the brand's best current discount before paying</td></tr>
+  <tr><td>Fluz</td><td>Instant-delivery cards with a cashback percentage</td><td>Just-in-time purchase at order time; no inventory risk</td></tr>
+  <tr><td>Raise / CardCash / GiftCardSpread</td><td>Deeper discounts, slower delivery</td><td>Stock up on brands you order repeatedly</td></tr>
+  <tr><td>Cashback portals + card category bonuses</td><td>Another few percent on the gift-card purchase itself</td><td>Buy the card through the portal, not direct</td></tr>
+</table>
+<h3>The wallet</h3>
+<p>A local table tracks every card: brand, code, original face value, what you paid, remaining balance, and date acquired. The engine prefers existing balances over new purchases, uses the cheapest basis first, and flags a card whose balance has not moved in months. Partial redemptions are the normal case, so remaining balance is updated from the order receipt, not assumed.</p>
+<p><strong>Stacking example.</strong> A $20 order paid with a Domino's card bought at 12% off, through a portal paying 2%, on a card earning 3% dining: $20 of food for about $16.60 — before any menu deal. Apply a deal first and the same dinner lands near $12.</p>
+<p class="warn">Two real constraints to design around: gift-card resale sites occasionally sell a drained card, so the bot verifies a new card's balance before relying on it and keeps the purchase receipt for a claim; and buying a card is itself a real purchase, so it needs the same confirm tap as the food. Just-in-time Fluz buys are preferable to speculative stockpiling for anything you do not order monthly.</p>
+
+<h2>5. Telegram UX</h2>
+<h3>Presets</h3>
+<p>A preset stores the <em>craving</em>, not a fixed cart: "two medium pan pizzas, pepperoni and sausage, carryout." The engine re-solves it against today's deals every single time, which is the whole point — the same tap produces a different, cheaper cart next week when the deals rotate.</p>
+
+<div class="msg">/order</div>
+<div class="btns">
+  <span class="btn">🍕 Usual pan pizzas</span>
+  <span class="btn">🧀 Cheap + filling</span>
+  <span class="btn">🍗 Wings night</span>
+  <span class="btn">🔁 Repeat last order</span>
+  <span class="btn">💬 Just tell it</span>
+</div>
+
+<div class="msg">Solving… checked 14 deal combos, 3 promo codes, gift-card market.
+
+<b>2 Medium 2-Topping Pan Pizzas</b> — carryout, 7114 SE 15th St
+
+  Deal price (2-pan bundle)      $18.99
+  Tax                             $1.57
+  ─────────────────────────────────────
+  Total                          $20.56
+  Paid w/ gift card (−11%)      −$2.26
+  <b>True cost                     $18.30</b>
+
+Beat: Mix &amp; Match ($20.97, pan upcharge), 20%-off-order
+($21.48), APPLEPAY 35% ($22.10 — menu-priced only).
+Not redeeming your 40-pt reward: keeps you on track for the
+60-pt free medium pizza next order.
+Ready in 7–17 min.</div>
+<div class="btns">
+  <span class="btn">✅ Place order — $18.30</span>
+  <span class="btn">✏️ Change something</span>
+  <span class="btn">❌ Cancel</span>
+</div>
+
+<h3>Commands</h3>
+<table>
+  <tr><th>Command</th><th>Does</th></tr>
+  <tr><td><code>/order</code></td><td>Preset keyboard, then solve → confirm</td></tr>
+  <tr><td><code>/deals</code></td><td>Today's best play per restaurant, no ordering</td></tr>
+  <tr><td><code>/track</code></td><td>Live status, pushed automatically once an order is live</td></tr>
+  <tr><td><code>/wallet</code></td><td>Gift-card balances, blended discount, stale cards</td></tr>
+  <tr><td><code>/savings</code></td><td>Month-to-date: spent, saved, effective discount</td></tr>
+  <tr><td><code>/preset</code></td><td>Create or edit a craving preset</td></tr>
+  <tr><td><code>/health</code></td><td>Per-account login status and last successful session refresh</td></tr>
+</table>
+
+<h2>6. Session keepalive</h2>
+<p>Per your standing rule, every automated account logs in with "keep me signed in," and a scheduled job exercises each session on a cadence — sign out, sign back in, confirm the account page renders. A failure pings Telegram immediately, so a changed password surfaces on a quiet Tuesday instead of when you are hungry. Sessions live in the ego-browser profile; the bot treats "logged out" as a hard stop and asks rather than guessing.</p>
+
+<h2>7. Build order</h2>
+<div class="phase"><div class="n">1</div><div><strong>Domino's adapter + exact pricing.</strong> Store lookup, menu, <code>price_cart</code>, place. Verified against a real order placed by hand. Nothing else matters until pricing is trustworthy.</div></div>
+<div class="phase"><div class="n">2</div><div><strong>Deal solver, read-only.</strong> Prints the optimal play for a craving and the runners-up it beat. Run it alongside manual ordering for a week and check it against your own judgment.</div></div>
+<div class="phase"><div class="n">3</div><div><strong>Telegram skin.</strong> Presets, solve, confirm, place, track. This is the point where it starts saving you time as well as money.</div></div>
+<div class="phase"><div class="n">4</div><div><strong>Tender layer.</strong> Wallet table, CardBear rate oracle, Fluz just-in-time purchase, balance verification.</div></div>
+<div class="phase"><div class="n">5</div><div><strong>Promo-code tester + keepalive cron + /savings ledger.</strong></div></div>
+<div class="phase"><div class="n">6</div><div><strong>Second restaurant.</strong> The real test of the adapter contract. Pick whichever you order from second-most, and expect the browser-fallback path to be needed.</div></div>
+
+<h2>8. Decisions worth making before code</h2>
+<ul>
+  <li><strong>Where it runs.</strong> Always-on matters for tracking pushes and keepalive. The Mac is fine to start; a small always-on box is better by phase 3.</li>
+  <li><strong>Credential storage.</strong> Passwords belong in the macOS keychain or an age-encrypted file the bot reads at startup — not in a memory file and not in the repo.</li>
+  <li><strong>Payment on file vs gift card only.</strong> Gift-card-only is the safer default: the blast radius of a bug is one card's balance.</li>
+  <li><strong>Spend ceiling.</strong> A hard per-order and per-day cap in config, enforced before the confirm button renders.</li>
+  <li><strong>How aggressive on gift cards.</strong> Just-in-time only, or stockpile when a discount crosses a threshold.</li>
+</ul>
+
+<footer>
+  Drafted 11 Dec 2026. Live numbers in the example came from the signed-in Domino's account at store 7114 SE 15th Street; deal prices rotate weekly and are read fresh on every run by design.
+</footer>
+
+</div>
+</body>
+</html>
