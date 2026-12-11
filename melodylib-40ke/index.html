@@ -14,6 +14,7 @@ button{font:inherit;padding:11px 13px;border-radius:11px;border:1px solid var(--
 background:var(--card);color:var(--ink);min-height:46px}
 button.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
 button.sm{min-height:40px;padding:8px 10px;font-size:14px}
+button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
 .notes{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}
 .n{border:1px solid var(--line);border-radius:10px;padding:9px 2px;text-align:center;cursor:pointer}
@@ -34,7 +35,7 @@ background:var(--bg);color:var(--ink);padding:8px;margin-top:8px}
 .crumb{font-size:13px;color:var(--mute);word-break:break-all}
 </style></head><body><div class=wrap>
 <h1>Melody Library</h1>
-<p class=mute>815,730,721 melodies. None are stored &mdash; each is built from its address the moment you ask.</p>
+<p class=mute>815,730,721 melodies, none of them stored. Each one is played over real chords, because a note on its own tells you nothing.</p>
 
 <div class=card>
 <p class=small><b>Where you are</b></p>
@@ -43,6 +44,21 @@ background:var(--bg);color:var(--ink);padding:8px;margin-top:8px}
 <div class=row><button class=sm id=rnd>Random</button><button class=sm id=back>Back</button>
 <button class=sm id=star>Keep this</button></div>
 </div>
+
+<div class=card>
+<p class=small><b>What it sits on</b> &mdash; <span class=mute>a melody note means nothing on its own. The chord underneath is what makes it feel restful or tense.</span></p>
+<div class=row style="margin-bottom:8px">
+<button class="sm chord sel" data-p="0,4,5,3">1 5 6 4</button>
+<button class="sm chord" data-p="0,5,3,4">1 6 4 5</button>
+<button class="sm chord" data-p="0,3,4,0">1 4 5 1</button>
+<button class="sm chord" data-p="5,3,0,4">6 4 1 5</button>
+</div>
+<div class=row>
+<button class="sm rhy sel" data-r=even>Even</button>
+<button class="sm rhy" data-r=swing>Swung</button>
+<button class="sm rhy" data-r=mine>Your beatbox feel</button>
+<button class="sm" id=nochord>Chords: on</button>
+</div></div>
 
 <div class=card id=altcard>
 <p class=small><b>Change note <span id=pos>1</span></b> &mdash; <span class=mute id=althint>tap a note to hear that version</span></p>
@@ -83,26 +99,48 @@ function ok(m){
  return m.some((_,i)=>i<m.length-1&&Math.abs(m[i+1]-m[i])>=3);
 }
 /* sound */
+const PROGS={"0,4,5,3":[0,4,5,3],"0,5,3,4":[0,5,3,4],"0,3,4,0":[0,3,4,0],"5,3,0,4":[5,3,0,4]};
+let prog=[0,4,5,3], rhy='even', chordsOn=true;
+const TRIAD=d=>[d,(d+2)%7,(d+4)%7];
+const SCALE=[0,2,4,5,7,9,11];
+const hz=(semi)=>220*Math.pow(2,(semi+3)/12);
 function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC}
-function note(c,when,step,dur,out){
- const f=220*Math.pow(2,(MAJ[step]+3)/12);
- const o=c.createOscillator(),g=c.createGain(),o2=c.createOscillator();
- o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
- const g2=c.createGain();g2.gain.value=0.18;
- g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(0.32,when+0.015);
- g.gain.setValueAtTime(0.32,when+dur*0.6);g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
- o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);
- o.start(when);o.stop(when+dur+0.02);o2.start(when);o2.stop(when+dur+0.02);
-}
-function playMel(m,rate){stopAll();const c=ctx(),out=c.createGain();out.gain.value=0.8;out.connect(c.destination);
- const d=(rate||1)*0.42,t0=c.currentTime+0.06;
- m.forEach((s,i)=>note(c,t0+i*d,s,d*0.9,out));
- const marks=m.map((_,i)=>t0+i*d);
- timer=setInterval(()=>{const now=c.currentTime;let cur=-1;marks.forEach((w,i)=>{if(w<=now+0.02)cur=i});
+function voice(c,when,semi,dur,out,type,gain){
+ const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+ o.type=type||'sawtooth';o.frequency.value=hz(semi);
+ f.type='lowpass';f.frequency.setValueAtTime(2600,when);
+ f.frequency.exponentialRampToValueAtTime(900,when+dur);
+ g.gain.setValueAtTime(0.0001,when);
+ g.gain.exponentialRampToValueAtTime(gain||0.22,when+0.02);
+ g.gain.setValueAtTime(gain||0.22,when+dur*0.55);
+ g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+ o.connect(f);f.connect(g);g.connect(out);o.start(when);o.stop(when+dur+0.03)}
+function beats(n){
+ if(rhy==='swing'){const o=[];for(let i=0;i<n;i++)o.push(i%2? i-0.5+0.666 : i);return o}
+ if(rhy==='mine'){const p=[0,0.9,1.75,2.3,3.1,4.0,4.6,5.4];return p.slice(0,n)}
+ return Array.from({length:n},(_,i)=>i)}
+function playMel(m,rate){stopAll();const c=ctx();
+ const out=c.createGain();out.gain.value=0.85;out.connect(c.destination);
+ const bps=(rate||1)*0.40;                 // seconds per beat unit
+ const pos=beats(m.length), total=Math.max(...pos)+1;
+ const t0=c.currentTime+0.08, marks=[];
+ for(let rep=0;rep<2;rep++){
+  const base=t0+rep*(total*bps+0.25);
+  if(chordsOn) prog.forEach((deg,ci)=>{
+    const w=base+ci*(total/prog.length)*bps, d=(total/prog.length)*bps*0.95;
+    TRIAD(deg).forEach((t,k)=>voice(c,w,SCALE[t]+(k?0:0)+(t<deg?12:0),d,out,'triangle',0.085));
+    voice(c,w,SCALE[deg]-24,d,out,'sine',0.20);           // bass
+  });
+  m.forEach((s,i)=>{const w=base+pos[i]*bps;
+    voice(c,w,SCALE[s%7]+12*Math.floor(s/7)+12,bps*0.85,out,'sawtooth',0.20);
+    if(rep===0)marks.push({w,i})});
+ }
+ const end=t0+2*(total*bps+0.25);
+ timer=setInterval(()=>{const now=c.currentTime;let cur=-1;marks.forEach(mk=>{if(mk.w<=now+0.02)cur=mk.i});
   document.querySelectorAll('#notes .n').forEach((e,i)=>e.classList.toggle('on',i===cur));
-  if(now>t0+m.length*d+0.1){stopAll()}},40);
-}
+  if(now>end){stopAll()}},40)}
 function stopAll(){if(timer){clearInterval(timer);timer=null}
+ if(AC){try{AC.close()}catch(e){}AC=null}
  document.querySelectorAll('.n.on').forEach(e=>e.classList.remove('on'))}
 /* ui */
 function render(){
@@ -139,5 +177,13 @@ $('#slow').onclick=()=>playMel(mel,2);
 $('#clr').onclick=()=>{if(confirm('Clear kept melodies?')){kept=[];render()}};
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#ta').value);$('#cp').textContent='Copied'}
  catch(e){$('#ta').select()}setTimeout(()=>$('#cp').textContent='Copy them',1500)};
+document.querySelectorAll('.chord').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.chord').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+ prog=b.dataset.p.split(',').map(Number);playMel(mel,1)});
+document.querySelectorAll('.rhy').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.rhy').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+ rhy=b.dataset.r;playMel(mel,1)});
+$('#nochord').onclick=()=>{chordsOn=!chordsOn;
+ $('#nochord').textContent='Chords: '+(chordsOn?'on':'off');playMel(mel,1)};
 render();
 </script></body></html>
