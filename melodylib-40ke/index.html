@@ -1,0 +1,143 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Melody Library</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1c1a17;--mute:#6b6459;--line:#e3ddd2;--accent:#b4441f;--good:#047857}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161513;--card:#1f1e1b;--ink:#ece8e1;
+--mute:#9a9389;--line:#32302b;--accent:#e8743f;--good:#34d399}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:17px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;padding:0 14px 120px}
+.wrap{max-width:620px;margin:0 auto}h1{font-size:25px;margin:20px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.mute{color:var(--mute);font-size:14px}.small{font-size:13px}
+button{font:inherit;padding:11px 13px;border-radius:11px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);min-height:46px}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+button.sm{min-height:40px;padding:8px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.notes{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}
+.n{border:1px solid var(--line);border-radius:10px;padding:9px 2px;text-align:center;cursor:pointer}
+.n b{display:block;font-size:17px}.n i{display:block;font-size:11px;color:var(--mute);font-style:normal}
+.n.sel{background:var(--accent);border-color:var(--accent)}.n.sel b,.n.sel i{color:#fff}
+.n.on{outline:3px solid var(--good);outline-offset:1px}
+.alts{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:8px}
+.a{border:1px solid var(--line);border-radius:9px;padding:9px 2px;text-align:center;font-size:14px;cursor:pointer}
+.a.cur{background:var(--ink);color:var(--bg)}
+.a.bad{opacity:.35}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:9}
+.bar .wrap{display:flex;gap:8px}.bar button{flex:1}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);
+background:var(--bg);color:var(--ink)}
+textarea{width:100%;height:60px;font:12px monospace;border-radius:9px;border:1px solid var(--line);
+background:var(--bg);color:var(--ink);padding:8px;margin-top:8px}
+.crumb{font-size:13px;color:var(--mute);word-break:break-all}
+</style></head><body><div class=wrap>
+<h1>Melody Library</h1>
+<p class=mute>815,730,721 melodies. None are stored &mdash; each is built from its address the moment you ask.</p>
+
+<div class=card>
+<p class=small><b>Where you are</b></p>
+<div class=notes id=notes></div>
+<p class=mute small id=addr></p>
+<div class=row><button class=sm id=rnd>Random</button><button class=sm id=back>Back</button>
+<button class=sm id=star>Keep this</button></div>
+</div>
+
+<div class=card id=altcard>
+<p class=small><b>Change note <span id=pos>1</span></b> &mdash; <span class=mute id=althint>tap a note to hear that version</span></p>
+<div class=alts id=alts></div>
+<label class="mute small" style="display:block;margin-top:10px">
+<input type=checkbox id=filt style="width:auto;margin-right:6px">Dim the ones that break the basic rules</label>
+</div>
+
+<div class=card>
+<p class=small><b>Kept melodies</b></p>
+<p class=mute small id=kept>None yet.</p>
+<div class=row><button class=sm id=cp>Copy them</button><button class=sm id=clr>Clear</button></div>
+<textarea id=ta readonly></textarea>
+</div>
+</div>
+<div class=bar><div class=wrap>
+<button class=pri id=play>Play</button><button id=slow>Play slow</button>
+</div></div>
+<script>
+const SPAN=13,N=8,KEY=0;           // 13 scale steps, 8 notes
+const DEG=['1','2','3','4','5','6','7','8','9','10','11','12','13'];
+const MAJ=[0,2,4,5,7,9,11,12,14,16,17,19,21];   // scale steps -> semitones
+const NM=['C','D','E','F','G','A','B','C','D','E','F','G','A'];
+const SK='babel.v1';
+let mel=[0,2,4,2,0,4,2,0], pos=0, hist=[], kept=load(), AC=null, timer=null;
+function load(){try{return JSON.parse(localStorage.getItem(SK))||[]}catch(e){return []}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(kept))}catch(e){}}
+const $=s=>document.querySelector(s);
+function addr(m){let a=0n;for(const d of m)a=a*BigInt(SPAN)+BigInt(d);return a}
+function fromAddr(a){const o=[];for(let i=0;i<N;i++){o.push(Number(a%BigInt(SPAN)));a/=BigInt(SPAN)}return o.reverse()}
+/* the pruning rules */
+const stable=new Set([0,2,4,7,9,11]);
+function ok(m){
+ if(!stable.has(m[m.length-1]%12)&&!stable.has(m[m.length-1]))return false;
+ for(let i=0;i<m.length-1;i++) if(Math.abs(m[i+1]-m[i])>5) return false;
+ if(new Set(m).size<3) return false;
+ for(let i=0;i<m.length-2;i++) if(m[i]===m[i+1]&&m[i+1]===m[i+2]) return false;
+ return m.some((_,i)=>i<m.length-1&&Math.abs(m[i+1]-m[i])>=3);
+}
+/* sound */
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC}
+function note(c,when,step,dur,out){
+ const f=220*Math.pow(2,(MAJ[step]+3)/12);
+ const o=c.createOscillator(),g=c.createGain(),o2=c.createOscillator();
+ o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
+ const g2=c.createGain();g2.gain.value=0.18;
+ g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(0.32,when+0.015);
+ g.gain.setValueAtTime(0.32,when+dur*0.6);g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+ o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);
+ o.start(when);o.stop(when+dur+0.02);o2.start(when);o2.stop(when+dur+0.02);
+}
+function playMel(m,rate){stopAll();const c=ctx(),out=c.createGain();out.gain.value=0.8;out.connect(c.destination);
+ const d=(rate||1)*0.42,t0=c.currentTime+0.06;
+ m.forEach((s,i)=>note(c,t0+i*d,s,d*0.9,out));
+ const marks=m.map((_,i)=>t0+i*d);
+ timer=setInterval(()=>{const now=c.currentTime;let cur=-1;marks.forEach((w,i)=>{if(w<=now+0.02)cur=i});
+  document.querySelectorAll('#notes .n').forEach((e,i)=>e.classList.toggle('on',i===cur));
+  if(now>t0+m.length*d+0.1){stopAll()}},40);
+}
+function stopAll(){if(timer){clearInterval(timer);timer=null}
+ document.querySelectorAll('.n.on').forEach(e=>e.classList.remove('on'))}
+/* ui */
+function render(){
+ const nd=$('#notes');nd.innerHTML='';
+ mel.forEach((s,i)=>{const d=document.createElement('div');
+  d.className='n'+(i===pos?' sel':'');
+  d.innerHTML=`<b>${DEG[s]}</b><i>${NM[s]}</i>`;
+  d.onclick=()=>{pos=i;render()};nd.appendChild(d)});
+ $('#addr').textContent='address '+addr(mel).toLocaleString()+(ok(mel)?'':'  (breaks a basic rule)');
+ $('#pos').textContent=pos+1;
+ const al=$('#alts');al.innerHTML='';
+ const dim=$('#filt').checked;
+ for(let v=0;v<SPAN;v++){
+  const m=[...mel];m[v===mel[pos]?pos:pos]=v;
+  const d=document.createElement('div');
+  d.className='a'+(v===mel[pos]?' cur':'')+(dim&&!ok(m)?' bad':'');
+  d.innerHTML=`<b>${DEG[v]}</b><br><span class=mute style="font-size:11px">${NM[v]}</span>`;
+  d.onclick=()=>{playMel(m,1);};
+  d.ondblclick=()=>{go(m)};
+  // long press to move there (phone friendly)
+  let t0;d.ontouchstart=()=>{t0=setTimeout(()=>go(m),500)};
+  d.ontouchend=()=>clearTimeout(t0);
+  al.appendChild(d)}
+ $('#kept').textContent=kept.length?kept.map(k=>k.join('-')).join('   |   '):'None yet.';
+ $('#ta').value=JSON.stringify(kept.map(k=>({degrees:k,address:addr(k).toString()})));
+ save()}
+function go(m){hist.push([...mel]);mel=m;render();playMel(mel,1)}
+$('#rnd').onclick=()=>{let m;do{m=Array.from({length:N},()=>Math.floor(Math.random()*SPAN))}while(!ok(m));go(m)};
+$('#back').onclick=()=>{if(hist.length){mel=hist.pop();render();playMel(mel,1)}};
+$('#star').onclick=()=>{if(!kept.some(k=>k.join()===mel.join())){kept.push([...mel]);render()}};
+$('#filt').onchange=render;
+$('#play').onclick=()=>playMel(mel,1);
+$('#slow').onclick=()=>playMel(mel,2);
+$('#clr').onclick=()=>{if(confirm('Clear kept melodies?')){kept=[];render()}};
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#ta').value);$('#cp').textContent='Copied'}
+ catch(e){$('#ta').select()}setTimeout(()=>$('#cp').textContent='Copy them',1500)};
+render();
+</script></body></html>
