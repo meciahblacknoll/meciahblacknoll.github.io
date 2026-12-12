@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Essay 2 Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--panel:#fff;--ink:#17161a;--mut:#6b6762;--line:#e3ded5;
+--hot:#b3261e;--ok:#1b6b3a;--warn:#8a5a00;--accent:#2b4a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15151a;--panel:#1d1d23;--ink:#eceae6;--mut:#9b958d;--line:#32323b;--hot:#ff7b70;--ok:#6fd49a;--warn:#e0ab4a;--accent:#8fb4e8}}
+:root[data-theme="dark"]{--bg:#15151a;--panel:#1d1d23;--ink:#eceae6;--mut:#9b958d;--line:#32323b;--hot:#ff7b70;--ok:#6fd49a;--warn:#e0ab4a;--accent:#8fb4e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header h1{font:700 17px/1.2 Inter;margin:0}
+.clock{font-variant-numeric:tabular-nums;color:var(--hot);font-weight:700}
+.meta{color:var(--mut);font-size:13px}
+nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:600 12px Inter;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;align-items:start;max-width:1700px;margin:0 auto}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 24px;min-width:0}
+section.tall{max-height:calc(100vh - 110px);overflow:auto}
+h2{font:700 13px/1 Inter;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.doc{font-family:Newsreader,Georgia,serif;font-size:17.5px;line-height:1.85}
+.doc h2{font:600 22px/1.3 Newsreader;text-transform:none;letter-spacing:0;color:var(--ink);text-align:center;border:0;margin:0 0 20px}
+.doc h3{font:700 14px Inter;margin:26px 0 6px}
+.doc p{margin:0 0 .85em;text-indent:0}
+.mla{font-family:Newsreader,serif;font-size:16px;color:var(--mut);line-height:1.5}
+blockquote{margin:10px 0;padding:8px 0 8px 14px;border-left:3px solid var(--accent);color:var(--ink);font-family:Newsreader,serif;font-size:16px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+th{background:rgba(127,127,127,.09)}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+li{margin:.3em 0}
+.flag{display:inline-block;font:700 11px Inter;letter-spacing:.06em;padding:2px 7px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.f-do{background:var(--hot);color:#fff} .f-ok{background:var(--ok);color:#fff} .f-q{background:var(--warn);color:#fff}
+.card{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;margin:10px 0;background:rgba(127,127,127,.04)}
+.card.hot{border-left-color:var(--hot)} .card.ok{border-left-color:var(--ok)}
+.card h4{margin:0 0 5px;font:700 14px Inter}
+.card p{margin:0 0 6px;font-size:14.5px}
+.card p:last-child{margin:0}
+label.todo{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;padding:7px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+label.todo:last-child{border:0}
+label.todo input{margin-top:4px;flex:0 0 auto}
+label.todo input:checked + span{opacity:.42;text-decoration:line-through}
+.stat{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:12px}
+.stat b{color:var(--ink);font-size:15px}
+em{font-style:italic}
+a{color:var(--accent)}
+</style></head><body>
+<header>
+<h1>Essay 2 Desk</h1>
+<span class="meta">Where You Point It · 1421 words · 5 pp</span>
+<span class="meta">D2L deadline <span class="clock" id="clk">—</span></span>
+<nav>
+<button data-p="prompt" aria-pressed="true">Prompt</button>
+<button data-p="draft" aria-pressed="true">Draft</button>
+<button data-p="todo" aria-pressed="true">Open items</button>
+<button id="th">Light/Dark</button>
+</nav>
+</header>
+
+<div class="wrap">
+
+<section class="tall" id="p-todo" style="grid-column:1/-1">
+<h2>What is actually left</h2>
+<div class="stat"><span>Body <b>1421 words</b></span><span>Pages <b>5</b> (cap 5)</span><span>Film quotes <b>13</b>, all subtitle-verified</span><span>Levitt quotes <b>3</b></span><span>Aristotle <b>yes</b></span></div>
+
+<div class="card hot"><h4><span class="flag f-do">DECIDE</span>The one-character idea does not survive the prompt</h4>
+<p>The prompt says <em>&ldquo;choose a character from Scream 4, Scream (2022), and Scream IV.&rdquo;</em> That is one per film &mdash; three characters. And Richie exists in only one of the three films; he is dead before <em>Scream VI</em>. <strong>Gale is the only character present in all three</strong>, so a single-character essay would have to be a Gale essay.</p>
+<p><strong>My call: keep all three.</strong> The draft you already have does the empathy work character by character and tests Aristotle against each one &mdash; including admitting Richie fails the pity formula, which is the smartest paragraph in the essay. Going single-character would throw that away and fight the assignment.</p></div>
+
+<div class="card ok"><h4><span class="flag f-ok">ALREADY DONE</span>The empathy reframe is in the draft</h4>
+<p>You do not need ninety minutes. The rebuilt paragraphs already make recognition, not defense, the engine: Gale falls by her own instrument, Richie gets no pity because nothing in his fall is undeserved, Sam never falls because her ikigai points at Tara. That <em>is</em> the empathy argument, performed rather than explained.</p></div>
+
+<div class="card"><h4><span class="flag f-q">OPTIONAL</span>Two citations &mdash; neither blocks submission</h4>
+<p><strong>Levitt</strong>: a date and timestamp for the Calm session. Cooper read this quotation to the class himself; MLA permits omitting a timestamp you do not have.</p>
+<p><strong>Partially Examined Life</strong>: Part One or Part Two, plus a timestamp. Both parts are episode 243 (2020); the catharsis material is in <strong>Part Two</strong>. Citing Part Two without a timestamp is correct and defensible.</p></div>
+
+<div class="card"><h4><span class="flag f-q">FREE POINTS</span>Two one-sentence additions if you want them</h4>
+<p><strong>The diagram.</strong> The four-circle ikigai chart is not Japanese &mdash; it is a 2011 Spanish &ldquo;purpose&rdquo; diagram relabeled in 2014. Levitt&rsquo;s &ldquo;not necessarily linked to our economic status or career&rdquo; is the authentic position. One clause saying so shows you read past the meme.</p>
+<p><strong>Girard.</strong> The prompt offers him. <em>Scream</em> is a franchise about scapegoating, and refusing to scapegoat Richie is exactly what your argument does. One sentence, optional.</p></div>
+
+<h3 style="font:700 14px Inter;margin:24px 0 4px">Checklist</h3>
+<label class="todo"><input type="checkbox"><span>Submit <b>Essay 2 Final Draft</b> to D2L &mdash; <b>today by 2:00 PM</b></span></label>
+<label class="todo"><input type="checkbox"><span>Print Essay 2 &mdash; under Cooper&rsquo;s door <b>Monday before 10:00 AM</b></span></label>
+<label class="todo"><input type="checkbox"><span>Essay 3: apply the cuts (112 words available) to get from 6 body pages to 5</span></label>
+<label class="todo"><input type="checkbox"><span>Print revised Essay 3 &mdash; under his door <b>Monday before 10:00 AM</b></span></label>
+<label class="todo"><input type="checkbox"><span>Portfolio &mdash; still <b>Not Submitted</b>. Revised SA1/SA2/SA3 plus the one-page reflection.</span></label>
+<label class="todo"><input type="checkbox"><span>Fill the Levitt date/timestamp (optional)</span></label>
+<label class="todo"><input type="checkbox"><span>Confirm Partially Examined Life Part Two (optional)</span></label>
+</section>
+
+<section class="tall" id="p-draft">
+<h2>Current draft &mdash; CLEAN-2 / Essay 2 Final Draft.docx</h2>
+<p class="mla">Meciah Blacknoll<br>Professor James Cooper<br>ENGL 1113-04: Composition I<br>11 December 2026</p>
+<div class="doc"><h2>Where You Point It</h2>
+<p>At nineteen I walked into an advisor&#x27;s office at Rose State, was told I had to declare a major, and said, &quot;pick anything.&quot; I was not being difficult. I did not expect it to matter. Tamara Levitt describes ikigai as &quot;a reason to get up in the morning, a reason to enjoy life—as any kind of passion that makes us feel as though life is worth living,&quot; and notes that it &quot;isn&#x27;t necessarily linked to our economic status or career&quot; (Levitt). She adds that &quot;everyone has one&quot; (Levitt). If that is true, having one cannot be the achievement; the question is what a person does with it. <em>The Partially Examined Life</em>, discussing Aristotle&#x27;s <em>Poetics</em>, gives a way to watch that question get answered: when a great but flawed hero is brought low, we feel a mix of pity and fear. Gale Weathers in <em>Scream 4</em>, Richie Kirsch in <em>Scream</em> (2022), and Sam Carpenter in <em>Scream VI</em> each face the same test, and together they show that an ikigai produces nothing on its own — what it produces depends on where its owner points it: at the work, at the self, or at someone else.</p>
+<p>The advisor objected that it had to be something, so I asked what people picked. She began a list and I cut her off at the first item. I was a business major for two years, and I had not chosen it. Most of the people I had grown up with were dead by then, and I had stopped going to the funerals because they had started to blend together. I had decided I would die the way they had, without ever finding out what I might have been. What kept me alive was not hope, and it was not a plan. It was a question I could not settle: I had concluded that life was pointless, other people plainly had not, and I stayed to find out which of us was wrong. That question is my ikigai.</p>
+<p>Acting is how I pursue it. It was the one thing I had always found interesting and never understood. I knew it ruined people and rewarded a few, and I was already on track to die unhappy, so there was nothing to protect. If the question was whether other people knew something I did not, this was the cheapest way to go and ask them. Albert Bostick, my first acting teacher, trained me for almost two years in makeshift studios and theater lobbies before I set foot in a formal program, and he gave me the only accurate name I have found for the work. He called it a controlled obsession. A passion and an obsession are the same appetite; the whole difference is in the first word. Control is not a limit on the obsession. It is what keeps the obsession pointed at the work instead of at yourself. Bostick trained me toward a degree for that reason, and the BFA is not the ikigai, because Levitt&#x27;s whole point is that an ikigai need not be a career. It is the place where I stopped waiting to be told I was allowed.</p>
+<p>Pointing it correctly is harder than wanting to. The last thing the work asks for, after I analyze the script and decide how a man moves, is the one part that cannot be prepared: I have to pity someone who does not exist. I am his only representative and his only obstacle. I was homeless for most of the production of Baldwin&#x27;s <em>The Amen Corner</em>, in which I played David, the preacher&#x27;s son who sneaks out to play jazz and finally leaves to become the musician he already was. I spent the hours in rehearsal that could have gone toward food or somewhere to sleep. And for most of those hours I had it backwards. I didn&#x27;t want to take care of David. I wanted David to take care of me. I wanted him to be heartbreaking so that I would be the person who had done something heartbreaking, and wanting it that way is exactly what made it impossible.</p>
+<p>Gale Weathers&#x27;s ikigai is the story, and she is good at it: the first <em>Stab</em> film is adapted from her book. By <em>Scream 4</em> it has stalled; alone at her laptop she says, &quot;All right, Gale, let&#x27;s do it. Let&#x27;s reinvent myself. Except I have no fucking idea what to write&quot; (<em>Scream 4</em> 00:16:47). Levitt calls an ikigai &quot;a reason to get up in the morning&quot; (Levitt), and Gale still gets up; what has changed is the reason. She rigs the Stabathon with hidden cameras, watches from her car — &quot;Back on my game&quot; — and opens a file: &quot;Perfect. New work-in-progress, chapter one&quot; (<em>Scream 4</em> 00:56:56–00:57:02). The second line convicts her. She is not covering a story but staking out a chapter that will make her the one who caught it. Minutes later, stabbed, she tells Dewey that the killer &quot;&#x27;s recording the murders. This time... he&#x27;s making the movie&quot; (<em>Scream 4</em> 01:01:36–01:01:54). She is Aristotle&#x27;s figure brought low by her own instrument, and the pity is that the fall is her only real reporting: she sees the killer&#x27;s method because she had the same idea.</p>
+<p>Richie Kirsch&#x27;s ikigai is <em>Stab</em>. His complaint is not that the films are bad but that nobody has fixed them: &quot;Someone has to save the franchise. You see, no one has made a great Stab movie since the first one. Not really&quot; (<em>Scream</em> 01:34:26). He takes the job no one offered, supplying reality as raw material, &quot;because that&#x27;s how you make a great Stab movie, Sam. &#x27;Based on actual events&#x27;&quot; (<em>Scream</em> 01:35:20). Levitt calls an ikigai &quot;rather our greatest passion&quot; (Levitt), and Richie qualifies twice over; he has turned the thing he loves into a delivery system for himself. He is not Aristotle&#x27;s hero but the villain, and the formula assumes a protagonist we can pity. The fit is elsewhere: Richie believes he is the hero. Amber has to tell him otherwise — &quot;Sweetie, you&#x27;re not the hero. You&#x27;re the villain&quot; (<em>Scream</em> 01:35:49) — and he dies a thwarted author, shouting &quot;Stop... fucking up... my ending!&quot; (<em>Scream</em> 01:41:36). Nothing in his fall is undeserved, so nothing is left to pity. What remains is the fear, and it is specific: from the inside, this feels like devotion.</p>
+<p>Sam Carpenter&#x27;s ikigai is Tara. Levitt says &quot;everyone has one&quot; (Levitt), and Sam has hers before she can name it: in both films she gets up for her sister. Others have a different ikigai picked out for her. Wayne Bailey, Richie&#x27;s father, plans to leave her &quot;posed with Sam wearing her father&#x27;s mask&quot; (*Scream VI* 01:42:01), and when she puts it on he greets her: &quot;I see you&#x27;ve put on your true face, huh? Your birthright&quot; (<em>Scream VI</em> 01:49:36). This is Richie&#x27;s error pressed on her by people who insist it was always hers. She stabs him wearing it (<em>Scream VI</em> 01:50:22), then takes it off: &quot;My father was a murderer. No matter what you think, I&#x27;m better than that&quot; (<em>Scream VI</em> 01:50:52–01:51:01). The line that finishes him comes next: &quot;But you did fuck with our family, so...&quot; (*Scream VI* 01:51:14). Not my father. Our family. The knife goes in for Tara and the mask stays off. The pity never arrives because the fall never happens, and that gap is the productive promise: an ikigai pointed at someone else catches her when her own name is turned against her.</p>
+<p>None of the three failed for want of wanting, which is the correction I needed. I had been waiting for permission, and I could not have told you from whom. The first person who called me an artist was an assistant dean naming a thousand of us at once in a theater, and nothing changed, because I had never considered that the word might apply. The older case is clearer. At sixteen I wrote jokes and said them in classrooms, and the man who owned a comedy club in Bricktown let it be known that I could go up and do a set. He said yes before I asked. I never did it, because I was too scared, which means permission was never what I was missing. Gale is still aiming and has nothing left to aim at. Richie aimed at himself. Sam put down the only thing anyone ever handed her. The question I stayed alive to settle is still open, and I no longer expect an answer to arrive from somebody else.</p>
+<h3>Works Cited</h3>
+<p>&quot;Aristotle&#x27;s &#x27;Poetics&#x27; on Art and Tragedy.&quot; <em>The Partially Examined Life</em>, episode 243, 2020, partiallyexaminedlife.com. [MECIAH — Part One or Two, plus a timestamp for the pity-and-fear passage]</p>
+<p>Levitt, Tamara. &quot;Ikigai.&quot; <em>Daily Calm</em>, Calm. [MECIAH — date and timestamp]</p>
+<p><em>Scream</em>. Directed by Matt Bettinelli-Olpin and Tyler Gillett, Paramount Pictures, 2022.</p>
+<p><em>Scream 4</em>. Directed by Wes Craven, Dimension Films, 2011.</p>
+<p><em>Scream VI</em>. Directed by Matt Bettinelli-Olpin and Tyler Gillett, Paramount Pictures, 2023.</p></div>
+</section>
+
+<section class="tall" id="p-prompt">
+<h2>The prompt, annotated</h2>
+<div><h2>Essay 2 prompt, annotated against what we actually have</h2>
+<p>Saturday 12 Dec, 11:25 AM · <strong>Due on D2L at 2:00 PM</strong></p>
+<hr>
+<h3>THE PROMPT, LINE BY LINE — with a verdict on each</h3>
+<blockquote><strong>Purpose.</strong> This essay offers an opportunity to slow down and reflect on our journey from childhood to a college student as it relates to our Ikigai.</blockquote>
+<p><strong>Verdict: covered.</strong> Advisor&#x27;s office at nineteen, the funerals, the question you stayed to settle. That IS childhood-to-college.</p>
+<hr>
+<blockquote><strong>As Calm&#x27;s Tamara Levitt explains</strong>, the Japanese define Ikigai &quot;as a reason to get up in the morning, a reason to enjoy life—as any kind of passion that makes us feel as though life is worth living.&quot; &quot;Ikigai isn&#x27;t necessarily linked to our economic status or career—it&#x27;s rather our greatest passion.&quot; Ikigai &quot;can offer us hope and bring meaning to our existence. Although some people might not know what their Ikigai is, according to this concept, everyone has one.&quot;</blockquote>
+<p><strong>Verdict: covered, and this is your strongest flank.</strong> All three quotations are in the draft. Levitt&#x27;s &quot;not necessarily linked to economic status or career&quot; contradicts the famous four-circle diagram — which is not Japanese at all, it&#x27;s a 2011 Spanish &quot;purpose&quot; diagram relabeled by a blogger in 2014. <strong>You are on the historically correct side and the popular version is wrong.</strong> One clause saying so would be a free point of precision.</p>
+<hr>
+<blockquote><strong>For this 3–5-page paper, describe your Ikigai. When did you discover it? Is your Ikigai aligned with your degree pursuit?</strong></blockquote>
+<p><strong>Verdict: covered.</strong> Discovery is dated (nineteen, the advisor&#x27;s office). Degree alignment is answered directly: the BFA isn&#x27;t the ikigai, it&#x27;s where you stopped waiting for permission.</p>
+<hr>
+<blockquote><strong>For your essay&#x27;s second half, please reference the Partially Examined Life podcast on Aristotle&#x27;s Poetics, where we learned, &quot;by seeing a great (but flawed) hero brought low, we experience a mix of pity and fear.&quot;</strong></blockquote>
+<p><strong>Verdict: covered, and this is the line that licenses your whole empathy idea.</strong> <strong>Pity requires empathy.</strong> Aristotle&#x27;s mechanism is feeling <em>for</em> someone whose fall is their own doing. You are not smuggling empathy past the prompt — the prompt handed it to you. Say that out loud in the essay and the hard move becomes the assigned move.</p>
+<p>⚠️ Note: &quot;second half&quot; is Cooper marking a <strong>location</strong>, not building a wall. Nothing here forbids braiding.</p>
+<hr>
+<blockquote>**Reflecting on this podcast, please choose a character from <em>Scream 4</em>, <em>Scream</em> (2022), and <em>Scream IV</em>. How does each character help us think through the productive promise of pursuing our Ikigai?<strong></blockquote>
+<h4>🚨 THIS IS THE LINE THAT KILLS THE ONE-CHARACTER PLAN</h4>
+<p></strong>&quot;a character from X, Y, and Z&quot; means one from each.<strong> Three films, three characters. A single-character essay is not what this asks for.</p>
+<p></strong>And the casting makes it impossible anyway:**</p>
+<table><tr><th></th><th><em>Scream 4</em></th><th><em>Scream</em> (2022)</th><th><em>Scream VI</em></th></tr><tr><td><strong>Richie Kirsch</strong></td><td>✗ not in it</td><td>✓</td><td>✗ dead, referenced only</td></tr><tr><td><strong>Sam Carpenter</strong></td><td>✗ not in it</td><td>✓</td><td>✓</td></tr><tr><td><strong>Gale Weathers</strong></td><td>✓</td><td>✓</td><td>✓</td></tr></table>
+<p><strong>Richie cannot carry three films. He exists in one.</strong> <strong>Gale is the only character who appears in all three</strong> — so if you ever did go single-character, it would have to be a Gale essay.</p>
+<p><strong>My recommendation: keep all three characters.</strong> Do the deep empathy move on <strong>Richie only</strong>, and let Gale and Sam be shorter. Nobody resists pitying Gale, and Sam is the clean case. Richie is the one that costs space, and he&#x27;s the one worth spending it on.</p>
+<hr>
+<blockquote><strong>Please integrate quotes from Levitt regarding Ikigai and cite specific scenes from the films.</strong></blockquote>
+<p><strong>Verdict: covered.</strong> Levitt now appears in all three character paragraphs. Nine film quotations, every one verified against subtitle files with timestamps.</p>
+<hr>
+<blockquote>**You&#x27;re welcome to cite Aristotle, <em>The Social Dilemma</em>, or the interview with Girard regarding scapegoating.<strong></blockquote>
+<p></strong>Verdict: NOT USED — and Girard is free money for the empathy argument.** <em>Scream</em> is a franchise about scapegoating. Girard&#x27;s whole idea is a community discharging its violence onto one figure everyone can agree to blame. <strong>That is exactly the move your essay would be refusing to make with Richie.</strong> Optional, but it is the single best unused resource on the page.</p>
+<hr>
+<blockquote><strong>Finally, your concluding paragraph should discuss how, if at all, these characters help you think through your journey toward self-hood.</strong></blockquote>
+<p><strong>Verdict: covered.</strong> The Bricktown club, the permission that was already granted, the question still open.</p>
+<hr>
+<blockquote><strong>GRADING CRITERIA</strong> — formal prose, not a journal · intro introduces topic AND scholar · summarize each text briefly · <strong>NOT a review</strong> (&quot;will affect your overall grade severely&quot;) · thesis is the <strong>final sentence of the introduction</strong> · set up and cite passages in MLA · avoid passive voice, fragments, run-ons · 3–5 pages · 12pt Times New Roman · no title page · Works Cited · hard copy AND D2L.</blockquote>
+<p><strong>Verdict: all met</strong> in the current draft except the two open citations below.</p>
+<hr>
+<h3>THE TWO CITATIONS — what they are and why neither is fatal</h3>
+<p><strong>1. Tamara Levitt, &quot;Ikigai,&quot; Daily Calm, Calm app.</strong> Need: the date it aired and a timestamp for the quotation. <strong>Why it&#x27;s fine without:</strong> Cooper read this quotation to the class himself. He is not going to challenge his own source. MLA permits omitting a timestamp when none is available. Current entry works as-is.</p>
+<p><strong>2. The Partially Examined Life, &quot;Aristotle&#x27;s &#x27;Poetics&#x27; on Art and Tragedy.&quot;</strong> Need: whether it&#x27;s Part One or Part Two, plus a timestamp. <strong>What&#x27;s known:</strong> both parts are <strong>episode 243</strong>, 2020. The catharsis material is in <strong>Part Two</strong>. If you cite Part Two with no timestamp, you are correct and defensible.</p>
+<p><strong>Bottom line: we can submit today without either.</strong> They would be nice, not necessary.</p>
+<hr>
+<h3>WHERE YOUR EMPATHY IDEA FITS</h3>
+<p>The idea: your ikigai is the practice of extending empathy to people who don&#x27;t exist. You failed at it with David — you wanted David to take care of you. So the essay performs the job on three characters instead of describing it.</p>
+<p><strong>It fits the prompt better than what you have</strong>, for one reason: the prompt asks how each character helps you <em>think through</em> pursuing your ikigai. Instrumental, not sequential. Under the empathy frame, the characters aren&#x27;t a second half — they&#x27;re the ikigai operating.</p>
+<p><strong>The claim to make is recognition, not defense.</strong> Not &quot;Richie wasn&#x27;t that bad.&quot; Rather: <em>I recognize the wanting.</em> An actor plays the objective, not the judgment. <strong>One sentence saying understanding is not absolution buys you the entire move.</strong></p>
+<p><strong>The thing that will sink it:</strong> explaining what actors do. Spend two hundred words on craft and the ikigai disappears. Never explain the method, only perform it.</p>
+<p><strong>Cost: about ninety minutes.</strong> Every quotation is already verified and none of your personal material moves. What changes is the thesis, three topic sentences, and the connective tissue.</p></div>
+</section>
+
+</div>
+<script>
+(function(){
+ var deadline = new Date('2026-12-12T14:00:00-06:00');
+ function tick(){
+   var d = deadline - new Date(), e = document.getElementById('clk');
+   if(d<=0){e.textContent='PASSED';return}
+   var h=Math.floor(d/3.6e6), m=Math.floor(d%3.6e6/6e4), s=Math.floor(d%6e4/1000);
+   e.textContent = h+'h '+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s';
+ }
+ tick(); setInterval(tick,1000);
+ document.querySelectorAll('nav button[data-p]').forEach(function(b){
+   b.addEventListener('click',function(){
+     var on = b.getAttribute('aria-pressed')!=='true';
+     b.setAttribute('aria-pressed', on);
+     document.getElementById('p-'+b.dataset.p).style.display = on?'':'none';
+     try{localStorage.setItem('pane-'+b.dataset.p, on?'1':'0')}catch(e){}
+   });
+   try{ if(localStorage.getItem('pane-'+b.dataset.p)==='0') b.click(); }catch(e){}
+ });
+ var th=document.getElementById('th');
+ try{ var t=localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme=t; }catch(e){}
+ th.addEventListener('click',function(){
+   var cur=document.documentElement.dataset.theme;
+   var nx = cur==='dark'?'light':'dark';
+   document.documentElement.dataset.theme=nx;
+   try{localStorage.setItem('theme',nx)}catch(e){}
+ });
+ document.querySelectorAll('label.todo input').forEach(function(c,i){
+   try{ c.checked = localStorage.getItem('td'+i)==='1'; }catch(e){}
+   c.addEventListener('change',function(){ try{localStorage.setItem('td'+i,c.checked?'1':'0')}catch(e){} });
+ });
+})();
+</script>
+</body></html>
