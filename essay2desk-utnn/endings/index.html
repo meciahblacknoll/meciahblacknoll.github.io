@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Endings</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--panel:#fff;--ink:#17161a;--mut:#6f6a64;--line:#e3ded5;--hl:#ffe9a8;--hlb:#c79a12;--acc:#2b4a7a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14141a;--panel:#1e1e25;--ink:#ecebe7;--mut:#9a948c;--line:#33333d;--hl:#3c3417;--hlb:#e0ab4a;--acc:#8fb4e8}}
+:root[data-theme=dark]{--bg:#14141a;--panel:#1e1e25;--ink:#ecebe7;--mut:#9a948c;--line:#33333d;--hl:#3c3417;--hlb:#e0ab4a;--acc:#8fb4e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;padding-bottom:132px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px 14px;box-shadow:0 -6px 24px rgba(0,0,0,.09)}
+.inner{max-width:820px;margin:0 auto}
+.seek{position:relative;height:26px;cursor:pointer;touch-action:none}
+.track{position:absolute;top:11px;left:0;right:0;height:5px;border-radius:3px;background:var(--line)}
+.fill{position:absolute;top:11px;left:0;height:5px;border-radius:3px;background:var(--acc);width:0}
+.knob{position:absolute;top:6px;left:0;width:15px;height:15px;border-radius:50%;background:var(--acc);margin-left:-7px}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:4px}
+button{font:600 13px Inter;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+#pp{width:54px;height:54px;border-radius:50%;font-size:19px;background:var(--ink);color:var(--bg);border-color:var(--ink);flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.time{font:600 13px/1 Inter;font-variant-numeric:tabular-nums;color:var(--mut);min-width:94px}
+.spacer{flex:1}
+main{max-width:820px;margin:0 auto;padding:26px 18px 10px}
+h1.t{font:600 27px/1.25 Newsreader,serif;text-align:center;margin:0 0 26px}
+p{font:400 19px/1.95 Newsreader,Georgia,serif;margin:0 0 1.1em}
+.s{cursor:pointer;border-radius:3px;padding:1px 0;transition:background .12s}
+.s:hover{background:rgba(127,127,127,.14)}
+.s.on{background:var(--hl);box-shadow:inset 0 -2px 0 var(--hlb)}
+.hint{max-width:820px;margin:0 auto;padding:0 18px 20px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+kbd{font:600 11px Inter;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:var(--panel)}
+.opt{display:block;margin:18px 0 2px;font:700 14px Inter;letter-spacing:.03em;color:var(--acc)}
+</style></head><body>
+
+<main>
+<h1 class="t">Three endings</h1><p><span class="s" data-t="1.463"><b class="opt">Option A.</b></span> <span class="s" data-t="2.868">What the essay has now. Permission.</span> </p><p><span class="s" data-t="6.476">None of the three failed for want of wanting, which is the correction I needed.</span> <span class="s" data-t="11.642">I had been waiting for permission, and I could not have told you from whom.</span> <span class="s" data-t="16.216">The first person who called me an artist was an assistant dean naming a thousand of us at once in a theater, and nothing changed, because I had never considered that the word might apply.</span> <span class="s" data-t="26.63">The older case is clearer.</span> <span class="s" data-t="28.79">At sixteen I wrote jokes and said them in classrooms, and the man who owned a comedy club in Bricktown let it be known that I could go up and do a set.</span> <span class="s" data-t="38.24">He said yes before I asked, and I did not go.</span> <span class="s" data-t="42.06">Permission was never what I was missing.</span> <span class="s" data-t="45.032">The question I stayed alive to settle is still open.</span> <span class="s" data-t="48.968">What has changed is that I no longer walk into the room and say, pick anything.</span> </p><p><span class="s" data-t="55.211"><b class="opt">Option B. Empathy only. What they taught me.</b></span> </p><p><span class="s" data-t="60.12">The three of them taught me the thing the work has been asking of me all along.</span> <span class="s" data-t="65.077">Gale taught me that an aim can move without its owner noticing.</span> <span class="s" data-t="69.175">Richie taught me that what I felt in that rehearsal room has a worse version, and that from the inside the worse version feels identical.</span> <span class="s" data-t="76.931">Sam taught me that an ikigai pointed at someone else will hold even when your own name is being used against you.</span> <span class="s" data-t="84.176">I had to pity three people who do not exist in order to learn it, which is exactly what I failed to do for David.</span> <span class="s" data-t="91.594">That is my ikigai, and it is not a feeling I have.</span> <span class="s" data-t="95.507">It is a thing I practice badly and keep practicing.</span> </p><p><span class="s" data-t="99.846"><b class="opt">Option C.</b></span> <span class="s" data-t="101.309">Empathy, then the room. My recommendation.</span> </p><p><span class="s" data-t="105.683">Saying any of this required pitying three people who do not exist, which is the work itself and the only skill I have been building since Bostick.</span> <span class="s" data-t="114.681">Gale taught me that an aim can move without its owner noticing.</span> <span class="s" data-t="118.779">Richie taught me that what I felt in that rehearsal room has a worse version, and that from the inside the worse version feels identical.</span> <span class="s" data-t="126.523">Sam taught me that an ikigai pointed at someone else will hold when your own name is turned against you.</span> <span class="s" data-t="133.118">None of them failed for want of wanting, and neither did I.</span> <span class="s" data-t="137.193">At sixteen I wrote jokes and said them in classrooms, and the man who owned a comedy club in Bricktown let it be known that I could go up and do a set.</span> <span class="s" data-t="146.713">He said yes before I asked, and I did not go.</span> <span class="s" data-t="150.544">The question I stayed alive to settle is still open.</span> <span class="s" data-t="154.573">What has changed is that I no longer walk into the room and say, pick anything.</span> </p>
+</main>
+<div class="hint"><kbd>space</kbd> play/pause · <kbd>&larr;</kbd><kbd>&rarr;</kbd> 10s · <kbd>J</kbd><kbd>L</kbd> previous / next sentence · <kbd>&uarr;</kbd><kbd>&darr;</kbd> speed · click any sentence to jump there. Your place is remembered.</div>
+
+<div class="bar"><div class="inner">
+ <div class="seek" id="seek"><div class="track"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
+ <div class="ctl">
+  <button id="pp" aria-label="Play">&#9654;</button>
+  <span class="time" id="time">0:00 / 2:40</span>
+  <button id="b10">&minus;10s</button><button id="f10">+10s</button>
+  <button id="prev">&#8676; sent</button><button id="next">sent &#8677;</button>
+  <span class="spacer"></span>
+  <button id="spd">1.0&times;</button><button id="th">&#9681;</button>
+ </div>
+</div></div>
+
+<audio id="a" src="endings.mp3" preload="metadata"></audio>
+<script>
+(function(){
+ var a=document.getElementById('a'), spans=[].slice.call(document.querySelectorAll('.s'));
+ var starts=spans.map(function(s){return parseFloat(s.dataset.t)});
+ var TOTAL=160.84;
+ var pp=document.getElementById('pp'), fill=document.getElementById('fill'),
+     knob=document.getElementById('knob'), time=document.getElementById('time'),
+     seek=document.getElementById('seek'), spd=document.getElementById('spd');
+ var cur=-1, rates=[0.8,1,1.15,1.3,1.5,1.75,2], ri=1;
+
+ function fmt(t){t=Math.max(0,t|0);return (t/60|0)+':'+String(t%60).padStart(2,'0')}
+ function idxAt(t){var lo=0,hi=starts.length-1,r=0;
+   while(lo<=hi){var m=(lo+hi)>>1; if(starts[m]<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+ function paint(){
+   var t=a.currentTime, pct=TOTAL?Math.min(100,t/TOTAL*100):0;
+   fill.style.width=pct+'%'; knob.style.left=pct+'%';
+   time.textContent=fmt(t)+' / '+fmt(TOTAL);
+   var i=idxAt(t);
+   if(i!==cur){
+     if(spans[cur]) spans[cur].classList.remove('on');
+     cur=i; var s=spans[cur];
+     if(s){ s.classList.add('on');
+       var r=s.getBoundingClientRect();
+       if(r.top<90||r.bottom>window.innerHeight-160)
+         s.scrollIntoView({block:'center',behavior:'smooth'});
+     }
+   }
+   try{localStorage.setItem('endpos',t)}catch(e){}
+ }
+ a.addEventListener('timeupdate',paint);
+ a.addEventListener('loadedmetadata',function(){ if(a.duration&&isFinite(a.duration)) TOTAL=a.duration; paint(); });
+
+ function setPP(){ pp.innerHTML = a.paused?'&#9654;':'&#10074;&#10074;'; pp.setAttribute('aria-label',a.paused?'Play':'Pause'); }
+ pp.onclick=function(){ a.paused?a.play():a.pause(); };
+ a.addEventListener('play',setPP); a.addEventListener('pause',setPP); setPP();
+
+ function go(t){ a.currentTime=Math.max(0,Math.min((TOTAL||1)-0.05,t)); paint(); }
+ document.getElementById('b10').onclick=function(){go(a.currentTime-10)};
+ document.getElementById('f10').onclick=function(){go(a.currentTime+10)};
+ document.getElementById('prev').onclick=function(){
+   var i=idxAt(a.currentTime); if(a.currentTime-starts[i]<1.2&&i>0)i--; go(starts[i]); };
+ document.getElementById('next').onclick=function(){
+   var i=idxAt(a.currentTime); if(i<starts.length-1)go(starts[i+1]); };
+ spans.forEach(function(s){ s.onclick=function(){ go(parseFloat(s.dataset.t)); if(a.paused)a.play(); }; });
+
+ function drag(ev){
+   var r=seek.getBoundingClientRect();
+   var x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+   go(Math.max(0,Math.min(1,x/r.width))*(TOTAL||0));
+ }
+ var down=false;
+ seek.addEventListener('mousedown',function(e){down=true;drag(e)});
+ window.addEventListener('mousemove',function(e){if(down)drag(e)});
+ window.addEventListener('mouseup',function(){down=false});
+ seek.addEventListener('touchstart',function(e){drag(e);e.preventDefault()},{passive:false});
+ seek.addEventListener('touchmove',function(e){drag(e);e.preventDefault()},{passive:false});
+
+ function setRate(n){ ri=Math.max(0,Math.min(rates.length-1,n)); a.playbackRate=rates[ri];
+   spd.textContent=rates[ri].toFixed(2).replace(/0$/,'').replace(/\.$/,'')+'\u00d7';
+   try{localStorage.setItem('endrate',ri)}catch(e){} }
+ spd.onclick=function(){ setRate((ri+1)%rates.length) };
+
+ document.getElementById('th').onclick=function(){
+   var n=document.documentElement.dataset.theme==='dark'?'light':'dark';
+   document.documentElement.dataset.theme=n;
+   try{localStorage.setItem('theme',n)}catch(e){} };
+ try{var th=localStorage.getItem('theme'); if(th)document.documentElement.dataset.theme=th}catch(e){}
+
+ document.addEventListener('keydown',function(e){
+   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+   var k=e.key;
+   if(k===' '){e.preventDefault();pp.onclick()}
+   else if(k==='ArrowLeft'){e.preventDefault();go(a.currentTime-10)}
+   else if(k==='ArrowRight'){e.preventDefault();go(a.currentTime+10)}
+   else if(k==='j'||k==='J'){e.preventDefault();document.getElementById('prev').onclick()}
+   else if(k==='l'||k==='L'){e.preventDefault();document.getElementById('next').onclick()}
+   else if(k==='ArrowUp'){e.preventDefault();setRate(ri+1)}
+   else if(k==='ArrowDown'){e.preventDefault();setRate(ri-1)}
+ });
+
+ try{
+   var r=localStorage.getItem('endrate'); setRate(r===null?1:parseInt(r,10));
+   var p=parseFloat(localStorage.getItem('endpos')); if(p>1) a.currentTime=p;
+ }catch(e){ setRate(1); }
+ paint();
+})();
+</script>
+</body></html>
