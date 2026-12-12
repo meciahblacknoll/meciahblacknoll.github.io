@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automation Audit</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--tx:#e6e9ef;--dim:#98a1b3;
+--good:#4ade80;--bad:#f87171;--warn:#fbbf24;--neu:#60a5fa;}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f7f8fa;--card:#fff;--line:#e3e6ec;--tx:#14171f;--dim:#5c6578;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:0 16px 80px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:1.7rem;margin:32px 0 6px}
+.sub{color:var(--dim);margin:0 0 28px}
+h2{font-size:1.15rem;margin:38px 0 4px;display:flex;align-items:center;gap:9px}
+.lede{color:var(--dim);margin:0 0 16px;font-size:.93rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px 17px;margin:10px 0}
+.card h3{margin:0 0 7px;font-size:1rem}
+.card p{margin:5px 0;font-size:.9rem}
+.lbl{color:var(--dim);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+.tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;font-weight:600;vertical-align:middle}
+.t-good{background:rgba(74,222,128,.15);color:var(--good)}
+.t-bad{background:rgba(248,113,113,.15);color:var(--bad)}
+.t-warn{background:rgba(251,191,36,.15);color:var(--warn)}
+.t-neu{background:rgba(96,165,250,.15);color:var(--neu)}
+.smart{border-left:2px solid var(--neu);padding-left:11px;margin-top:9px;font-size:.9rem}
+.smart b{color:var(--neu)}
+.big{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:11px;padding:16px 18px;margin:22px 0}
+ol,ul{padding-left:20px}li{margin:6px 0;font-size:.93rem}
+</style></head><body><div class="wrap">
+
+<h1>Automation audit</h1>
+<p class="sub">49 projects, read 12 December 2026, scored against the escort rule:
+<em>do everything automatable, bring him to the blocking step with the page already open.</em></p>
+
+<div class="big">
+<p style="margin-top:0"><b>The headline.</b> Nearly every money automation you own stops one step before the money.
+That isn't caution, it's the exact failure the escort rule exists to fix — and it means
+the build cost was paid and the benefit never collected.</p>
+<p style="margin-bottom:0">The second finding is the opposite: <b>four of these would get worse under the rule.</b>
+Batch jobs with no decision in them don't want a human anywhere near them.</p>
+</div>
+
+<h2><span class="tag t-good">BIG WIN</span> Stops right before the money</h2>
+<p class="lede">Built, working, and structurally incapable of finishing. The escort rule is worth the most here.</p>
+
+<div class="card"><h3>alignedincentives-mcp</h3>
+<p><span class="lbl">Now</span> Ranks 121 live gift-card deals by profit rate. Its own notes say <em>"money-moving actions deliberately omitted."</em></p>
+<p><span class="lbl">Stops at</span> Reserve and submit. You do every one by hand, or don't.</p>
+<div class="smart"><b>Smarter:</b> it already knows the best deal. It should reserve the top N automatically,
+then hand you one confirm per deal, back to back. Reserving is reversible — that's an
+autonomous-level action wearing a confirm-level costume.</div></div>
+
+<div class="card"><h3>kai-mail</h3>
+<p><span class="lbl">Now</span> Multi-account Gmail, watcher, deal engine. Dry-run by default.</p>
+<p><span class="lbl">Stops at</span> Acting on what it finds.</p>
+<div class="smart"><b>Smarter:</b> dry-run-forever is a decision nobody made. Split it: archive/label
+autonomously, anything spending money becomes a Telegram confirm. The deal engine finding a
+deal you never see is worth zero.</div></div>
+
+<div class="card"><h3>book-arbitrage-scanner · FlipMine · buying-groups-alert</h3>
+<p><span class="lbl">Now</span> Scan ISBNs and buying-group deals for spreads. 19 stop-markers in buying-groups alone.</p>
+<p><span class="lbl">Stops at</span> Buying. Also at the max-quantity probe you still do by hand.</p>
+<div class="smart"><b>Smarter:</b> these are a queue, not a report. Nightly scan, best spreads to
+Telegram at breakfast, one tap each. Your own note says the manual probe-then-cooloff workflow
+was never automated — that's a gate, not a blocker.</div></div>
+
+<h2><span class="tag t-bad">WORSE</span> Don't put a human in these</h2>
+<p class="lede">You asked where the rule hurts. Here. These have no decision content — a gate would only add latency and a thing to forget.</p>
+
+<div class="card"><h3>plex-ingest · recorder-pipeline · bja-capture · kai-night</h3>
+<p><span class="lbl">Now</span> Batch capture, transcode, ingest, overnight jobs. Run unattended by design.</p>
+<div class="smart"><b>Keep autonomous.</b> The right instrumentation is a trace and a single
+summary afterwards — "ingested 40, two failed" — not a gate. Escort these and you'd convert
+working automation into a chore.</div></div>
+
+<h2><span class="tag t-neu">ALREADY ESCORTED</span> Formalise and parallelise</h2>
+
+<div class="card"><h3>d2l-quiz · d2l-tracker · d2l-academic-sync · ocu-email</h3>
+<p><span class="lbl">Now</span> Drive D2L, draft quiz answers without submitting, pull schedules.</p>
+<p><span class="lbl">Reality</span> You are already present for all of it — just unstructured.</p>
+<div class="smart"><b>Smarter:</b> the win isn't gates, it's <b>parallelism</b>. Six classes checked
+at once, then you walked through only the items needing a decision. Same shape as the
+credit-card-bill runner. Likely the single biggest time saver on this list.</div></div>
+
+<h2><span class="tag t-warn">FINE AS IS</span> Read-only, no gate needed</h2>
+<div class="card"><h3>marketplace-scout · facebook-marketplace-mcp · zillapi · cronometer-mcp (reads) · blackjack-sim · music-map</h3>
+<p>Pure lookups and models. Nothing to confirm. Adding ceremony here is pure cost.</p>
+<div class="smart"><b>One exception:</b> cronometer-mcp <em>writes</em> your diary. That's
+irreversible-ish and currently ungated. Worth a confirm on deletes only.</div></div>
+
+<h2><span class="tag t-warn">STALE</span> 28 projects last touched 2026-05-22</h2>
+<p class="lede">A single bulk date across more than half the list — an import, not 28 real projects.
+They're noise in every search you and I do.</p>
+<div class="card"><div class="smart"><b>Smarter:</b> archive them to <code>~/Projects/_archive/</code>.
+Costs nothing, and every future survey gets faster and more honest.</div></div>
+
+<h2>What I'd actually do, in order</h2>
+<ol>
+<li><b>AlignedIncentives reserve-and-submit.</b> Highest value, clearest gate, real money, already 90% built.</li>
+<li><b>Parallel D2L runner.</b> Biggest recurring time cost, and you're already in the loop.</li>
+<li><b>kai-mail out of dry-run.</b> Split autonomous vs confirm; stop sitting on a deal engine you never see.</li>
+<li><b>Archive the 28 stale projects.</b> One afternoon, permanent clarity.</li>
+<li><b>Credit-card-bill runner.</b> Your own example, and the cleanest demo of parallel-then-escort.</li>
+</ol>
+
+<div class="big">
+<p style="margin-top:0"><b>One contradiction to settle.</b> A saved rule says
+<em>"No proactive pings — the app doesn't surface them anyway; wait for him to ask."</em>
+That was true. It isn't now — voice and Telegram both work. Left in place it will quietly
+suppress the entire escort model, because an agent that won't ping can't escort.</p>
+<p style="margin-bottom:0">That rule should be retired today.</p>
+</div>
+
+<p class="sub" style="margin-top:30px">Audit by Kai · 12 Dec 2026 · sources: project READMEs, memory notes, stop-marker scan</p>
+</div></body></html>
