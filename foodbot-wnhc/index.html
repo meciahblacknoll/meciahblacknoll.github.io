@@ -145,6 +145,25 @@ track(order_id)             -> Status</pre>
 <p><strong>Stacking example.</strong> A $20 order paid with a Domino's card bought at 12% off, through a portal paying 2%, on a card earning 3% dining: $20 of food for about $16.60 — before any menu deal. Apply a deal first and the same dinner lands near $12.</p>
 <p class="warn">Two real constraints to design around: gift-card resale sites occasionally sell a drained card, so the bot verifies a new card's balance before relying on it and keeps the purchase receipt for a claim; and buying a card is itself a real purchase, so it needs the same confirm tap as the food. Just-in-time Fluz buys are preferable to speculative stockpiling for anything you do not order monthly.</p>
 
+<h2>4b. The payment optimizer (phase 7)</h2>
+<p>Everything above decides <em>what to buy</em>. A second, harder decision sits underneath it: <em>how to pay</em>. It deserves its own agent, because the answer is a split, not a pick.</p>
+<p>The live example: a $39.78 order, with Domino's cards at 18% off. One $50 card at $41 covers it and banks $10.22. Or a $25 card at $20.50 covers part and the remainder goes through Fluz instant cashback. Or the whole thing rides a credit card that happens to be mid-signup-bonus this quarter. Those three are within a couple of dollars of each other, and which one wins depends on facts no rule list contains.</p>
+<h3>What it has to know</h3>
+<div class="card">
+  <span class="chip">card roster + rotating categories</span><span class="chip">category caps and how close they are</span>
+  <span class="chip">progress toward each signup bonus</span><span class="chip">statement close dates</span>
+  <span class="chip">live reseller rates per brand</span><span class="chip">Fluz instant cashback</span>
+  <span class="chip">portal rates</span><span class="chip">existing gift-card balances</span>
+  <span class="chip">merchant rewards + challenge state</span>
+</div>
+<h3>Why it is an optimizer, not a rule list</h3>
+<p>The search space is tender <em>splits</em>: (denomination × source × credit card), possibly more than one at once. Each candidate gets scored on true cost, and two terms are easy to forget and decide most close calls:</p>
+<ul>
+  <li><strong>Banked-balance drag.</strong> A $10.22 leftover is only worth $10.22 if it actually gets spent. Discount it by how often he orders that brand.</li>
+  <li><strong>Breakage and counterparty risk.</strong> A deeper discount from a thinner reseller is worth less than its headline, and a card that arrives dead after dinner is worth nothing at all.</li>
+</ul>
+<p>Same two disciplines as the deal engine: price it rather than reason about it, and never charge without an explicit tap. It should also name the runner-up and the margin, because a two-dollar edge is not worth a worse guarantee.</p>
+
 <h2>5. Telegram UX</h2>
 <h3>Presets</h3>
 <p>A preset stores the <em>craving</em>, not a fixed cart: "two medium pan pizzas, pepperoni and sausage, carryout." The engine re-solves it against today's deals every single time, which is the whole point — the same tap produces a different, cheaper cart next week when the deals rotate.</p>
@@ -203,6 +222,8 @@ Ready in 7–17 min.</div>
 <div class="phase"><div class="n">4</div><div><strong>Tender layer.</strong> Wallet table, CardBear rate oracle, Fluz just-in-time purchase, balance verification.</div></div>
 <div class="phase"><div class="n">5</div><div><strong>Promo-code tester + keepalive cron + /savings ledger.</strong></div></div>
 <div class="phase"><div class="n">6</div><div><strong>Second restaurant.</strong> The real test of the adapter contract. Pick whichever you order from second-most, and expect the browser-fallback path to be needed.</div></div>
+
+<div class="phase"><div class="n">7</div><div><strong>Payment optimizer.</strong> Card roster, bonus tracking and tender splits — section 4b. The last and largest chunk of savings.</div></div>
 
 <h2>8. Decisions worth making before code</h2>
 <ul>
