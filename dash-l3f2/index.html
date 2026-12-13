@@ -1,212 +1,325 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Assisted Work</title>
+<title>Today's Board</title>
+<meta name="description" content="Money, deadlines, and the next physical act, each with how it was established.">
 <style>
 :root{
-  --bg:#f4f5f7;--card:#ffffff;--line:#dfe3ea;--tx:#15181f;--dim:#5f6878;--link:#1d5fd1;
-  --red:#b42318;--red-bg:#fdecea;--red-line:#e2574a;
-  --amber:#8a5a00;--amber-bg:#fff4d6;--amber-line:#e0a72b;
-  --green:#1e7a3c;--green-bg:#e4f5e9;--green-line:#4cae6b;
-  --grey:#5f6878;--grey-bg:#eef0f3;--grey-line:#b7bec9;
+  --bg:#f3f2ee;--card:#ffffff;--line:#e2e0d9;--ink:#17181c;--dim:#6b6f78;--faint:#f6f5f1;--link:#2457c5;
+  --red:#b9321f;--red-bg:#fbeae7;--amber:#9a6a12;--amber-bg:#fbf1dc;--green:#2a7a4b;--green-bg:#e6f4ea;--grey:#6b6f78;--grey-bg:#ececea;
+  --seen:#17181c;--seen-fg:#ffffff;--stripe:repeating-linear-gradient(135deg,transparent 0 4px,rgba(185,50,31,.14) 4px 8px);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1115;--card:#171a20;--line:#272c36;--tx:#e9ecf2;--dim:#98a2b3;--link:#7fb0ff;
-  --red:#ff8a80;--red-bg:#2a1614;--red-line:#d9534a;
-  --amber:#ffd27a;--amber-bg:#2a2210;--amber-line:#c9962a;
-  --green:#8ee0a4;--green-bg:#122619;--green-line:#3f9d5d;
-  --grey:#98a2b3;--grey-bg:#1b1f27;--grey-line:#3a4150;
+  --bg:#0f1012;--card:#17191d;--line:#2a2d33;--ink:#e8e8e4;--dim:#9a9ea8;--faint:#1d2025;--link:#8ab4ff;
+  --red:#ff8d7e;--red-bg:#2b1714;--amber:#f0c060;--amber-bg:#2a2311;--green:#8fdba5;--green-bg:#12271a;--grey:#9a9ea8;--grey-bg:#20232a;
+  --seen:#e8e8e4;--seen-fg:#0f1012;--stripe:repeating-linear-gradient(135deg,transparent 0 4px,rgba(255,141,126,.16) 4px 8px);
 }}
 :root[data-theme="dark"]{
-  --bg:#0f1115;--card:#171a20;--line:#272c36;--tx:#e9ecf2;--dim:#98a2b3;--link:#7fb0ff;
-  --red:#ff8a80;--red-bg:#2a1614;--red-line:#d9534a;
-  --amber:#ffd27a;--amber-bg:#2a2210;--amber-line:#c9962a;
-  --green:#8ee0a4;--green-bg:#122619;--green-line:#3f9d5d;
-  --grey:#98a2b3;--grey-bg:#1b1f27;--grey-line:#3a4150;
+  --bg:#0f1012;--card:#17191d;--line:#2a2d33;--ink:#e8e8e4;--dim:#9a9ea8;--faint:#1d2025;--link:#8ab4ff;
+  --red:#ff8d7e;--red-bg:#2b1714;--amber:#f0c060;--amber-bg:#2a2311;--green:#8fdba5;--green-bg:#12271a;--grey:#9a9ea8;--grey-bg:#20232a;
+  --seen:#e8e8e4;--seen-fg:#0f1012;--stripe:repeating-linear-gradient(135deg,transparent 0 4px,rgba(255,141,126,.16) 4px 8px);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;padding:0 16px 60px}
-.w{max-width:720px;margin:0 auto}
-h1{font-size:1.35rem;margin:22px 0 0;letter-spacing:-.01em}
-.sub{color:var(--dim);font-size:.85rem;margin:2px 0 16px}
-h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:28px 0 8px;display:flex;align-items:center;gap:8px}
-h2 .n{background:var(--grey-bg);border-radius:99px;padding:0 8px;font-size:.75rem;color:var(--tx)}
-a{color:var(--link)}
-.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{border-radius:12px;padding:10px 12px;border:1px solid var(--line);background:var(--card)}
-.stat .k{font-size:1.6rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.stat .l{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
-.stat.red .k,.stat.red .l{color:var(--red)} .stat.amber .k,.stat.amber .l{color:var(--amber)} .stat.green .k,.stat.green .l{color:var(--green)}
-.stat .s{font-size:.78rem;color:var(--dim);margin-top:2px}
-.card{background:var(--card);border:1px solid var(--line);border-left-width:5px;border-radius:12px;padding:12px 14px;margin:8px 0}
-.card.red{border-left-color:var(--red-line)} .card.amber{border-left-color:var(--amber-line)} .card.green{border-left-color:var(--green-line)} .card.grey{border-left-color:var(--grey-line)}
-.card.big{padding:16px;border-width:1px 1px 1px 6px}
-.card.big .title{font-size:1.15rem}
-.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
-.why{font-size:.8rem;color:var(--dim);flex:1;min-width:0}
-.amt{font-weight:700;font-variant-numeric:tabular-nums}
-.title{font-weight:600;line-height:1.3}
-.act{margin-top:6px;font-size:.92rem}
-.act.dim,.dim{color:var(--dim)}
-.go{display:inline-block;margin-top:6px;font-size:.85rem;word-break:break-all}
-.meta{font-size:.74rem;color:var(--dim);margin-top:6px}
-.tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid}
-.tag.red{color:var(--red);background:var(--red-bg);border-color:var(--red-line)}
-.tag.amber{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-line)}
-.tag.green{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
-.tag.grey{color:var(--grey);background:var(--grey-bg);border-color:var(--grey-line)}
-.row{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;padding:0 16px 40px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1360px;margin:0 auto}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:18px 0 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top h1{font-size:1.05rem;margin:0;letter-spacing:-.01em;font-weight:650}
+.top .date{color:var(--dim);font-size:.85rem;margin-top:2px}
+.bigclock{font:600 2.1rem/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em}
+.age{font-size:.8rem;color:var(--dim)}
+.age.warn{color:var(--amber);font-weight:600}.age.alarm{color:var(--red);font-weight:700}
+.meter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.78rem;color:var(--dim)}
+.meter .chip{cursor:default}
+.totals{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--dim);padding:10px 0 0}
+.totals b{color:var(--ink);font-size:1.05rem;font-weight:650}
+.totals .expired b{color:var(--red)}
+.board{display:grid;grid-template-columns:1fr;gap:16px;padding-top:14px}
+@media (min-width:760px){.board{grid-template-columns:1fr 1fr}.colA{grid-column:1/-1}}
+@media (min-width:1120px){.board{grid-template-columns:5fr 4fr 4fr}.colA{grid-column:auto}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:759px){
+  .top{padding:12px 0 8px;align-items:center}
+  .top>div:first-child{flex:1}
+  .bigclock{font-size:1.45rem;order:2}
+  .meter{order:3;flex-basis:100%;font-size:.72rem}
+  .meter>span:first-child{display:none}
+  .totals{gap:4px 14px;font-size:.8rem;padding-top:8px}
+  .totals b{font-size:.95rem}
+  .card.big{padding:14px}
+  .card.big h3{font-size:1.15rem}
+}
+h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:0 0 8px;display:flex;align-items:center;gap:8px;font-weight:650}
+h2 .n{background:var(--grey-bg);color:var(--ink);border-radius:99px;padding:0 7px;font-size:.7rem;font-weight:600}
+h2 .hint{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:.75rem}
+.card{background:var(--card);border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:12px 14px;margin:0 0 8px}
+.card.red{border-left-color:var(--red)}.card.amber{border-left-color:var(--amber)}.card.green{border-left-color:var(--green)}.card.grey{border-left-color:var(--grey)}
+.card.big{padding:16px 18px}.card.big h3{font-size:1.25rem}
+.card header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.card h3{margin:0;font-size:1rem;font-weight:650;line-height:1.3;letter-spacing:-.005em}
+.card.small{padding:0}
+.card.small summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;flex-wrap:wrap}
+.card.small summary::-webkit-details-marker{display:none}
+.card.small .st{font-weight:600;font-size:.92rem;flex:1;min-width:140px}
+.card.small summary .mins{margin-left:0;font-size:.76rem}
+.card.small summary .amt{margin-left:0;font-size:.92rem}
+.card.small .body{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.card.small .body .worth{margin-top:8px}
+.why{font-size:.78rem;color:var(--dim);flex:1;min-width:0}
+.amt{font-weight:650;margin-left:auto;font-size:1rem}
+.amt.expired{color:var(--red);text-decoration:line-through;text-decoration-thickness:1.5px}
+.worth{color:var(--dim);font-size:.85rem;margin-top:2px}
+.act{margin-top:8px;font-size:.95rem}
+.links{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.82rem}
+.go{font-weight:600}
+.tell{color:var(--dim)}.tell b{color:var(--ink);font-weight:600;background:var(--faint);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.mins{color:var(--dim);margin-left:auto}
+.ev{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--dim)}
+.ev.one{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+.evrow{display:flex;gap:6px;align-items:baseline}
+.evrow span:last-child{min-width:0}
+.chip{display:inline-block;white-space:nowrap;font-size:.66rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:5px;border:1px solid transparent;line-height:1.5;vertical-align:middle}
+.chip.seen{background:var(--seen);color:var(--seen-fg)}
+.chip.inferred{border-color:var(--ink);color:var(--ink)}
+.chip.you-said,.chip.kai-said{border-style:dashed;border-color:var(--dim);color:var(--dim)}
+.chip.expired{background:var(--stripe);border-color:var(--red);color:var(--red)}
+.chip.unknown,.chip.none{background:var(--stripe);border-color:var(--red);color:var(--red);border-style:dotted}
+.tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.tag.red{color:var(--red);background:var(--red-bg)}.tag.amber{color:var(--amber);background:var(--amber-bg)}.tag.green{color:var(--green);background:var(--green-bg)}.tag.grey{color:var(--grey);background:var(--grey-bg)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
-.row .t{flex:1;min-width:200px}
-.row .d{font-size:.8rem;color:var(--dim);display:block}
-.row .amt{margin-left:auto}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pill{display:inline-flex;gap:6px;align-items:center;border:1px solid;border-radius:10px;padding:6px 10px;font-size:.82rem;background:var(--card)}
-.pill.red{border-color:var(--red-line)} .pill.amber{border-color:var(--amber-line)} .pill.green{border-color:var(--green-line)} .pill.grey{border-color:var(--grey-line)}
-.pill b{font-weight:600}
-.pill .why{flex-basis:100%;font-size:.75rem}
-details{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;margin:8px 0}
-summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:.92rem;list-style:none;display:flex;gap:8px;align-items:center}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";margin-left:auto;color:var(--dim)}
-details[open] summary::after{content:"\2013"}
-details .inner{padding:0 0 10px}
-.legend{font-size:.8rem;color:var(--dim);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
-.legend .tag{margin-right:4px}
-.problems{font-size:.8rem;color:var(--dim)}
-.problems li{margin:4px 0}
-.empty{color:var(--dim);font-size:.9rem;padding:8px 0}
-</style></head><body><div class="w">
+.row .t{flex:1;min-width:0;font-size:.9rem}
+.row .d{display:block;font-size:.76rem;color:var(--dim);margin-top:1px}
+.row .d em{font-style:normal;color:var(--amber)}
+.row .r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.row .amt{font-size:.9rem}
+.row.m{align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:0;flex-shrink:0}
+.dot.red{background:var(--red)}.dot.amber{background:var(--amber)}.dot.green{background:var(--green)}.dot.grey{background:var(--grey)}
+.clock{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.clock:last-child{border-bottom:0}
+.clock.soft{opacity:.78}
+.cl{flex:1;min-width:0}
+.cname{font-weight:600;font-size:.92rem;line-height:1.3}
+.cmeta{font-size:.76rem;color:var(--dim);margin-top:1px}
+.cev{font-size:.76rem;color:var(--dim);margin-top:4px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.cd{text-align:right;flex-shrink:0;min-width:104px}
+.cd .num{display:block;font:600 1.15rem/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.01em}
+.cd .lbl{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-top:3px}
+.clock.red .num,.clock.red .lbl{color:var(--red)}.clock.amber .num{color:var(--amber)}
+.slot{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:12px 14px;color:var(--dim);font-size:.82rem}
+.slot h2{margin-bottom:6px}
+.slot .nc{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 7px;border-radius:5px;background:var(--stripe);border:1px dotted var(--red);color:var(--red)}
+.slot .list{margin:8px 0 0;padding:0;list-style:none;color:var(--ink)}
+.slot .list li{padding:3px 0;border-top:1px solid var(--line);display:flex;gap:8px;font-size:.8rem}
+.slot .list li span:first-child{color:var(--dim);flex-shrink:0}
+.empty{color:var(--dim);font-size:.88rem;padding:8px 0}
+details.foot{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px}
+details.foot summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:.85rem;list-style:none;display:flex;gap:8px;align-items:center}
+details.foot summary::-webkit-details-marker{display:none}
+details.foot summary::after{content:"+";margin-left:auto;color:var(--dim)}
+details.foot[open] summary::after{content:"\2013"}
+details.foot .inner{padding:0 0 10px;font-size:.82rem;color:var(--dim)}
+details.foot li{margin:4px 0}
+.legend{font-size:.78rem;color:var(--dim);margin-top:18px;border-top:1px solid var(--line);padding-top:10px;line-height:1.9}
+.legend .chip,.legend .tag{margin-right:2px}
+</style></head><body><div class="wrap">
 
-<h1>Assisted work</h1>
-<div class="sub">Sun, Dec 13, 9:56 AM &middot; colour is cost of delay, not status</div>
-
-<div class="strip">
-  <div class="stat red"><div class="k">4</div><div class="l">losing</div><div class="s">$99.61 decaying on you</div></div>
-  <div class="stat amber"><div class="k">9</div><div class="l">waiting</div><div class="s">held, deadline ahead</div></div>
-  <div class="stat green"><div class="k">2</div><div class="l">closed</div><div class="s">$22.47 moved, in flight</div></div>
+<div class="top">
+  <div>
+    <h1>Today's board</h1>
+    <div class="date" id="date">Sun, Dec 13, 10:54 AM</div>
+    <div class="age" id="age">built 10:54 AM</div>
+  </div>
+  <div class="meter">
+    <span>evidence on this page:</span>
+    <span class="chip seen">16 seen</span>
+    <span class="chip inferred">1 inferred</span>
+    <span class="chip you-said">3 you said</span>
+    <span class="chip kai-said">9 Kai said</span>
+    <span class="chip expired" id="m-expired">0 expired</span>
+    <span class="chip none">4 with no machine check</span>
+  </div>
+  <div class="bigclock" id="clock">--:--:--</div>
 </div>
 
-<h2>Do this now</h2>
-
-<div class="card red big">
-  <div class="top"><span class="tag red">losing</span><span class="why">verified money decaying while it waits on you</span><span class="amt">$66.61</span></div>
-  <div class="title">SELL 3 books in hand ($66.61 verified 12-13)</div>
-  <div class="act">BooksRun: Architecture $41.11 + Genetic Engineering $12.70, one shipment. CampusBear: Transport Phenomena $12.80. Origins is dead ($0.31) - set aside.</div>
+<div class="totals">
+  <span><b>7</b> things only you can do &middot; about <b>51 min</b></span>
+  <span>waiting on you, figure trusted: <b>$99.61</b></span>
   
-  <div class="meta">books</div>
+  <span>in flight: <b>$22.47</b></span>
+  <span>Kai's own queue: <b>17</b> engineering items, not shown</span>
 </div>
 
-<h2>Then <span class="n">6</span></h2>
-<div class="card red ">
-  <div class="top"><span class="tag red">losing</span><span class="why">verified money decaying while it waits on you</span><span class="amt">$33.00</span></div>
-  <div class="title">Live deal 9781319191740 — buy $14.11 / sell eCampus $47.50 (~$33 net)</div>
-  <div class="act">Verify US edition + no access code on the vendor page, confirm eCampus condition tier, then buy. Net ~$33. Risk: eCampus is the ONLY real buyer ($5.24 next).</div>
-  
-  <div class="meta">books</div>
-</div>
-<div class="card amber ">
-  <div class="top"><span class="tag amber">waiting</span><span class="why">in your queue 1d ago</span></div>
-  <div class="title">Grant 5 scopes + copy API credentials</div>
-  <div class="act">PIN 0121 &gt; Permissions &gt; LIST_OFFERS, LIST_PAYMENT, LIST_PURCHASES, PURCHASE_GIFTCARD, REVEAL_GIFTCARD &gt; Overview &gt; paste 3 values into ~/.config/kai/fluz.env</div>
-  <a class="go" href="https://fluz.app/for-developers/overview/45980bd0-1cdb-417d-968f-739dff170e11">fluz.app/for-developers/overview/45980bd0-1cdb-4</a>
-  <div class="meta">food-ordering</div>
-</div>
-<div class="card amber ">
-  <div class="top"><span class="tag amber">waiting</span><span class="why">in your queue 20h ago</span></div>
-  <div class="title">Retire the no-proactive-pings rule — it now blocks the escort model</div>
-  <div class="act">Confirm I should delete feedback_no_proactive_pings.md from memory. Voice and Telegram both work now.</div>
-  
-  <div class="meta">kai</div>
-</div>
-<div class="card amber ">
-  <div class="top"><span class="tag amber">waiting</span><span class="why">in your queue 19h ago</span></div>
-  <div class="title">Finish Google SSO login to buyinggroup.com</div>
-  <div class="act">Browser space 11, page p2: a Google account chooser is open. Click your account. The ego-browser handed control to you mid-flow, so I cannot. Then say continue and I will export the session.</div>
-  <a class="go" href="https://buyinggroup.com/login">buyinggroup.com/login</a>
-  <div class="meta">buying-groups</div>
-</div>
-<div class="card amber ">
-  <div class="top"><span class="tag amber">waiting</span><span class="why">in your queue 19h ago</span></div>
-  <div class="title">Credit Karma + Discover logins for credit_monitor (all scores read None)</div>
-  <div class="act">Run: node ~/Projects/kai-coop/runs/relogin.mjs — walks every stale login in one round</div>
-  
-  <div class="meta">churning</div>
-</div>
-<div class="card amber ">
-  <div class="top"><span class="tag amber">waiting</span><span class="why">in your queue 18h ago</span></div>
-  <div class="title">Monarch MFA seed -&gt; MONARCH_MFA_SECRET (unblocks all bank/statement data)</div>
-  <div class="act">Monarch &gt; Settings &gt; Security &gt; 2FA &gt; re-enrol and copy the base32 seed. See ~/Projects/finance-hq/MONARCH-SETUP.md</div>
-  <a class="go" href="https://app.monarchmoney.com/settings/security">app.monarchmoney.com/settings/security</a>
-  <div class="meta">finance-hq</div>
-</div>
-
-<h2>Promises being held <span class="n">3</span></h2>
-<div class="card grey" style="border-left-color:var(--line)">
-<div class="row">
-  <span class="t"><span class="tag amber">due soon</span> $20.47 lands in Wells Fargo Everyday Checking ...7964<span class="d">promised &quot;2 days (confirmation screen; the form said 2-7 business days)&quot; &middot; check: Check Wells Fargo for a $20.47 deposit, or Fluz &gt; Transactions for the withdrawal status</span></span>
-  <span class="amt">$20.47</span>
-  <span class="d" style="min-width:64px;text-align:right">2d left</span>
-</div><div class="row">
-  <span class="t"><span class="tag amber">waiting</span> BooksRun pays out for Architecture + Genetic Engineering<span class="d">promised &quot;days after they receive it&quot; &middot; check: BooksRun account, or the payout email</span></span>
-  <span class="amt">$53.81</span>
-  <span class="d" style="min-width:64px;text-align:right">12d left</span>
-</div><div class="row">
-  <span class="t"><span class="tag amber">waiting</span> Apple Card balance reaches $0 and the 120-day late clears<span class="d">promised &quot;next statement&quot; &middot; check: Credit Karma payment history, or Wallet &gt; Apple Card</span></span>
-  <span class="amt"></span>
-  <span class="d" style="min-width:64px;text-align:right">40d left</span>
-</div>
-</div>
-
-<h2>Money <span class="n">8</span></h2>
-<div class="card grey" style="border-left-color:var(--line)">
-<div class="row">
-  <span class="t"><span class="tag red">losing</span> 3 books in hand, best vendor per book<span class="d">verified 16h ago, decays; waiting on you &middot; BookScouter aggregate. Architecture $41.11 BooksRun; Transport $12.80 CampusBear; Genetic Eng $12.70 BooksRun; Origins $0.31 (dead). Quotes expire; one book already fell $46.95 to $0.30 between checks.</span></span>
-  <span class="amt">$66.61</span>
-</div><div class="row">
-  <span class="t"><span class="tag red">losing</span> Live book deal 9781319191740<span class="d">verified 16h ago, decays; waiting on you &middot; eCampus is the only real buyer (next is $5.24). If their quote moves, the deal is gone.</span></span>
-  <span class="amt">$33.00</span>
-</div><div class="row">
-  <span class="t"><span class="tag amber">open</span> Credit utilisation 53% to under 30%<span class="d">verified 1d ago &middot; 7 accounts report within 7 days. Pay before the report date, not the due date.</span></span>
-  <span class="amt">score, not cash</span>
-</div><div class="row">
-  <span class="t"><span class="tag amber">re-check</span> AlignedIncentives on $500 capital<span class="d">checked 1d ago, older than 1d; mine to re-verify before anyone acts &middot; 45 of 47 cards need receipts he must physically produce. Auth to the site is broken. A number, not a position.</span></span>
-  <span class="amt">~$288 per cycle, if receipts exist</span>
-</div><div class="row">
-  <span class="t"><span class="tag grey">unverified</span> Books: grade above 'Significant wear'<span class="d">never checked; a lead, not a number &middot; Vendors were quoted at the worst grade. Decided at the box, not before.</span></span>
-  <span class="amt">upside on $66.61</span>
-</div><div class="row">
-  <span class="t"><span class="tag green">in flight</span> Apple Card 120+ day delinquency<span class="d">held by an expectation; Apple Card balance reaches $0 &middot; Autopay turned on 2026-12-13. Clears at next statement; the expectation holds it.</span></span>
-  <span class="amt">$2.00</span>
-</div><div class="row">
-  <span class="t"><span class="tag green">in flight</span> Fluz cashback withdrawn to Wells Fargo<span class="d">held by an expectation; $20.47 lands in Wells Fargo &middot; Withdrawn 2026-12-13 via the recipe. Sat unclaimed since April.</span></span>
-  <span class="amt">$20.47</span>
-</div><div class="row">
-  <span class="t"><span class="tag grey">held</span> Domino's gift card remainder<span class="d">Spent on the next order automatically. Not an action. &middot; Spent on the next order automatically. Not an action.</span></span>
-  <span class="amt">$10.22</span>
-</div>
+<div class="board">
+<div class="col colA">
+  <section>
+    <h2>Do this now</h2>
+    
+<article class="card red big">
+  <header><span class="tag red">losing</span><span class="why">quote decays while it waits; 143d in your queue</span><span class="amt ">$66.61</span></header>
+  <h3>Ship the 3 textbooks sitting in the house</h3>
+  <div class="worth">$66.61 if shipped at the quoted grade</div>
+  <div class="act">Grade each book (good or acceptable), box them, say &quot;books&quot; and Kai builds both buyback carts to the last click.</div>
+  <div class="links"><span class="tell">say to Kai: <b>books</b></span><span class="mins">20 min</span></div>
+  <div class="ev"><div class="evrow"><span class="chip seen">seen</span> <span>the book ledger still says none of the three has shipped (3 ARRIVED)</span></div><div class="evrow"><span class="chip kai-said" data-claim="1797616800000" data-by="kai" data-at="1797184800000">Kai said Dec 13</span> <span>BookScouter quotes: Architecture $41.11 BooksRun, Transport $12.80 CampusBear, Genetic Eng $12.70 BooksRun, Origins $0.31 (dead)</span></div><div class="evrow"><span class="chip you-said" data-claim="1816275600000" data-by="him" data-at="1784739600000">you said Jul 22</span> <span>all 4 books are physically in the house</span></div></div>
+</article>
+  </section>
+  <section><h2>Then <span class="n">6</span><span class="hint">in order of what it costs to wait</span></h2>
+<details class="card amber small">
+  <summary><span class="tag amber">waiting</span><span class="st">Buy one textbook to flip</span><span class="amt ">$33.00</span><span class="mins">5 min</span><span class="chip kai-said" data-claim="1797357600000" data-by="kai" data-at="1797184800000">Kai said Dec 13</span></summary>
+  <div class="body">
+    <div class="worth">about $33 net: buy $14.11, eCampus buys at $47.50 &middot; decays if it waits</div>
+    <div class="act">Open the listing, check it is the US edition with no access code, then buy. Kai has the eCampus sell side priced.</div>
+    <div class="links"><a class="go" href="https://bookscouter.com/book/9781319191740?type=sell">Open the page</a><span class="tell">say to Kai: <b>what step are we on</b></span><span class="mins">5 min</span></div>
+    <div class="ev"><div class="evrow"><span class="chip kai-said" data-claim="1797357600000" data-by="kai" data-at="1797184800000">Kai said Dec 13</span> <span>eCampus quote $47.50; the next buyer is $5.24, so the deal dies if eCampus moves</span></div><div class="evrow"><span class="chip none">no machine check</span> <span class="dim">could: re-read the eCampus quote on the live BookScouter page before each build (browser needed)</span></div></div>
+  </div>
+</details>
+<details class="card amber small">
+  <summary><span class="tag amber">waiting</span><span class="st">Sign back in to BuyingGroup</span><span class="mins">1 min</span><span class="chip seen">seen</span></summary>
+  <div class="body">
+    <div class="worth">the BuyingGroup watchers have been blind since Oct 1 &middot; in your queue since Dec 12</div>
+    <div class="act">In the shared browser a Google account chooser is open. Click your account, then say &quot;continue&quot;.</div>
+    <div class="links"><a class="go" href="https://buyinggroup.com/login">Open the page</a><span class="tell">say to Kai: <b>what step are we on</b></span><span class="mins">1 min</span></div>
+    <div class="ev"><div class="evrow"><span class="chip seen">seen</span> <span>the saved BuyingGroup session holds no cookies</span></div></div>
+  </div>
+</details>
+<details class="card amber small">
+  <summary><span class="tag amber">waiting</span><span class="st">Log back in to Credit Karma and Discover</span><span class="mins">6 min</span><span class="chip seen">seen</span></summary>
+  <div class="body">
+    <div class="worth">every credit score Kai reads is blank until you do &middot; in your queue since Dec 12</div>
+    <div class="act">Say &quot;relogin&quot;; Kai walks every expired login in one round and you type the codes.</div>
+    <div class="links"><span class="tell">say to Kai: <b>relogin</b></span><span class="mins">6 min</span></div>
+    <div class="ev"><div class="evrow"><span class="chip seen">seen</span> <span>the score reader last ran 6d ago</span></div><div class="evrow"><span class="chip kai-said" data-claim="1798308000000" data-by="kai" data-at="1797098400000">Kai said Dec 12</span> <span>all scores read None on the last run</span></div></div>
+  </div>
+</details>
+<details class="card amber small">
+  <summary><span class="tag amber">waiting</span><span class="st">Card balances reporting at 53%; target under 30%</span><span class="mins">15 min</span><span class="chip kai-said" data-claim="1797703200000" data-by="kai" data-at="1797098400000">Kai said Dec 12</span></summary>
+  <div class="body">
+    <div class="worth">credit score, not cash &middot; in your queue since Dec 12</div>
+    <div class="act">Pay the 7 cards before each one's report date, not its due date. Kai will list the dates once Monarch is connected.</div>
+    <div class="links"><span class="tell">say to Kai: <b>what step are we on</b></span><span class="mins">15 min</span></div>
+    <div class="ev"><div class="evrow"><span class="chip kai-said" data-claim="1797703200000" data-by="kai" data-at="1797098400000">Kai said Dec 12</span> <span>53% utilisation; 7 accounts report within 7 days</span></div><div class="evrow"><span class="chip none">no machine check</span> <span class="dim">could: Monarch balances once the 2FA seed exists</span></div></div>
+  </div>
+</details>
+<details class="card amber small">
+  <summary><span class="tag amber">waiting</span><span class="st">Let Kai into your Fluz account</span><span class="mins">3 min</span><span class="chip seen">seen</span></summary>
+  <div class="body">
+    <div class="worth">unlocks 15% cashback on food orders, bought by Kai without you &middot; in your queue since Dec 12</div>
+    <div class="act">Open the Fluz developer page, enter your PIN, tick the five permissions, then paste the three values into the file Kai names.</div>
+    <div class="links"><a class="go" href="https://fluz.app/for-developers/overview/45980bd0-1cdb-417d-968f-739dff170e11">Open the page</a><span class="tell">say to Kai: <b>what step are we on</b></span><span class="mins">3 min</span></div>
+    <div class="ev"><div class="evrow"><span class="chip seen">seen</span> <span>the credentials file does not exist yet</span></div></div>
+  </div>
+</details>
+<details class="card amber small">
+  <summary><span class="tag amber">waiting</span><span class="st">Decide: may Kai ping you between sessions?</span><span class="mins">1 min</span><span class="chip seen">seen</span></summary>
+  <div class="body">
+    <div class="worth">a yes lets Kai raise a gate when a quote is about to expire &middot; in your queue since Dec 12</div>
+    <div class="act">Say yes or no. A yes deletes the old no-pings rule.</div>
+    <div class="links"><span class="tell">say to Kai: <b>what step are we on</b></span><span class="mins">1 min</span></div>
+    <div class="ev"><div class="evrow"><span class="chip seen">seen</span> <span>the no-pings rule is still in force</span></div></div>
+  </div>
+</details></section>
+  <section class="slot">
+    <h2>Calendar <span class="nc">not connected</span></h2>
+    <div>No calendar is readable from this machine. The Google Calendar connector lives only in the chat session, not in this build. Cheapest fix: a read-only ICS URL in build config.</div>
+  </section>
+  <section class="slot">
+    <h2>Email <span class="nc">inbox not connected</span></h2>
+    <div>Kai's money-mail watcher is local and real; it is not your inbox and knows nothing about unread mail. <span class="chip seen">seen</span> database written 3h ago; last new money mail it caught 4d ago; 5 open matters on file, untouched since August.</div>
+      <ul class="list"><li><span>12-09</span><span>Walmart Offer: Activate $10 Rewards</span></li><li><span>12-09</span><span>eBay Offer: Activate $60 Rewards</span></li><li><span>12-05</span><span>Monarch Offer: Activate $10 Rewards</span></li><li><span>12-04</span><span>Because you shopped at Kraken</span></li></ul>
+  </section>
 </div>
 
-<h2>Machines <span class="n">4</span></h2>
-<div class="pills">
-<span class="pill red"><span class="tag red">unload</span> <b>bg-receipt-watch</b><span class="why">73d of nothing while reporting success; past 14d the answer is unload, not fix &middot; session expired Oct 1; monitor still runs every 15min reporting 0</span></span><span class="pill red"><span class="tag red">unload</span> <b>buyinggroup-monitor</b><span class="why">73d of nothing while reporting success; past 14d the answer is unload, not fix &middot; logged out; needs Google SSO completion</span></span><span class="pill green"><span class="tag green">producing</span> <b>foxhound-monitor</b></span><span class="pill green"><span class="tag green">producing</span> <b>system1-books</b></span>
+<div class="col">
+  <section>
+    <h2>Clocks <span class="n">3</span><span class="hint">live</span></h2>
+    <div class="panel">
+<div class="clock amber ">
+  <div class="cl"><div class="cname">$20.47 lands in Wells Fargo Everyday Checking</div><div class="cmeta">promised "2 days (confirmation screen; the form said 2-7 business days)" &middot; $20.47 &middot; due Dec 15 1:31 AM</div>
+    <div class="cev"><span class="chip kai-said" data-claim="1797789600000" data-by="kai" data-at="1797184800000">Kai said Dec 13</span> <span>withdrawal confirmed on screen; the form said 2 days</span></div><div class="cmeta">to confirm: Check Wells Fargo for a $20.47 deposit, or Fluz &gt; Transactions for the withdrawal status</div></div>
+  <div class="cd" data-due="1797319885985"><span class="num">--:--:--</span><span class="lbl">waiting</span></div>
+</div>
+<div class="clock grey soft">
+  <div class="cl"><div class="cname">Kai's figure for &quot;Buy one textbook to flip&quot; stops being trusted</div><div class="cmeta">promised "2d trust window" &middot; $33.00 &middot; due Dec 15 12:00 PM</div>
+    <div class="cev"><span class="chip kai-said" data-claim="1797357600000" data-by="kai" data-at="1797184800000">Kai said Dec 13</span> <span>the figure above expires; a re-check resets it</span></div></div>
+  <div class="cd" data-due="1797357600000"><span class="num">--:--:--</span><span class="lbl">trust window</span></div>
+</div>
+<div class="clock grey soft">
+  <div class="cl"><div class="cname">Kai's figure for &quot;Ship the 3 textbooks sitting in the house&quot; stops being trusted</div><div class="cmeta">promised "5d trust window" &middot; $66.61 &middot; due Dec 18 12:00 PM</div>
+    <div class="cev"><span class="chip kai-said" data-claim="1797616800000" data-by="kai" data-at="1797184800000">Kai said Dec 13</span> <span>the figure above expires; a re-check resets it</span></div></div>
+  <div class="cd" data-due="1797616800000"><span class="num">--:--:--</span><span class="lbl">trust window</span></div>
+</div>
+<div class="clock grey ">
+  <div class="cl"><div class="cname">BooksRun pays out for Architecture + Genetic Engineering</div><div class="cmeta">promised "days after they receive it" &middot; $53.81 &middot; due Dec 25 1:31 AM</div>
+    <div class="cev"><span class="chip inferred">inferred</span> <span>nothing has shipped; this clock counts down on a promise that has not started</span></div><div class="cmeta">to confirm: BooksRun account, or the payout email</div></div>
+  <div class="cd" data-due="1798183885987"><span class="num">--:--:--</span><span class="lbl">waiting</span></div>
+</div>
+<div class="clock grey ">
+  <div class="cl"><div class="cname">Apple Card balance reaches $0 and the 120-day late clears</div><div class="cmeta">promised "next statement" &middot; due Jan 22 1:31 AM</div>
+    <div class="cev"><span class="chip you-said" data-claim="1801072800000" data-by="him" data-at="1797184800000">you said Dec 13</span> <span>autopay for the full balance turned on</span></div><div class="cmeta">to confirm: Credit Karma payment history, or Wallet &gt; Apple Card</div></div>
+  <div class="cd" data-due="1800603085987"><span class="num">--:--:--</span><span class="lbl">waiting</span></div>
+</div></div>
+  </section>
 </div>
 
-<details><summary>On me <span class="n">17</span></summary><div class="inner">
-<div class="row"><span class="t">Verify fluz/client.js against the live API (fluz-check)<span class="d">food-ordering &middot; next &middot; 1d ago</span></span></div><div class="row"><span class="t">Verify Domino.s gift-card tender shape on a real placement<span class="d">food-ordering &middot; next &middot; 1d ago</span></span></div><div class="row"><span class="t">Run the Telegram bot end to end once<span class="d">food-ordering &middot; next &middot; 1d ago</span></span></div><div class="row"><span class="t">Wire gate()/runAll() into food-ordering for real<span class="d">kai-coop &middot; next &middot; 1d ago</span></span></div><div class="row"><span class="t">Revamp AlignedIncentives as an escorted reserve-and-submit flow<span class="d">kai-coop &middot; next &middot; 1d ago</span></span></div><div class="row"><span class="t">Build the parallel credit-card-bill runner<span class="d">kai-coop &middot; next &middot; 1d ago</span></span></div><div class="row"><span class="t">Measure the FULL chain end to end, not just the decide phase<span class="d">food-ordering &middot; next &middot; 1d ago</span></span></div><div class="row"><span class="t">Audio output routed to Jump Desktop breaks sound when remote<span class="d">voice &middot; next &middot; 23h ago</span></span></div><div class="row"><span class="t">AlignedIncentives reserve-and-submit (escorted) — top pick from the audit<span class="d">kai-coop &middot; next &middot; 20h ago</span></span></div><div class="row"><span class="t">Parallel D2L runner across all 6 classes<span class="d">kai-coop &middot; next &middot; 20h ago</span></span></div><div class="row"><span class="t">Split dry-run: autonomous archiving vs confirm-to-spend<span class="d">kai-mail &middot; next &middot; 20h ago</span></span></div><div class="row"><span class="t">Archive 28 stale projects to ~/Projects/_archive/<span class="d">housekeeping &middot; next &middot; 20h ago</span></span></div><div class="row"><span class="t">Wire kai-beat into remaining launchd jobs<span class="d">automations &middot; next &middot; 19h ago</span></span></div><div class="row"><span class="t">Feed returns 0 deals - confirm whether ingestion auth really works<span class="d">books &middot; next &middot; 17h ago</span></span></div><div class="row"><span class="t">3 deals flagged need-your-eye were never surfaced to him<span class="d">books &middot; next &middot; 17h ago</span></span></div><div class="row"><span class="t">Recorder must survive navigation (CDP addScriptToEvaluateOnNewDocument)<span class="d">kai-coop &middot; next &middot; 8h ago</span></span></div><div class="row"><span class="t">Re-price the other 42 CONFIRMED leads from July (decay test says ~25% survive)<span class="d">books &middot; next &middot; 8h ago</span></span></div>
-</div></details>
+<div class="col">
+  <section>
+    <h2>Money in flight or held <span class="n">4</span></h2>
+    <div class="panel"><div class="row"><span class="t">$20.47 on its way from Fluz to Wells Fargo<span class="d">in flight &middot; withdrawal confirmed on screen; the form said 2 days</span></span><span class="r"><span class="chip kai-said" data-claim="1797789600000" data-by="kai" data-at="1797184800000">Kai said Dec 13</span><span class="amt">$20.47</span></span></div><div class="row"><span class="t">Apple Card: $2 late balance clearing by autopay<span class="d">in flight &middot; autopay for the full balance turned on</span></span><span class="r"><span class="chip you-said" data-claim="1801072800000" data-by="him" data-at="1797184800000">you said Dec 13</span><span class="amt">$2.00</span></span></div><div class="row"><span class="t">Give Kai your Monarch 2FA seed<span class="d">closed by a machine check &middot; a 32-character seed is configured; whether Monarch accepts it is not checked here (the Monarch connector failed to connect on 2026-12-13)</span></span><span class="r"><span class="chip seen">seen</span></span></div><div class="row"><span class="t">Domino's gift card remainder<span class="d">held, not an action &middot; $10.22 left on the card; spent automatically on the next order</span></span><span class="r"><span class="chip kai-said" data-claim="1799690400000" data-by="kai" data-at="1797098400000">Kai said Dec 12</span><span class="amt">$10.22</span></span></div></div>
+  </section>
+  <section>
+    <h2>Machines <span class="n">10</span><span class="hint">from logs, not self-reports</span></h2>
+    <div class="panel"><div class="row m"><span class="dot red"></span><span class="t">BuyingGroup receipt watcher<span class="d">ran 2m ago; no real output in any run on file &middot; <em>past 14d of nothing the answer is unload, not fix</em> &middot; <em>its own heartbeat says 20h ago; the log says 2m ago. The heartbeat call is failing silently.</em></span></span><span class="r"><span class="tag red">unload</span></span></div><div class="row m"><span class="dot red"></span><span class="t">BuyingGroup board scraper<span class="d">last line: 10:50:42  SCRAPE FAILED: no deal-list API response captured -- page may not have loaded, o &middot; <em>its own heartbeat says 20h ago; the log says 4m ago. The heartbeat call is failing silently.</em> &middot; <em>heartbeat reports ok while the log reports failure</em></span></span><span class="r"><span class="tag red">failing</span></span></div><div class="row m"><span class="dot red"></span><span class="t">Textbook deal scanner<span class="d">ran 44m ago; no real output in any run on file</span></span><span class="r"><span class="tag red">runs, produces nothing</span></span></div><div class="row m"><span class="dot red"></span><span class="t">Gmail money watcher<span class="d">ran 11m ago; no real output in any run on file</span></span><span class="r"><span class="tag red">runs, produces nothing</span></span></div><div class="row m"><span class="dot green"></span><span class="t">Foxhound deal watcher<span class="d">ran 14m ago; last real output 20h ago &middot; <em>its own heartbeat says 2h ago; the log says 14m ago. The heartbeat call is failing silently.</em></span></span><span class="r"><span class="tag green">producing</span></span></div><div class="row m"><span class="dot green"></span><span class="t">Credit score reader<span class="d">ran 6d ago, on schedule (Mondays)</span></span><span class="r"><span class="tag green">ran</span></span></div><div class="row m"><span class="dot green"></span><span class="t">Mail watcher database<span class="d">last written 3h ago</span></span><span class="r"><span class="tag green">writing</span></span></div><div class="row m"><span class="dot green"></span><span class="t">Voice<span class="d">answered 8888 just now</span></span><span class="r"><span class="tag green">answering</span></span></div><div class="row m"><span class="dot green"></span><span class="t">Session console<span class="d">answered 8899 just now</span></span><span class="r"><span class="tag green">answering</span></span></div><div class="row m"><span class="dot green"></span><span class="t">Headless browser installed<span class="d">binary present</span></span><span class="r"><span class="tag green">present</span></span></div></div>
+  </section>
+</div>
+</div>
 
-<details><summary>Engineering done lately, not money <span class="n">11</span></summary><div class="inner">
-<div class="row"><span class="t"><span class="tag green">done</span> Apple Card: find the recurring charge or enable autopay<span class="d">finance-hq &middot; just now</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> Withdraw the $20.47 rewards balance<span class="d">fluz &middot; just now</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> Parse listing tables structurally, not from innerText<span class="d">books &middot; just now</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> REVIVED pipeline: Chromium fallback + domcontentloaded; full sweep runs<span class="d">books &middot; 17h ago</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> FIXED: playwright chromium missing — revived foxhound + credit_monitor<span class="d">automations &middot; 19h ago</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> REVIVED: playwright chromium was missing; relogin works, 5 deals on board<span class="d">foxhound &middot; 19h ago</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> Voice available to other sessions via kai-say + ~/.claude/VOICE-FOR-SESSIONS.md<span class="d">voice &middot; 23h ago</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> Keepalive logins so sessions never expire<span class="d">food-ordering &middot; 23h ago</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> Premium macOS voice (moot — Kokoro chosen instead)<span class="d">voice &middot; 23h ago</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> Read leftover gift-card balances LIVE (currently hardcoded $10.22)<span class="d">food-ordering &middot; 24h ago</span></span></div><div class="row"><span class="t"><span class="tag green">done</span> Replace ElevenLabs voice-server engine with free local TTS (say engine live; kokoro/piper in progress)<span class="d">kai-coop &middot; 24h ago</span></span></div>
-</div></details>
-
-
+<details class="foot"><summary>The board doubts its own sources <span class="n">1</span></summary><div class="inner"><ul><li>&quot;Give Kai your Monarch 2FA seed&quot; is finished according to ~/.claude.json, but money.json / the worklist still say open. Mark it done.</li></ul></div></details>
 
 <div class="legend">
-<span class="tag red">losing</span> value leaks while it waits and nobody is scheduled to act, or it is past the deadline it stated.
-<span class="tag amber">waiting</span> held: an owner and a deadline still ahead, or the world owes it.
-<span class="tag green">closed</span> paid, produced, or in flight on time.
-<span class="tag grey">grey</span> unknown or idle by design; not a verdict.<br>
-Confidence is computed from when a figure was last checked against how fast it decays, never typed in. Thresholds: 3d in your queue is red; a decaying quote is red after 1d; an automation silent 14d is unloaded, not fixed.
+<span class="chip seen">seen</span> the build checked it itself when this page was made.
+<span class="chip inferred">inferred</span> follows from something seen plus a stated rule.
+<span class="chip you-said">you said</span> <span class="chip kai-said">Kai said</span> an assertion with its date; it expires on its own.
+<span class="chip expired">expired</span> an assertion past its trust window; treated as unknown.
+<span class="chip none">no machine check</span> nothing on this machine can confirm it; the card says what could.<br>
+<span class="tag red">red</span> past its own deadline, losing value, or a figure nobody has re-checked.
+<span class="tag amber">waiting</span> held with a deadline ahead. <span class="tag green">green</span> moved or producing. <span class="tag grey">grey</span> idle by design.
+Assertions age in your browser, so the longer nobody looks, the more of this page turns red.
 </div>
-</div></body></html>
+</div>
+<script>
+(function(){
+  var BUILT=1797180867215;
+  var TZ="America/Chicago";
+  function pad(n){return (n<10?"0":"")+n;}
+  function span(ms){var s=Math.floor(Math.abs(ms)/1000);var d=Math.floor(s/86400);s-=d*86400;var h=Math.floor(s/3600);s-=h*3600;var m=Math.floor(s/60);s-=m*60;
+    return (d?d+"d ":"")+pad(h)+":"+pad(m)+":"+pad(s);}
+  function tick(){
+    var now=Date.now(), t=new Date(now);
+    document.getElementById("clock").textContent=t.toLocaleTimeString("en-US",{hour12:false,timeZone:TZ});
+    document.getElementById("date").textContent=t.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:TZ});
+    var age=now-BUILT, ageEl=document.getElementById("age"), h=age/3600000;
+    ageEl.className="age"+(h>72?" alarm":h>24?" warn":"");
+    ageEl.textContent=h<1?"built "+Math.round(age/60000)+" min ago":h<24?"built "+Math.round(h)+"h ago":"built "+Math.floor(h/24)+" days ago. Nothing has looked since; every check on this page is that old.";
+    var cds=document.querySelectorAll(".cd");
+    for(var i=0;i<cds.length;i++){var due=+cds[i].getAttribute("data-due");if(!due)continue;var left=due-now;var num=cds[i].querySelector(".num"),lbl=cds[i].querySelector(".lbl"),row=cds[i].parentNode;
+      num.textContent=(left<0?"+":"")+span(left);
+      if(left<0){row.classList.remove("amber","grey");row.classList.add("red");lbl.textContent=row.classList.contains("soft")?"trust expired":"overdue";}
+      else if(left<48*3600000&&!row.classList.contains("soft")){row.classList.remove("grey");row.classList.add("amber");}
+    }
+    var claims=document.querySelectorAll("[data-claim]"),expired=0;
+    for(var j=0;j<claims.length;j++){var c=claims[j];var exp=+c.getAttribute("data-claim");var by=c.getAttribute("data-by");var at=new Date(+c.getAttribute("data-at"));
+      var d=at.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:TZ});
+      if(now>exp){c.className="chip expired";c.textContent="expired "+d;expired++;
+        if(by!=="him"){var card=c.closest(".card");var amt=card&&card.querySelector(".amt");if(amt)amt.classList.add("expired");}}
+      else{c.className="chip "+(by==="him"?"you-said":"kai-said");c.textContent=(by==="him"?"you said ":"Kai said ")+d;}
+    }
+    var me=document.getElementById("m-expired");if(me){me.textContent=expired+" expired";}
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body></html>
