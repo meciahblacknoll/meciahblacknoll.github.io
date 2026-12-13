@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assisted Work</title>
+<style>
+:root{--bg:#0e1014;--card:#171a21;--line:#262b36;--tx:#e8ebf2;--dim:#949db0;
+--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--you:#60a5fa}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f7f9;--card:#fff;--line:#e2e5ec;--tx:#12151c;--dim:#5a6376}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);
+font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:0 16px 70px}
+.w{max-width:820px;margin:0 auto}
+h1{font-size:1.6rem;margin:28px 0 2px}.sub{color:var(--dim);margin:0 0 24px;font-size:.88rem}
+h2{font-size:1.05rem;margin:30px 0 10px;display:flex;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin:8px 0}
+.card.you{border-left:3px solid var(--you)}
+.card.bad{border-left:3px solid var(--bad)}
+.t{font-weight:600;font-size:.95rem}
+.a{color:var(--dim);font-size:.85rem;margin-top:5px}
+a{color:var(--you)}
+.tag{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:99px;font-weight:700;letter-spacing:.03em}
+.t-ok{background:rgba(74,222,128,.16);color:var(--ok)}
+.t-bad{background:rgba(248,113,113,.16);color:var(--bad)}
+.t-warn{background:rgba(251,191,36,.16);color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:.76rem;text-transform:uppercase}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:1.5rem;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.stat{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat .l{color:var(--dim);font-size:.72rem;text-transform:uppercase}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:.82rem;color:var(--dim)}
+</style></head><body><div class="w">
+
+<h1>Assisted work</h1>
+<p class="sub">Live from the worklist, heartbeats and verified quotes · built Dec 13, 2026, 12:44 AM</p>
+
+<div class="row">
+  <div class="stat"><div class="l">Waiting on you</div><div class="big">8</div></div>
+  <div class="stat"><div class="l">On me</div><div class="big">15</div></div>
+  <div class="stat"><div class="l">Automations silent</div><div class="big" style="color:var(--bad)">3</div></div>
+</div>
+
+<h2>Waiting on you <span class="tag t-warn">8</span></h2>
+<div class="card you">
+  <div class="t">Grant 5 scopes + copy API credentials</div>
+  <div class="a">PIN 0121 &gt; Permissions &gt; LIST_OFFERS, LIST_PAYMENT, LIST_PURCHASES, PURCHASE_GIFTCARD, REVEAL_GIFTCARD &gt; Overview &gt; paste 3 values into ~/.config/kai/fluz.env</div>
+  <div class="a"><a href="https://fluz.app/for-developers/overview/45980bd0-1cdb-417d-968f-739dff170e11">https://fluz.app/for-developers/overview/45980bd0-1cdb-417d-968f-739df</a></div>
+  <div class="a" style="opacity:.6">food-ordering</div>
+</div><div class="card you">
+  <div class="t">Withdraw the $20.47 rewards balance</div>
+  <div class="a">Manage money &gt; Withdraw. Real money, sitting since April.</div>
+  <div class="a"><a href="https://fluz.app/manage-money">https://fluz.app/manage-money</a></div>
+  <div class="a" style="opacity:.6">fluz</div>
+</div><div class="card you">
+  <div class="t">Retire the no-proactive-pings rule — it now blocks the escort model</div>
+  <div class="a">Confirm I should delete feedback_no_proactive_pings.md from memory. Voice and Telegram both work now.</div>
+  
+  <div class="a" style="opacity:.6">kai</div>
+</div><div class="card you">
+  <div class="t">Finish Google SSO login to buyinggroup.com</div>
+  <div class="a">Browser space 11, page p2: a Google account chooser is open. Click your account. The ego-browser handed control to you mid-flow, so I cannot. Then say continue and I will export the session.</div>
+  <div class="a"><a href="https://buyinggroup.com/login">https://buyinggroup.com/login</a></div>
+  <div class="a" style="opacity:.6">buying-groups</div>
+</div><div class="card you">
+  <div class="t">Credit Karma + Discover logins for credit_monitor (all scores read None)</div>
+  <div class="a">Run: node ~/Projects/kai-coop/runs/relogin.mjs — walks every stale login in one round</div>
+  
+  <div class="a" style="opacity:.6">churning</div>
+</div><div class="card you">
+  <div class="t">Monarch MFA seed -&gt; MONARCH_MFA_SECRET (unblocks all bank/statement data)</div>
+  <div class="a">Monarch &gt; Settings &gt; Security &gt; 2FA &gt; re-enrol and copy the base32 seed. See ~/Projects/finance-hq/MONARCH-SETUP.md</div>
+  <div class="a"><a href="https://app.monarchmoney.com/settings/security">https://app.monarchmoney.com/settings/security</a></div>
+  <div class="a" style="opacity:.6">finance-hq</div>
+</div><div class="card you">
+  <div class="t">Apple Card: find the recurring charge or enable autopay</div>
+  <div class="a">card.apple.com or iPhone Wallet &gt; Apple Card &gt; turn on autopay for FULL balance. Check Subscriptions for what keeps charging it.</div>
+  
+  <div class="a" style="opacity:.6">finance-hq</div>
+</div><div class="card you">
+  <div class="t">SELL 4 books already in hand (~$129 unrealised)</div>
+  <div class="a">Log into bookscouter.com so I can re-verify current quotes, then cart the buybacks. Books: Global History of Architecture, Origins of the Modern World, Basic Transport Phenomena, Intro to Genetic Engineering.</div>
+  
+  <div class="a" style="opacity:.6">books</div>
+</div>
+
+<h2>Money on the table</h2>
+<table><tr><th>Opportunity</th><th>Confidence</th><th class="n">Amount</th></tr>
+<tr><td>Apple Card delinquency<div class="a">120+ days late on a $2 balance. Highest-return action available.</div></td>
+    <td><span class="tag t-ok">verified</span></td>
+    <td class="n">$2 to fix</td></tr><tr><td>Books in hand → BooksRun buyback<div class="a">Checked 2026-12-13 via BooksRun bulk quote: Architecture $39.89, Transport Phenomena $12.48, Origins $0.30. Genetic Engineering not quoted.</div></td>
+    <td><span class="tag t-ok">verified</span></td>
+    <td class="n">$52.67</td></tr><tr><td>Books in hand → other vendors<div class="a">World of Books search returned retail prices, not buyback. Needs a BookScouter login to compare vendors properly.</div></td>
+    <td><span class="tag t-bad">UNVERIFIED</span></td>
+    <td class="n">?</td></tr><tr><td>Fluz cashback balance<div class="a">Withdrawable to bank. Sitting since April.</div></td>
+    <td><span class="tag t-ok">verified</span></td>
+    <td class="n">$20.47</td></tr><tr><td>Domino's gift card remainder<div class="a">Left on the card after the 2026-12-11 order.</div></td>
+    <td><span class="tag t-ok">verified</span></td>
+    <td class="n">$10.22</td></tr><tr><td>AlignedIncentives, $500 capital<div class="a">Computed 2026-12-12 from live board. 45 of 47 cards need receipts — that is the real cost.</div></td>
+    <td><span class="tag t-warn">stale</span></td>
+    <td class="n">~$288/cycle</td></tr><tr><td>Credit utilisation 53% → under 30%<div class="a">7 accounts report within 7 days. Pay before the report date, not the due date.</div></td>
+    <td><span class="tag t-ok">verified</span></td>
+    <td class="n">score, not cash</td></tr>
+</table>
+
+<h2>Automation health</h2>
+<div class="card bad"><pre style="margin:0;border:0;padding:0;background:none">PRODUCING NOTHING:
+  bg-receipt-watch: 73.3d without real output — and it reports SUCCESS every run (1 empty runs)
+  buyinggroup-monitor: 73.3d without real output — and it reports SUCCESS every run (1 empty runs)</pre></div>
+
+<h2>On me <span class="tag t-ok">15</span></h2>
+<div class="card"><div class="t">Verify fluz/client.js against the live API (fluz-check)</div><div class="a" style="opacity:.6">food-ordering</div></div><div class="card"><div class="t">Verify Domino.s gift-card tender shape on a real placement</div><div class="a" style="opacity:.6">food-ordering</div></div><div class="card"><div class="t">Run the Telegram bot end to end once</div><div class="a" style="opacity:.6">food-ordering</div></div><div class="card"><div class="t">Wire gate()/runAll() into food-ordering for real</div><div class="a" style="opacity:.6">kai-coop</div></div><div class="card"><div class="t">Revamp AlignedIncentives as an escorted reserve-and-submit flow</div><div class="a" style="opacity:.6">kai-coop</div></div><div class="card"><div class="t">Build the parallel credit-card-bill runner</div><div class="a" style="opacity:.6">kai-coop</div></div><div class="card"><div class="t">Measure the FULL chain end to end, not just the decide phase</div><div class="a" style="opacity:.6">food-ordering</div></div><div class="card"><div class="t">Audio output routed to Jump Desktop breaks sound when remote</div><div class="a" style="opacity:.6">voice</div></div><div class="card"><div class="t">AlignedIncentives reserve-and-submit (escorted) — top pick from the audit</div><div class="a" style="opacity:.6">kai-coop</div></div><div class="card"><div class="t">Parallel D2L runner across all 6 classes</div><div class="a" style="opacity:.6">kai-coop</div></div><div class="card"><div class="t">Split dry-run: autonomous archiving vs confirm-to-spend</div><div class="a" style="opacity:.6">kai-mail</div></div><div class="card"><div class="t">Archive 28 stale projects to ~/Projects/_archive/</div><div class="a" style="opacity:.6">housekeeping</div></div><div class="card"><div class="t">Wire kai-beat into remaining launchd jobs</div><div class="a" style="opacity:.6">automations</div></div><div class="card"><div class="t">Feed returns 0 deals - confirm whether ingestion auth really works</div><div class="a" style="opacity:.6">books</div></div><div class="card"><div class="t">3 deals flagged need-your-eye were never surfaced to him</div><div class="a" style="opacity:.6">books</div></div>
+
+<p class="sub" style="margin-top:28px">Every figure above carries a confidence label. Unverified means I have not
+checked it today — treat it as a lead, not a number.</p>
+</div></body></html>
