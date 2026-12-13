@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ship Two Books</title>
+<style>
+:root{--bg:#f6f5f2;--fg:#1a1a1a;--mut:#6b6b6b;--card:#fff;--line:#e2e0db;--ok:#1a7f45;--warn:#b35b00}
+:root:not([data-theme="light"]) { }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111210;--fg:#eceae5;--mut:#9a978f;--card:#1b1c1a;--line:#2e302c;--ok:#4ec47f;--warn:#e0944a}}
+:root[data-theme="dark"]{--bg:#111210;--fg:#eceae5;--mut:#9a978f;--card:#1b1c1a;--line:#2e302c;--ok:#4ec47f;--warn:#e0944a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:24px 16px 64px}
+.wrap{max-width:540px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px}
+.qr{text-align:center}
+.qr img{width:100%;max-width:300px;image-rendering:pixelated;background:#fff;padding:12px;border-radius:10px}
+.bid{font:700 28px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;margin:12px 0 0}
+.step{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);font:700 13px/26px sans-serif;text-align:center}
+.lbl{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}
+.row b{font-weight:600}
+.due{color:var(--warn);font-weight:600}
+.pay{color:var(--ok);font-weight:700;font-size:20px}
+</style></head><body><div class="wrap">
+<h1>Ship Two Books</h1>
+<p class="sub">BooksRun buyback order #8666499 &middot; $52.75</p>
+
+<div class="card qr">
+  <p class="lbl">Show this at the Post Office counter</p>
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFeAQAAAADcN/vsAAAACXBIWXMAAB7CAAAewgFu0HU+AAAERElEQVR4Xu2WMW/rNhDHSXhQhyL+BuaH6NIAD/FnCrzYgCpKe5EMXQv7q3jzUthjVxUG6tUOFwo1eL3/SXkw7Rcl3V4ZHRSBuvsxFv+6O1LRB01dO96yAey1Aey1/w/omuODPo+D9WF0HK1oXWgaNaf1naZDaSOwniifAdQCPqigm/36TjE4jcDNU/64D/almDta0W6S5/Nmswu5PaxMBO62xcwBzAVcFouweN6FgsFVDIZiRpfgY7hfteAuAjeheGTw8PD60zO6N+1Px2Ad8vkUoD5mshhHP0/XE17MFeh5neMLUDNo1hN9AxL7NsHult07zhjkd5zdgltLvOr1hNfE4Hbh6J5XvbgBV1t7YLC868D5KdyzjvO3wNW2A/MmLPa8aop1bNzmyZ72AHMBn/Bl3O2X8aP1xB6zoKd/q+OoxKsWGknBgkffOoyPhT0bgFrAh2I6ajyD0zh7PmAD2GsD2GsD2GsD2Gv/FSwVm6m80lRrb8qMglLaw6vTBSv+84a8KrLayjyeYdnThlIFWRi460IpjpdyJwxM8mBgbbyy8gidPgfIFUCijUYR9MiTCkhAKqo11QrV3+KmCyUKspv1qPzVBa9OF/xqnAXcBnhSmb0K01qKYIAQKHrogR6A6pccuUqKpEDyhlptMACupAUqqCWWIli+nl/Q4wnzSmkA1bU8SYEEB5DKG+q2d1zqa0GkCIYMksgdfY6zg9UqFDwJg0xxXpQZKp6QI1wH7GGdTAekCAbVbWhWcj/IpALXtY5JgYigDkrFudDN4LGW+kgVrFDuTBnySP8SSQEPT43lSQoM+Pi19gaTJEdKlAXj8CQLchZ49DkSeWCy3SnkRdKg7GwctCgCTgfs8x2VKEgtJXFIwmUhBxyFf5AsWAnbIiTyEA88NIuTIi0QTQ6HdI2xqTAV1R+uSyEpMKDtsSpIf84OzBDqRp60QNnPtaRD5Q21cdEsYbCidjPnTo+zm25zBAVx2wCSAlkhJW2vixDkQSNMGPSGpBQKyINJ1qPfkzSDlEFkBEqhncFS4Z5BuVTB1iQjuCC46Gsl/aDix3RBKAE95JJcKFEWPJb+lyhYkWS9CMOlQITOJ/JcZ09SILsBmkpAEalmxeD8BGApQbj4jmNdG08axLBWkAfnOGTHG/IkAhJ8pbT20G1xSmpCQomC0EN1J7iCB5IaeFRoA6mC79sA9toA9toA9toA9tr3AgZDX+h3NTs/0kT9QJvLWAT6rAX9MUzUj/R8GYvA057BVXAnBm2w5jIWgc4BPLu9gFNzGYsXI2DjNi/50tJkehn6BviPexbwV3sZisEDQOeMgH9EoRgc0xdlDi/G/bJUZh2FYjAT8Dh29wz+FYW+8Y6H4zODlh8uLQYbgLvT5oOg27vf+kHXrAQ8vQeeBFy9DzbuSUDv/uwHz9k6B3iebZZq3AOGcX0GGH56B+yzAey1zwn+CxrkngLJa1YHAAAAAElFTkSuQmCC" alt="USPS Label Broker QR code">
+  <p class="bid">3JH7KMEY</p>
+  <p class="sub" style="margin:6px 0 0">If the QR won't scan, read them that ID. Same thing.</p>
+</div>
+
+<div class="card">
+  <div class="step"><div class="n">1</div><div><b>Box both books together.</b><br><span class="sub">Architecture + Genetic Engineering. One box, ~2.7 lbs. Pad so they can't slide.</span></div></div>
+  <div class="step"><div class="n">2</div><div><b>Bring it to USPS. Don't print anything.</b><br><span class="sub">The clerk scans this code and prints the label for you. Free.</span></div></div>
+  <div class="step"><div class="n">3</div><div><b>Keep the receipt.</b><br><span class="sub">No packing slip goes inside &mdash; BooksRun doesn't want one.</span></div></div>
+</div>
+
+<div class="card">
+  <p class="lbl">Order</p>
+  <div class="row"><span>Architecture (9781319191740 lot)</span><b>$40.30</b></div>
+  <div class="row"><span>Genetic Engineering</span><b>$12.45</b></div>
+  <div class="row"><span>Shipping</span><b>free</b></div>
+  <div class="row"><span>Insurance</span><b>declined (saved $1.89)</b></div>
+  <div class="row"><span>Payout via PayPal</span><b class="pay">$52.75</b></div>
+  <div class="row"><span>Must be dropped by</span><b class="due">Sat Dec 27, 2026</b></div>
+</div>
+
+<div class="card">
+  <p class="lbl">Third book</p>
+  <p style="margin:0">Transport Phenomena (9781138749535) is <b>not in this box.</b> Best offer was CampusBear at $12.80 and their quote form is broken. Origins of the Modern World is worth $0.31 &mdash; donate it.</p>
+</div>
+</div></body></html>
