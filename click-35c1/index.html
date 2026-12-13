@@ -76,7 +76,7 @@ let AC=null,timer=null,beat=0,running=false,countIn=0;
 const $=s=>document.querySelector(s);
 function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
  if(AC.state!=='running')AC.resume();return AC}
-function hz(semi){return 440*Math.pow(2,(semi+43-69)/12)}   // semi 7 = G3
+function hz(semi){return 440*Math.pow(2,(semi+48-69)/12)}   // semi 7 = G3 = 196 Hz
 function click(c,when,accent){
  const o=c.createOscillator(),g=c.createGain();
  o.type='square';o.frequency.value=accent?1400:900;
