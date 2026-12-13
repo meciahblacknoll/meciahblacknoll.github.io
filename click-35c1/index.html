@@ -1,0 +1,117 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Click Track</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1c1a17;--mute:#6b6459;--line:#e3ddd2;--accent:#b4441f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161513;--card:#1f1e1b;--ink:#ece8e1;
+--mute:#9a9389;--line:#32302b;--accent:#e8743f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:17px/1.55 -apple-system,BlinkMacSystemFont,sans-serif;padding:0 16px 110px}
+.wrap{max-width:560px;margin:0 auto}h1{font-size:26px;margin:22px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:13px 0}
+.mute{color:var(--mute);font-size:14px}.small{font-size:13px}
+button{font:inherit;padding:13px 15px;border-radius:12px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);min-height:50px}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.row{display:flex;gap:9px}.row>*{flex:1}
+.beat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.b{height:52px;border-radius:11px;border:1px solid var(--line);background:var(--card);
+display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute)}
+.b.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.b.one.on{background:var(--ink);border-color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+padding:11px 16px calc(11px + env(safe-area-inset-bottom));z-index:9}
+.bar .wrap{display:flex;gap:9px}.bar button{flex:1}
+ol{padding-left:20px}li{margin:7px 0}
+.notes{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:9px}
+.n{border:1px solid var(--line);border-radius:9px;padding:8px 2px;text-align:center;font-size:14px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:10px}
+</style></head><body><div class=wrap>
+<h1>Click Track</h1>
+<p class=mute>No YouTube needed. Play this out loud on anything, and sing into your phone.</p>
+
+<div class=card>
+<div class=lbl><span>Speed</span><b id=bv>100 bpm</b></div>
+<input type=range id=bpm min=60 max=140 value=100 step=2>
+<div class=beat id=beats>
+<div class="b one">1</div><div class=b>2</div><div class=b>3</div><div class=b>4</div></div>
+<p class=mute small>Beat 1 is the darker one. Four beats per bar.</p>
+</div>
+
+<div class=card>
+<p class=small><b>Your starting note is G</b></p>
+<div class=row><button id=ref>Play the note</button><button id=scale>Play the whole tune</button></div>
+<p class=mute small style="margin-top:10px">Hum along with the tune once to find it, then record yourself singing it over just the click.</p>
+</div>
+
+<div class=card>
+<p class=small><b>Twinkle Twinkle Little Star, in G</b></p>
+<div class=notes id=nn></div>
+<p class=mute small style="margin-top:9px">G3 up to E4 &mdash; comfortably inside your range. Two beats per note, except the last of each line.</p>
+</div>
+
+<div class=card>
+<p class=small><b>What to do</b></p>
+<ol class=mute>
+<li>Press <b>Play the whole tune</b> once so you have the pitch.</li>
+<li>Start the click, let it run four bars so it is steady.</li>
+<li>Record on your phone with the click audible in the room.</li>
+<li>Sing it twice through on "na na na" or the words, whichever.</li>
+<li>Email it to yourself like before.</li>
+</ol>
+<p class=mute small>Do not worry about sounding good. I know exactly what the notes should be, so this measures the tool, not you.</p>
+</div>
+</div>
+<div class=bar><div class=wrap>
+<button class=pri id=go>Start click</button>
+<button id=count>Count me in</button>
+</div></div>
+<script>
+const MEL=[[7,2],[7,2],[14,2],[14,2],[16,2],[16,2],[14,4],
+           [12,2],[12,2],[11,2],[11,2],[9,2],[9,2],[7,4]];
+const NAMES={7:'G3',9:'A3',11:'B3',12:'C4',14:'D4',16:'E4'};
+const BASE=55;                     // A1 reference for midi maths
+let AC=null,timer=null,beat=0,running=false,countIn=0;
+const $=s=>document.querySelector(s);
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+ if(AC.state!=='running')AC.resume();return AC}
+function hz(semi){return 440*Math.pow(2,(semi+43-69)/12)}   // semi 7 = G3
+function click(c,when,accent){
+ const o=c.createOscillator(),g=c.createGain();
+ o.type='square';o.frequency.value=accent?1400:900;
+ g.gain.setValueAtTime(0.0001,when);
+ g.gain.exponentialRampToValueAtTime(accent?0.5:0.28,when+0.002);
+ g.gain.exponentialRampToValueAtTime(0.0001,when+0.055);
+ o.connect(g);g.connect(c.destination);o.start(when);o.stop(when+0.07)}
+function tone(c,when,semi,dur,amp){
+ const o=c.createOscillator(),g=c.createGain(),o2=c.createOscillator(),g2=c.createGain();
+ o.type='triangle';o.frequency.value=hz(semi);
+ o2.type='sine';o2.frequency.value=hz(semi)*2;g2.gain.value=0.15;
+ g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(amp||0.3,when+0.02);
+ g.gain.setValueAtTime(amp||0.3,when+dur*0.6);
+ g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+ o.connect(g);o2.connect(g2);g2.connect(g);g.connect(c.destination);
+ o.start(when);o.stop(when+dur+0.03);o2.start(when);o2.stop(when+dur+0.03)}
+function bpm(){return +$('#bpm').value}
+function show(i){document.querySelectorAll('#beats .b').forEach((e,j)=>e.classList.toggle('on',j===i))}
+function start(){
+ if(running){stop();return}
+ const c=ctx();running=true;beat=0;$('#go').textContent='Stop click';
+ const step=60/bpm()*1000;
+ const tick=()=>{if(!running)return;
+  click(c,c.currentTime+0.01,beat%4===0);show(beat%4);beat++;
+  timer=setTimeout(tick,60/bpm()*1000)};
+ tick()}
+function stop(){running=false;if(timer)clearTimeout(timer);timer=null;
+ $('#go').textContent='Start click';show(-1)}
+$('#go').onclick=start;
+$('#bpm').oninput=()=>{$('#bv').textContent=bpm()+' bpm'};
+$('#count').onclick=()=>{const c=ctx();const s=60/bpm();
+ for(let i=0;i<4;i++)click(c,c.currentTime+0.1+i*s,i===0);
+ if(!running)setTimeout(start,(4*s)*1000)};
+$('#ref').onclick=()=>{const c=ctx();tone(c,c.currentTime+0.05,7,1.2,0.35)};
+$('#scale').onclick=()=>{const c=ctx();const s=60/bpm()/2;let t=c.currentTime+0.08;
+ MEL.forEach(([semi,len])=>{tone(c,t,semi,len*s*0.92,0.3);t+=len*s})};
+$('#nn').innerHTML=MEL.map(([s])=>`<div class=n>${NAMES[s]}</div>`).join('');
+</script></body></html>
