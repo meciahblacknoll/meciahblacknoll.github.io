@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seminar Kit</title>
+<style>
+  :root{
+    --bg:#faf8f5; --panel:#fff; --ink:#1a1714; --muted:#6b6257;
+    --rule:#e0d9cf; --accent:#8c2f1f; --accent-soft:#f5e9e5;
+    --quote-bg:#f3efe8; --warn-bg:#fff4e0; --warn-ink:#7a4d00; --warn-rule:#e0b662;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14110f; --panel:#1d1917; --ink:#ece6df; --muted:#9e948a;
+      --rule:#332c27; --accent:#e08a74; --accent-soft:#2a1d19;
+      --quote-bg:#241f1c; --warn-bg:#2b2113; --warn-ink:#e8bf7a; --warn-rule:#6b5124;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14110f; --panel:#1d1917; --ink:#ece6df; --muted:#9e948a;
+    --rule:#332c27; --accent:#e08a74; --accent-soft:#2a1d19;
+    --quote-bg:#241f1c; --warn-bg:#2b2113; --warn-ink:#e8bf7a; --warn-rule:#6b5124;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:28px 16px 80px}
+  header{border-bottom:3px solid var(--accent); padding-bottom:16px; margin-bottom:8px}
+  h1{font-size:1.5rem; line-height:1.25; margin:0 0 6px; letter-spacing:-.01em}
+  .sub{color:var(--muted); font-size:.92rem; margin:0}
+  .clock{display:inline-block; background:var(--accent); color:#fff; font-weight:700;
+    font-size:.78rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:4px 10px; border-radius:3px; margin-bottom:12px}
+  nav{display:flex; flex-wrap:wrap; gap:6px; margin:18px 0 26px}
+  nav a{font-size:.82rem; text-decoration:none; color:var(--accent);
+    border:1px solid var(--rule); border-radius:999px; padding:5px 12px; background:var(--panel)}
+  h2{font-size:1.12rem; margin:34px 0 12px; padding-top:18px; border-top:1px solid var(--rule);
+    letter-spacing:-.01em}
+  h2:first-of-type{border-top:none}
+  h3{font-size:.98rem; margin:22px 0 8px; color:var(--accent); letter-spacing:.01em}
+  p{margin:0 0 12px}
+  .card{background:var(--panel); border:1px solid var(--rule); border-radius:8px;
+    padding:16px 18px; margin:0 0 16px}
+  .thesis{border-left:4px solid var(--accent); background:var(--accent-soft)}
+  blockquote{margin:0 0 12px; padding:12px 16px; background:var(--quote-bg);
+    border-left:3px solid var(--rule); border-radius:0 5px 5px 0; font-size:.96rem}
+  blockquote .who{display:block; margin-top:7px; font-size:.82rem; color:var(--muted);
+    font-style:normal}
+  .ts{font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent);
+    font-size:.86rem; white-space:nowrap}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin-bottom:7px}
+  .warn{background:var(--warn-bg); border:1px solid var(--warn-rule); color:var(--warn-ink);
+    border-radius:8px; padding:14px 16px; margin:0 0 18px; font-size:.92rem}
+  .warn strong{color:var(--warn-ink)}
+  .para{counter-increment:para; }
+  .label{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:5px}
+  .big{font-size:1.05rem; font-weight:600; line-height:1.45}
+  footer{margin-top:40px; padding-top:18px; border-top:1px solid var(--rule);
+    color:var(--muted); font-size:.82rem}
+  a{color:var(--accent)}
+  .two{display:grid; gap:12px}
+  @media(min-width:620px){ .two{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="clock">Final Exam · Dec 16 · 10am–noon</div>
+  <h1>Seminar Kit — Two American Families</h1>
+  <p class="sub">ENGL 1113-04 · Prof. James Cooper · Socratic Seminar + outline</p>
+</header>
+
+<nav>
+  <a href="#outline">The Outline</a>
+  <a href="#doc">Documentary</a>
+  <a href="#batman">Batman</a>
+  <a href="#rhobh">Housewives</a>
+  <a href="#spigel">Spigel</a>
+  <a href="#answers">If Asked</a>
+</nav>
+
+<div class="warn">
+  <strong>Before you print:</strong> B Number on it, name off. PBS's published transcript has
+  <strong>no timecodes</strong> — the quotes here are transcript-accurate, but cite them narratively
+  ("early in the 2024 film, right after the Briggs layoff") unless you scrub the video for minute marks.
+  Don't invent a timecode. Print a hard copy, <em>also</em> upload to D2L under Assignments, bring your books.
+</div>
+
+<h2 id="outline">The Outline</h2>
+
+<div class="card thesis">
+  <span class="label">¶1 — Thesis</span>
+  <p class="big">Two American Families documents an economic collapse with no villain to punish and
+  no ending to arrive at — thirty-three years of working harder for less. Batman Returns and
+  The Real Housewives of Beverly Hills are the two fantasies American audiences reached for in
+  its place: one invents a villain who can be destroyed, the other hides the collapse behind a
+  surface that can be admired. Spigel explains why both arrive the same way — through a machine
+  in the living room sold as a "temporary consumer solution" (p.&nbsp;42) to problems no consumer
+  purchase could fix.</p>
+</div>
+
+<div class="card">
+  <span class="label">¶2 — Batman · Extraction without production</span>
+  <p><strong>Topic sentence:</strong> Max Shreck's power plant is deindustrialization turned inside
+  out — a facility that employs no one and manufactures nothing, built solely to hoard a resource
+  the city already has.</p>
+  <blockquote>"Tony had been making up to $18 an hour plus benefits. Now, the jobs available to a
+  laid-off union worker commonly paid a fraction of that."
+  <span class="who">Bill Moyers, narration — 2024 installment, opening on the 1991 layoff</span></blockquote>
+  <p><strong>Film scene</strong> <span class="ts">~0:30–0:35</span> — Shreck pitches the plant as
+  civic revitalization ("so we can light the whole plaza without worrying about brownouts") while
+  it is secretly a capacitor built to steal and store Gotham's power.</p>
+  <p><strong>Wrap:</strong> Where the documentary shows an economy quietly ceasing to produce,
+  the film insists someone did it on purpose.</p>
+</div>
+
+<div class="card">
+  <span class="label">¶3 — Batman · The disposable worker</span>
+  <p><strong>Topic sentence:</strong> Selina Kyle is the laid-off worker compressed into a single
+  afternoon — loyal, competent, discarded the instant she becomes inconvenient to her employer's
+  interests.</p>
+  <blockquote>"You might as well get it in your mind it's not there no more. So, OK, bring
+  yourself down."
+  <span class="who">Claude Stanley, on losing his A.O. Smith job — 2013 film, early 1990s</span></blockquote>
+  <p><strong>Film scene</strong> <span class="ts">~0:35</span> — Selina: "I'm just an assistant… a
+  secretary… How can you be so mean to someone so meaningless?" Shreck: <strong>"I must protect my
+  interests, Ms. Kyle"</strong> — then pushes her out the window.</p>
+  <p><strong>Wrap:</strong> Selina gets to come back and kill her boss. Claude got $7-an-hour
+  waterproofing, a lung infection he couldn't insure, and $30,000 of medical debt. The fantasy
+  isn't that she suffers — it's that she gets to answer.</p>
+</div>
+
+<div class="card">
+  <span class="label">¶4 — Housewives · The surface that hides the collapse</span>
+  <p><strong>Topic sentence:</strong> Season 2 is not a show about wealth but about the
+  <em>performance</em> of wealth, and the Armstrong storyline is where that performance is revealed
+  to have been covering a collapse the whole time.</p>
+  <blockquote>"It's called 'rob Peter to pay Paul.' And I'm robbing Peter so much that Peter's just
+  standing there."
+  <span class="who">Jackie Stanley, covering Keith's tuition gap — 2013 film, 1995</span></blockquote>
+  <p><strong>Episode scene</strong> <span class="ts">S2E11 ~8–10 min</span> — Lisa Vanderpump's tea
+  party at Villa Rosa: china, finger sandwiches, gentility staged as a weapon, the invitation list
+  itself the instrument of exclusion. Set it against Kennedy Armstrong's 5th birthday in the same
+  stretch: ~250 guests, a mechanical bull, a hired celebrity singer, a horse as a gift — funded by
+  a man his own attorney said was over $1M in debt from "trying to keep up with expectations for
+  the lavish lifestyle portrayed on" the show.</p>
+  <p><strong>Wrap:</strong> Russell Armstrong died in August 2011, before these episodes aired.
+  The audience watches Taylor perform a happy marriage already knowing how it ended.</p>
+</div>
+
+<div class="card">
+  <span class="label">¶5 — Housewives · The labor the camera won't look at</span>
+  <p><strong>Topic sentence:</strong> The show depends on erasing exactly the working-class labor
+  the documentary takes as its only subject — nannies, planners, caterers and staff are visible in
+  every frame and never once discussed as work.</p>
+  <blockquote>"If our wages get raised, then everything else goes up. There is no wiggle room."
+  <span class="who">Terry Neumann, still loading trailers on nights in her sixties — 2024 installment</span></blockquote>
+  <p><strong>Episode scene</strong> <span class="ts">S2E14 mid-late</span> — as Taylor breaks down
+  under confrontation, Adrienne Maloof physically moves to <strong>cover Taylor's mouth</strong> to
+  stop her speaking. The Brandi–Kyle fight at this same party was cut from broadcast entirely and
+  sold separately as "The Lost Footage."</p>
+  <p><strong>Wrap:</strong> One text hides the factory floor; the other <em>is</em> the factory floor.</p>
+</div>
+
+<div class="card thesis">
+  <span class="label">¶6 — Conclusion</span>
+  <p>Both texts are instruments for handling an economic reality that can't be handled directly.
+  Batman Returns supplies a villain, a motive and a death — the accountability deindustrialization
+  never delivered. Real Housewives supplies a surface smooth enough to look at instead. Neither is
+  escapism exactly; both are management.</p>
+  <p><strong>For OCU and OKC:</strong> Oklahoma City is itself a boom-and-bust town that knows what
+  it is to have the floor drop — the oil bust, and a civic project of buying its way back into
+  feeling major-league. Students in this room are carrying Nicole Stanley's $90,000 against a
+  credential that was supposed to settle the question. The documentary's hardest finding isn't that
+  the families failed. It's that they worked harder every decade and ended up <em>less</em> secure.
+  Effort decoupled from outcome. That's the condition this room is being educated into.</p>
+  <p><strong>Dystopian storytelling:</strong> what a culture produces when it can see the gap between
+  the life on the screen and the life in the room, and needs a shape to put that gap into. Gotham is
+  that gap with a villain in it. Beverly Hills is that gap with the lights turned up. Milwaukee is
+  that gap with the lights left on and nobody to blame — and it's the only one of the three that's real.</p>
+</div>
+
+<h2 id="doc">Two American Families — the facts</h2>
+
+<p><a href="https://www.pbs.org/wgbh/frontline/documentary/two-american-families/">Watch on PBS →</a></p>
+
+<h3>Five installments (say this — it shows depth)</h3>
+<ol>
+  <li>"Minimum Wages: The New Economy" (1992, Moyers)</li>
+  <li>"Living on the Edge" (1995)</li>
+  <li>"Surviving the Good Times" (2000)</li>
+  <li>"Two American Families" (2013, 83 min)</li>
+  <li>"Two American Families: 1991–2024" (2024, 113 min)</li>
+</ol>
+
+<div class="two">
+<div class="card">
+  <h3>The Neumanns</h3>
+  <p><strong>Tony</strong> — laid off <strong>Briggs &amp; Stratton</strong>, 1991. Union job paid up
+  to $18/hr + benefits. Then sub-$6 retail, $8.25 nonunion molding, $14–15 machinist nights. By 2024:
+  self-employed handyman, 62, no retirement savings.</p>
+  <p><strong>Terry</strong> — door-to-door skin care, armored car guard, warehouse, nurse's assistant,
+  back to warehouse <em>night shift</em> at $19.10/hr by 2024. Divorced. <strong>Lost the house to
+  foreclosure</strong> — sold for ~$38,000.</p>
+  <p><strong>Kids:</strong> Daniel (dropped out, auto mechanic), Adam (lawn care $9/hr, left 10th
+  grade), Karissa (insurance coder ~$15/hr + benefits — the one with real mobility).</p>
+</div>
+<div class="card">
+  <h3>The Stanleys</h3>
+  <p><strong>Claude</strong> — laid off <strong>A.O. Smith</strong> assembly line, 1991. Then $7/hr
+  waterproofing; 1997 uninsured lung infection, two months hospitalized, ~$30,000 debt; airport
+  minimum wage; hospital security graveyard; ordained pastor; city sanitation ~$26,000/yr; retired
+  late 2023 on a small pension.</p>
+  <p><strong>Jackie</strong> — Briggs &amp; Stratton motor line → real estate (faced racial
+  discrimination in commissions) → church recovery programs. 2024: congestive heart failure and
+  diabetes, but <em>back in real estate</em> because retirement savings aren't enough.</p>
+  <p><strong>Kids:</strong> Keith (first to finish HS; nearly expelled over tuition; 23–24% APR cards;
+  now leads a Charlotte nonprofit), Nicole (master's in cybersecurity + <strong>$90,000 debt</strong>),
+  Klaudale (retired Navy IT), Omega (CNA).</p>
+</div>
+</div>
+
+<p>Milwaukee lost <strong>40,000+ manufacturing jobs</strong> in the surrounding decade.</p>
+
+<h3>More quotes, if you need them</h3>
+<blockquote>"I've applied over at grocery stores… Most of them will not pay $6 an hour. They're all
+less than $6 an hour."<span class="who">Tony Neumann, right after the layoff</span></blockquote>
+<blockquote>"I don't like having to go and ask and say, 'I have no food in the house'… I'd rather be
+on the giving side than the receiving."<span class="who">Terry Neumann at the food pantry, 1991 — dignity</span></blockquote>
+<blockquote>"My current balance for this credit card is $2,574.68. The interest on this is… close to 24%."<span class="who">Keith Stanley, 1999, nearly expelled over tuition</span></blockquote>
+<blockquote>"A lot of people have clothes every school year… And I wanted to be able to say, 'I have
+money in the bank.'"<span class="who">Karissa Neumann, recalling childhood</span></blockquote>
+<blockquote>"Not too long. [laughs] Not too long."<span class="who">Claude Stanley, near 60, asked how long he can keep doing physical labor</span></blockquote>
+<blockquote>"And I would interject, saying, 'What else?' We have no other choice."<span class="who">Jackie Stanley, on faith leaving no alternative</span></blockquote>
+
+<h3>Scenes you can name</h3>
+<ul>
+  <li>2013 opening — 1991 footage of the Briggs &amp; Stratton and A.O. Smith layoff lines</li>
+  <li>Terry at the food pantry, visibly uncomfortable</li>
+  <li>The Stanley sons' makeshift lawn-care business</li>
+  <li>Steel security doors going onto the Stanley house</li>
+  <li>Claude's 1997 hospital bed footage against the mounting bills</li>
+  <li><strong>The centerpiece:</strong> Terry walking through her foreclosed house, now owned by the
+  family who bought it for $38,000 — empty rooms</li>
+  <li>2024 — Tony on a job site in his 60s, listing his trades, the physical toll</li>
+  <li>2024 — Nicole's cybersecurity degree paired with $90,000 on screen</li>
+</ul>
+
+<h2 id="batman">Batman Returns</h2>
+
+<div class="card">
+  <h3>Verified timestamps (chapter-based)</h3>
+  <ul>
+    <li><span class="ts">1:26:37</span> Penguin's mayoral campaign speech, sabotaged by Batman</li>
+    <li><span class="ts">1:31:38</span> "I Am an Animal!" — renounces humanity, returns to the sewer</li>
+    <li><span class="ts">1:53:48</span> Catwoman electrocutes Shreck</li>
+    <li><span class="ts">1:55:38</span> Penguin's death — no Gotham elite present at the funeral</li>
+    <li><span class="ts">1:58:13</span> Ending, Catwoman alive, outside the restored order</li>
+  </ul>
+  <p style="color:var(--muted);font-size:.86rem">Early-film marks (~0:02 abandonment, ~0:08 tree
+  lighting, ~0:12 circus gang attack, ~0:20 sewer meeting, ~0:30 plant pitch, ~0:35 Selina's murder)
+  are reconstructed from scene order — verify against the stream before citing exact minutes.</p>
+</div>
+
+<h3>Critics</h3>
+<p><strong>Todd Alcott</strong> (ComicsBeat): Penguin "has nothing, and builds an empire — Batman has
+everything, and picks on little people." Penguin as "society's discarded victim."</p>
+<p><strong>Consensus reading:</strong> "the scariest figures in the film are the Shrecks, the market
+people in suits, who can effortlessly collaborate with the lumpen underworld in the interests of
+capital accumulation." No other Batman film so explicitly surfaces that Bruce Wayne is "the rich guy
+beating up the poor."</p>
+
+<h3>1992 context</h3>
+<ul>
+  <li>Released June 19, 1992, into the "jobless recovery" after the 1990–91 recession</li>
+  <li>Unemployment still <em>climbing</em> through June 1992 — peaked at <strong>7.8%</strong>, highest since 1984</li>
+  <li>Sept 1992: <strong>14.2%</strong> of Americans in poverty</li>
+  <li>Bush lost on the economy — "It's the economy, stupid"</li>
+</ul>
+
+<h2 id="rhobh">Real Housewives, Season 2</h2>
+
+<div class="card thesis">
+  <h3>The Armstrong collapse — the spine of the comparison</h3>
+  <p>Filmed early-to-mid 2011, aired Oct 2011–Mar 2012, in the 2008 crisis fallout.
+  <strong>Russell Armstrong died by suicide on August 15, 2011 — before the season aired.</strong>
+  His attorney said his ~$1M–1.5M debt came from "trying to keep up with expectations for the lavish
+  lifestyle portrayed on" the show. <em>His own lawyer named the show as a contributing cause of death.</em>
+  He and Taylor were separately sued over alleged bad-faith bankruptcy and misappropriation of
+  investor money — so the wealth wasn't merely overleveraged, it was allegedly partly fraudulent.
+  Bravo re-edited the finished season, re-cutting the premiere to open with the cast reacting to the
+  death straight to camera, and cutting a Taylor lingerie-shopping scene as tonally unbearable.</p>
+  <p><strong>Both assigned episodes were filmed before his death and aired after it.</strong> That gap
+  is the allegory.</p>
+</div>
+
+<div class="card">
+  <h3>S2E11 "Tempest in a Tea Party" <span style="font-weight:400;color:var(--muted)">(11/14/2011)</span></h3>
+  <ul>
+    <li><span class="ts">~8–10</span> Lisa's tea party at Villa Rosa — the invite list as social weapon</li>
+    <li><span class="ts">~12–15</span> Camille challenges Taylor: how can she expect friends to toast
+    her marriage while alleging abuse — "no one has ever seen a mark." Taylor's <em>credibility</em> on trial</li>
+    <li><span class="ts">~17–20</span> Lisa says she's "confused" about what to believe; Taylor breaks
+    down, says she feels like an excluded "junior high" kid</li>
+    <li><span class="ts">~27–30</span> Faye Resnick explains cycles of abuse — "invisible abuse is
+    still abuse"; Kyle openly doubtful. <strong>The episode's thesis scene on belief</strong></li>
+    <li><span class="ts">~32–35</span> Pandora's "Barbie Princess" bridesmaid dresses; planner Kevin
+    Lee's catchphrase <strong>"More is more is more"</strong> — excess stated as a value system</li>
+    <li><span class="ts">~38–40</span> Taylor freezes Camille out — the same exclusion she condemned
+    minutes earlier. Adrienne's aside: Taylor fears being <em>alone</em> more than what's happening
+    in her marriage</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>S2E14 "Malibu Beach Party from Hell" <span style="font-weight:400;color:var(--muted)">(12/5/2011)</span></h3>
+  <ul>
+    <li><strong>Early</strong> — Dr. Paul Nassif pressures Kyle about cosmetic procedures at the
+    party; she defends natural beauty — the body as an asset requiring investment</li>
+    <li><strong>Mid</strong> — Camille's friends arrive looking for a fight. D.D. corners Taylor:
+    "I'm sick of it. You won't return her phone calls."</li>
+    <li><strong>Mid-late</strong> — Taylor breaks down; <strong>Adrienne physically covers Taylor's
+    mouth</strong>. The single best image in the episode</li>
+    <li><strong>Late</strong> — Brandi kicks Taylor out of the party</li>
+    <li><strong>Cut entirely</strong> — the Brandi–Kyle physical fight was removed from broadcast and
+    sold as "The Lost Footage" (S2E24). The network edited the fight out and monetized it separately</li>
+    <li><strong>Close</strong> — Linda Thompson: "You guys are all embarrassing yourselves by being
+    out of control"</li>
+  </ul>
+</div>
+
+<h3>Scholars to name</h3>
+<ul>
+  <li><strong>Thorstein Veblen</strong>, <em>Theory of the Leisure Class</em> (1899) — "conspicuous
+  consumption," wasteful <em>visible</em> spending as competitive status display</li>
+  <li><strong>The New Republic, "Reality Bites" (2008)</strong> — the franchise captured "the cultural
+  and economic gestalt of the Bush years"</li>
+  <li><strong>"Elite erotica"</strong> — the inverse of poverty porn; watching the rich "drowning in
+  their own riches" as its own toxic spectacle</li>
+  <li><strong>Psarras</strong>, "Money Talks, Wealth Whispers" (2020) — the franchise encodes
+  <em>class ambivalence</em>: celebrates and ridicules wealth at once, letting recession audiences
+  feel aspiration and superiority simultaneously</li>
+  <li><strong>The neoliberal reading</strong> — success framed as individually achieved through
+  consumption and appearance, which <em>naturalizes</em> the idea that financial outcomes are personal
+  and moral rather than systemic. Exactly the ideology the Milwaukee families are the counter-case to</li>
+</ul>
+
+<h2 id="spigel">Spigel — page-verified</h2>
+
+<p>Lynn Spigel, "Television in the Family Circle," <em>Make Room for TV</em> (Univ. of Chicago Press,
+1992), pp. 36–72. Page numbers below are the book's own printed pagination.</p>
+
+<blockquote>"Television was the great family minstrel that promised to bring Mom, Dad, and the kids
+together; at the same time, it had to be carefully controlled so that it harmonized with the separate
+gender roles and social functions of individual family members… Television was supposed to bring the
+family together but still allow for social and sexual divisions in the home."
+<span class="who">pp. 36–37 — her core thesis</span></blockquote>
+
+<blockquote>"The family circle ads, like suburbia itself, were only a temporary consumer solution to
+a set of complicated political, economic, and social problems."
+<span class="who">p. 42 — the line that does the most work for your argument</span></blockquote>
+
+<blockquote>"The advertisements suggested that television would serve as a catalyst for the return to
+a world of domestic love and affection—a world that must have been quite different from the actual
+experiences of returning GIs and their new families in the chaotic years of readjustment to civilian life."
+<span class="who">p. 40</span></blockquote>
+
+<blockquote>"Would the television set become the master and the family its willing subject? The adage
+of the day became, 'Don't let the television set dominate you!'"
+<span class="who">p. 47 — Business Week called it the "New Cyclops," American Mercury the "Giant in the Living Room"</span></blockquote>
+
+<blockquote>"television has become a member of the family"
+<span class="who">p. 49 — magazines described ways to "welcome" television "into the family circle"</span></blockquote>
+
+<blockquote>"It seems likely that most readers in their cramped suburban homes did not follow these
+suggestions. A 1954 national survey showed that 85 percent of the respondents kept their sets in the
+living room."
+<span class="who">p. 67 — the mythology vs. the reality</span></blockquote>
+
+<p>Also usable: GE's 1955 "too much traffic for one TV to handle" ad, pp. 70–71 — a split screen with
+Mother and Daughter on a kitchen portable while Father watches football on the living-room console.
+A second television sold through sex-segregated domestic space.</p>
+
+<h2 id="answers">If he asks…</h2>
+
+<div class="card">
+  <h3>"Why Spigel and not Girard or Plato?"</h3>
+  <p>Because Spigel is the only one whose actual object of study is a screen inside a domestic space
+  selling an aspirational family image — which is structurally identical across all three texts.
+  Girard is the strong runner-up and genuinely excellent for Housewives (mimetic rivalry, and a
+  scapegoat cast out each season to restore group unity) but he strains on Batman Returns, where the
+  rivalry is closer to Freudian doubling than triangulated desire. Plato nails reality TV as the cave
+  but gives you almost nothing textured on Burton. Bettelheim is the best answer to "why superheroes
+  during hardship" — the monstrous changeling cast out by his parents is a literal fairy-tale
+  structure — but he does nothing at all for Housewives, where no fear is being safely processed.</p>
+</div>
+
+<div class="card">
+  <h3>"Isn't comparing a suicide to a factory closing in poor taste?"</h3>
+  <p>The comparison isn't mine — it's his attorney's. Richards named the show's lifestyle expectations
+  as the source of the debt. The point isn't that the deaths are equivalent; it's that both households
+  were spending enormous effort maintaining an <em>appearance</em> of solvency, and only one of them
+  was permitted to say so out loud.</p>
+</div>
+
+<div class="card">
+  <h3>"What do you mean by 'management' rather than escapism?"</h3>
+  <p>Escapism implies leaving. Neither text lets you leave — they both keep the economic anxiety fully
+  present and just change its shape. Batman Returns gives the anxiety a villain so it can be defeated.
+  Housewives gives it a surface so it can be admired. The anxiety stays in the room either way.
+  Spigel's "temporary consumer solution" is the same gesture: a purchase that reorganizes a problem it
+  cannot solve.</p>
+</div>
+
+<div class="card">
+  <h3>"Both texts are fiction. Why should a documentary be the lens?"</h3>
+  <p>Because the documentary is the only one of the three with no ending. Thirty-three years, five
+  installments, and the families are still working. Fiction has to resolve — Shreck dies, the season
+  finale airs. That structural difference <em>is</em> my argument about why these stories get popular:
+  they supply a resolution the real version withholds.</p>
+</div>
+
+<div class="card">
+  <h3>If you get stuck, ask one of these</h3>
+  <ul>
+    <li>"Which scene did you find hardest to watch, and why that one?"</li>
+    <li>"You used [scholar] — would your reading change if you'd used Spigel instead?"</li>
+    <li>"Do you think the show knows what it's doing, or is it accidental?"</li>
+    <li>"Where does your comparison break down? Mine breaks down at ___."</li>
+  </ul>
+  <p style="color:var(--muted);font-size:.88rem">Admitting where your own reading fails is the single
+  strongest move available in a Socratic seminar. It's a discussion, not a debate.</p>
+</div>
+
+<footer>
+  Built for the Dec 16 seminar · quotes are transcript-sourced, Spigel pages verified against the
+  1992 Univ. of Chicago printing · Batman early-film timestamps reconstructed, verify before citing
+</footer>
+
+</div>
+</body>
+</html>
