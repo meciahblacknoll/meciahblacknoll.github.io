@@ -110,6 +110,14 @@ ol.phase0 .txt{flex:1;font-size:14px}
 .corrected .fixtag{display:inline-block;color:var(--warn);font-weight:700;font-size:11px;letter-spacing:.04em;
   text-transform:uppercase;background:color-mix(in srgb, var(--warn) 14%, var(--panel));border-radius:999px;
   padding:1px 8px;margin-right:6px}
+.revised-box{border:1px solid var(--ok);border-radius:12px;background:color-mix(in srgb, var(--ok) 8%, var(--panel));
+  padding:14px 16px;margin:16px 0}
+.revised-box .fixtag.up{color:var(--ok);background:color-mix(in srgb, var(--ok) 14%, var(--panel))}
+
+/* ---- prominent link button ---- */
+.link-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--accent-ink)!important;
+  font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;text-decoration:none;margin:10px 0}
+.link-btn:active{opacity:.85}
 
 /* ---- hero pull-quote: strongest visual moment on the page ---- */
 .hero-quote{margin:22px 0;padding:22px 18px;border-radius:16px;text-align:center;
@@ -234,22 +242,60 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
   <p><strong>The 4–6 ft depth requirement is the whole design constraint, and it rules out two of your four
   options outright.</strong></p>
 
+  <p><strong>These dimensions are measured, not spec-sheet guesses</strong> — three of my four original
+  figures were wrong and the 3D model corrected them against primary sources. You can walk through all four
+  interiors yourself:</p>
+  <a class="link-btn" href="https://meciahblacknoll.github.io/rigs-rq2q/" target="_blank" rel="noopener">🚐 Open the 3D rigs model &rarr;</a>
+
   <div class="tablewrap"><div class="tablescroll">
   <table>
-    <thead><tr><th>Option</th><th>Interior length</th><th>4–6ft depth?</th><th>Standing?</th><th>Verdict</th></tr></thead>
+    <thead><tr><th>Option</th><th>Interior L×W×H (in)</th><th>Camera-to-subject</th><th>Standing?</th><th>Verdict</th></tr></thead>
     <tbody>
-      <tr><td>Acura MDX</td><td>90 in (7.5 ft)</td><td class="warn">marginal</td><td class="warn">❌ 33 in</td><td>Bed in frame. No.</td></tr>
-      <tr><td>Tesla Model Y</td><td>76 in (6.3 ft)</td><td class="warn">❌ no</td><td class="warn">❌ 30 in</td><td>No.</td></tr>
-      <tr class="hl"><td>High-roof cargo van</td><td>126–143 in</td><td class="ok">✅ workable</td><td class="ok">✅ 77–81 in</td><td>Tight but real</td></tr>
-      <tr class="hl"><td>16 ft box truck</td><td>192 in</td><td class="ok">✅✅ comfortable</td><td class="ok">✅✅ 90 in</td><td>Best, if insurable</td></tr>
+      <tr><td>Acura MDX</td><td>79 × 45 × 28.5 (at centre; lower at the sides)</td><td>—</td><td class="warn">❌ head 21.5 in through the roof</td><td>No studio. Bed is in frame.</td></tr>
+      <tr><td>Tesla Model Y</td><td>72 × 41 (44 max) × 29, hatch opening 26</td><td>—</td><td class="warn">❌ head 11 in through the roof</td><td>No.</td></tr>
+      <tr class="hl"><td>High-roof cargo van (Transit 148 EL)</td><td>172.2 × 54.8 between wells / 70.2 beltline × 81.5</td><td class="ok">90 in (7.5 ft) ✅✅</td><td class="ok">✅ 8.5 in head clearance</td><td>Better than I said — see below</td></tr>
+      <tr class="hl"><td>16 ft box truck</td><td>192 × 91 × 78 (Penske; U-Haul 15/17ft ≈ 86)</td><td class="ok">84 in (7.0 ft) ✅✅</td><td class="ok">✅ 4 in clearance</td><td>Best room, if insurable</td></tr>
     </tbody>
   </table>
   </div></div>
   <p class="tap-hint">scroll table &rarr;</p>
 
-  <p style="font-size:13px;color:var(--muted)">The research's honest read: <em>"a box truck with a dedicated,
-  curtained-off studio corner can likely meet the stated self-tape bar; a van is tighter but workable for
-  headshot-tight framing. Neither is plug-and-play the way a quiet bedroom is."</em></p>
+  <p style="font-size:12.5px;color:var(--muted)">Sources: MDX from an AcuraZine owner tape-measure with both
+  rows folded (the 90.9 cu ft spec is correct, the usable rectangle is smaller); Model Y from TesModsParts and
+  owner mattress guides; Transit from The Vansmith quoting Ford spec; box from Truck Packer.</p>
+
+  <div class="revised-box">
+    <span class="fixtag up">⬆️ revised upward</span>
+    <h3 style="color:var(--ink);margin-top:8px">The van is stronger than I originally wrote</h3>
+    <p>I had the Transit at 126–143 in. That was the 130 WB and the regular 148 — the 148 "extended" is
+    <strong>172.2 in</strong>, nearly 30 inches longer. That changes the verdict: the van gives 90 in (7.5 ft)
+    of camera-to-subject distance, which comfortably exceeds the 4–6 ft casting standard rather than scraping
+    it. Both softboxes land at a true 45°, with the key light standing on the galley counter and the subject
+    28 in off a roll-down backdrop.</p>
+
+    <div class="callout">
+      <span class="tag">⚠️ Two build constraints the model surfaced</span>
+      <strong>70.2 in at the beltline against a 70 in sleeper is a 0.2 in margin.</strong> A crosswise bed
+      physically fits with nothing to spare — the model notches the wall panels from 34–52 in at the bed to
+      make it work. Decide crosswise-with-notch vs lengthwise before drawing any cabinets.<br><br>
+      <strong>The bed blocks the rear doors</strong>, so the backdrop can't hang on them. It becomes a
+      ceiling roller at the front edge of the bed instead.
+    </div>
+
+    <p>The box truck's studio is a genuine 42 × 123 in room with a door, 84 in camera-to-subject, and your
+    fold-flat rack collapses to 6.5 in against its wall.</p>
+    <p style="font-size:13px;color:var(--muted)">The research's honest read still stands on everything except
+    the van's tightness: <em>"a box truck with a dedicated, curtained-off studio corner can likely meet the
+    stated self-tape bar... Neither is plug-and-play the way a quiet bedroom is."</em></p>
+
+    <div class="callout">
+      <span class="tag">⚠️ Not yet priced</span>
+      The studio kit itself — tripod, two softboxes, roll-down backdrop, mic. The research priced the
+      vehicle builds but never the gear, so every van and truck total on this page is carrying an unpriced
+      line. Budget $250–510 from the gear BOM in <code>research/08</code>.
+    </div>
+  </div>
+
   <p style="font-size:13px;color:var(--muted)">New failure modes nobody's acting-coach guide covers: rain on
   a metal roof, the ventilation fan you need for condensation control is itself noise, and a dead battery
   means a missed audition.</p>
@@ -1008,6 +1054,18 @@ part — which is that I can't currently afford to pay $800 a month for anything
 
 <section id="files">
   <h2>Files</h2>
+
+  <div class="panel">
+    <h3 style="color:var(--ink);margin-top:0">📱 Read this on your phone</h3>
+    <ul style="margin:0 0 10px">
+      <li><strong>The plan</strong> — this page. No login, works in iOS Safari, the Phase 0 checklist saves
+      your taps.</li>
+      <li><strong>The 3D rigs</strong> — all four interiors, toggle the systems, a 5'10" figure for scale,
+      side-by-side compare view, itemized budget per vehicle.</li>
+    </ul>
+    <a class="link-btn" href="https://meciahblacknoll.github.io/rigs-rq2q/" target="_blank" rel="noopener">🚐 Open the 3D rigs model &rarr;</a>
+  </div>
+
   <div class="tablewrap"><div class="tablescroll">
   <table>
     <thead><tr><th>File</th><th>What's in it</th></tr></thead>
