@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Four Rigs Compared</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#efe9df;--panel:#f8f5ee;--ink:#2a2420;--muted:#6f655b;--line:#d9d0c2;--accent:#8a5a2b;--accent-ink:#fff;--chip:#e6ddcf;--ok:#3f7a4a;--warn:#b0392e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1917;--panel:#26211e;--ink:#efe7db;--muted:#a79c8e;--line:#3b332d;--accent:#d9a35f;--accent-ink:#1c1917;--chip:#342c26;--ok:#7fc08a;--warn:#e07a6e}}
+:root[data-theme="dark"]{--bg:#1c1917;--panel:#26211e;--ink:#efe7db;--muted:#a79c8e;--line:#3b332d;--accent:#d9a35f;--accent-ink:#1c1917;--chip:#342c26;--ok:#7fc08a;--warn:#e07a6e}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:12px 16px 6px}
+h1{font:600 22px/1.1 "Fraunces",Georgia,serif;margin:0}
+header .sub{color:var(--muted);font-size:13px}
+#wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:0 16px;min-height:0}
+@media (max-width:900px){#wrap{grid-template-columns:1fr;grid-template-rows:minmax(300px,55vh) auto}}
+#stage{position:relative;border-radius:10px;overflow:hidden;background:#cfc6b8;min-height:300px}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:12px;top:10px;font-size:12px;color:#2a2420;background:rgba(248,245,238,.88);padding:6px 9px;border-radius:6px;max-width:calc(100% - 24px)}
+#panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;min-height:0;min-width:0}
+#panel h2{font:600 17px/1.2 "Fraunces",Georgia,serif;margin:0 0 4px}
+#panel .n{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#panel h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+#panel ul{margin:0;padding-left:18px}
+#panel li{margin:3px 0}
+#panel p{margin:6px 0}
+#panel .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px}
+.chip.w{color:var(--warn)} .chip.g{color:var(--ok)}
+table.b{width:100%;border-collapse:collapse;font-size:12px;margin:2px 0 6px}
+.b td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.b td:last-child{text-align:right;white-space:nowrap}
+.b tr.t td{font-weight:600;border-top:2px solid var(--line);border-bottom:none}
+.b tr.h td{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:none;padding-top:8px}
+.as{color:var(--muted);font-style:italic}
+.verdict{border-left:3px solid var(--accent);padding:6px 10px;margin:10px 0;background:var(--chip);border-radius:0 6px 6px 0}
+.gotcha{border-left:3px solid var(--warn);padding:6px 10px;margin:10px 0;border-radius:0 6px 6px 0}
+.gotcha b{color:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#veh,#show{display:flex;gap:4px;flex-wrap:wrap}
+#veh button,#show button{padding:4px 10px;font-size:12px}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><h1>Four Rigs Compared</h1><span class="sub">Interiors of the four vehicle-dwelling options at true scale, in inches. A 5 ft 10 in figure in each. Budgets are lifted from the sourced cost model (01-vehicle-cost-research.md); dimensions were re-verified against published specs and owner measurements. Drag to orbit, scroll to zoom.</span></header>
+<div id="wrap">
+  <div id="stage"><canvas id="c"></canvas><div id="hud"></div></div>
+  <aside id="panel"></aside>
+</div>
+<div class="bar">
+  <span class="lbl">Vehicle</span><div id="veh"></div>
+  <span class="lbl">Show</span><div id="show">
+    <button data-g="shell" class="on">Shell</button><button data-g="insul" class="on">Insulation</button><button data-g="furn" class="on">Furniture</button><button data-g="elec" class="on">Electrical</button><button data-g="studio" class="on">Studio</button><button data-g="human" class="on">Human figure</button><button data-g="dims">Dimensions</button><button id="t-xray">X-ray</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+// Plan coordinates, like the bed model: x across the vehicle (driver side at 0), y along it (rear door at 0, cab at L), z up. P maps to three.
+const P=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xcfc6b8);
+const camera=new THREE.PerspectiveCamera(50,1,1,4000);
+
+function woodTex(base,dark,w=512){const c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,w);for(let y=0;y<w;y+=2){g.globalAlpha=0.05+0.12*Math.abs(Math.sin(y*0.045)+0.4*Math.sin(y*0.17));g.fillStyle=dark;g.fillRect(0,y,w,1+Math.random()*2);}g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+function noiseTex(base,grain,scale,w=256){const c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,w);for(let i=0;i<w*w*0.35;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*grain})`;g.fillRect(Math.random()*w,Math.random()*w,1,1);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(scale,scale);return t;}
+const vinylTex=woodTex('#8a6a4e','#4a3421'); vinylTex.repeat.set(1,6);
+const M={
+  shell:new THREE.MeshStandardMaterial({color:0xd4d7da,roughness:0.55,metalness:0.35,side:THREE.BackSide}),
+  shellFloor:new THREE.MeshStandardMaterial({map:noiseTex('#6c6a66',0.3,8),roughness:1}),
+  edge:new THREE.LineBasicMaterial({color:0x2a2420}),
+  well:new THREE.MeshStandardMaterial({color:0xb9bfc4,roughness:0.5,metalness:0.4}),
+  thins:new THREE.MeshStandardMaterial({color:0xe9e4da,roughness:1,transparent:true,opacity:0.8}),
+  foam:new THREE.MeshStandardMaterial({color:0xf2b8c6,roughness:1,transparent:true,opacity:0.8}),
+  panel:new THREE.MeshStandardMaterial({color:0xf1ede4,roughness:0.9}),
+  panelIn:new THREE.MeshStandardMaterial({color:0xf1ede4,roughness:0.9,side:THREE.BackSide}),
+  thinsIn:new THREE.MeshStandardMaterial({color:0xe9e4da,roughness:1,side:THREE.BackSide}),
+  foamIn:new THREE.MeshStandardMaterial({color:0xf2b8c6,roughness:1,side:THREE.BackSide}),
+  vinyl:new THREE.MeshStandardMaterial({map:vinylTex,roughness:0.6}),
+  ply:new THREE.MeshStandardMaterial({map:woodTex('#e3c99a','#9a7a4a'),roughness:0.8}),
+  pine:new THREE.MeshStandardMaterial({map:woodTex('#d8ab6a','#7a4e22'),roughness:0.7}),
+  walnut:new THREE.MeshStandardMaterial({map:woodTex('#5a3b26','#241509'),roughness:0.55}),
+  matt:new THREE.MeshStandardMaterial({color:0xf1efe8,roughness:1}),
+  foamBed:new THREE.MeshStandardMaterial({color:0xe8dcc0,roughness:1}),
+  reflectix:new THREE.MeshStandardMaterial({color:0xcfd6dc,roughness:0.25,metalness:0.8,transparent:true,opacity:0.4,depthWrite:false}),
+  shade:new THREE.MeshStandardMaterial({color:0x2b2b30,roughness:0.9,transparent:true,opacity:0.35,depthWrite:false}),
+  curtain:new THREE.MeshStandardMaterial({color:0x4a4f58,roughness:1,transparent:true,opacity:0.45,side:THREE.DoubleSide,depthWrite:false}),
+  backdrop:new THREE.MeshStandardMaterial({color:0x9a9a96,roughness:1,side:THREE.DoubleSide}),
+  backdropT:new THREE.MeshStandardMaterial({color:0x9a9a96,roughness:1,side:THREE.DoubleSide,transparent:true,opacity:0.55,depthWrite:false}),
+  steel:new THREE.MeshStandardMaterial({color:0x3a3f45,roughness:0.4,metalness:0.7}),
+  zinc:new THREE.MeshStandardMaterial({color:0xb9bfc4,roughness:0.35,metalness:0.8}),
+  black:new THREE.MeshStandardMaterial({color:0x1d1d1f,roughness:0.7}),
+  white:new THREE.MeshStandardMaterial({color:0xf4f4f0,roughness:0.6}),
+  battery:new THREE.MeshStandardMaterial({color:0x2b2b30,roughness:0.6}),
+  orange:new THREE.MeshStandardMaterial({color:0xd9782a,roughness:0.7}),
+  blue:new THREE.MeshStandardMaterial({color:0x2b6cb0,roughness:0.6}),
+  red:new THREE.MeshStandardMaterial({color:0xb0392e,roughness:0.7}),
+  green:new THREE.MeshStandardMaterial({color:0x3f7a4a,roughness:0.7}),
+  solar:new THREE.MeshStandardMaterial({color:0x1f2a44,roughness:0.3,metalness:0.5}),
+  led:new THREE.MeshStandardMaterial({color:0xfff2d6,emissive:0xffe0a0,emissiveIntensity:1.0}),
+  skin:new THREE.MeshStandardMaterial({color:0xc68e6a,roughness:0.9}),
+  cloth:new THREE.MeshStandardMaterial({color:0x3b5f8a,roughness:1}),
+  ghost:new THREE.MeshStandardMaterial({color:0xb0392e,roughness:1,transparent:true,opacity:0.45,depthWrite:false}),
+  chalk:new THREE.LineBasicMaterial({color:0x2b6cb0}),
+  water:new THREE.MeshStandardMaterial({color:0x9fc7e8,roughness:0.3,transparent:true,opacity:0.85}),
+  propane:new THREE.MeshStandardMaterial({color:0xd0d4d8,roughness:0.5,metalness:0.4}),
+};
+function mesh(parent,geo,mat,pos,shadow=true){const m=new THREE.Mesh(geo,mat);m.position.copy(pos);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m;}
+function pbox(parent,x,y,z,dx,dy,dz,mat,shadow=true){return mesh(parent,new THREE.BoxGeometry(dx,dz,dy),mat,P(x+dx/2,y+dy/2,z+dz/2),shadow);}
+function pcyl(parent,x,y,z,r,h,mat,axis='z'){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),mat);m.castShadow=true;m.receiveShadow=true;
+  if(axis==='z'){m.position.copy(P(x,y,z+h/2));} else if(axis==='y'){m.rotation.x=Math.PI/2;m.position.copy(P(x,y+h/2,z));} else {m.rotation.z=Math.PI/2;m.position.copy(P(x+h/2,y,z));} parent.add(m);return m;}
+// an inset back-face box: the finish layer seen from outside, like the shell
+function innerBox(parent,x0,y0,z0,x1,y1,z1,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0),mat);m.position.copy(P((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));m.receiveShadow=true;parent.add(m);return m;}
+function sph(parent,x,y,z,r,mat){return mesh(parent,new THREE.SphereGeometry(r,16,12),mat,P(x,y,z));}
+let labelScale=1;
+function label(g,text,pos,w=22,color='#2a2420',bg='rgba(248,245,238,0.92)'){w*=labelScale;const c=document.createElement('canvas');c.width=768;c.height=96;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,768,96);x.fillStyle=color;let fs=34;x.font=`bold ${fs}px sans-serif`;while(x.measureText(text).width>730&&fs>14){fs-=2;x.font=`bold ${fs}px sans-serif`;}x.textAlign='center';x.fillText(text,384,48+fs*0.35);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(w,w*96/768,1);sp.position.copy(pos);g.add(sp);return sp;}
+function dimLine(g,a,b,text){g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(...a),P(...b)]),M.chalk));
+  for(const p of [a,b]){const t=new THREE.Mesh(new THREE.SphereGeometry(0.6,8,6),new THREE.MeshBasicMaterial({color:0x2b6cb0}));t.position.copy(P(...p));g.add(t);}
+  label(g,text,P((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2+2),Math.max(14,text.length*0.9),'#2b6cb0','rgba(248,245,238,0.9)');}
+
+// ---------- the 5 ft 10 in figure (70 in): legs 33, torso 24, neck 3, head dia 10 ----------
+function human(g,pose,x,y,z,opts={}){const sk=opts.ghost?M.ghost:M.skin, cl=opts.ghost?M.ghost:M.cloth; const h=new THREE.Group(); g.add(h);
+  if(pose==='stand'){ for(const dx of [-4,4]) pcyl(h,dx,0,0,2.6,33,cl); pbox(h,-7.5,-4.5,33,15,9,24,cl); for(const dx of [-9.6,9.6]) pcyl(h,dx,0,34,1.9,24,cl); pcyl(h,0,0,57,1.8,3,sk); sph(h,0,0,65,5,sk); for(const dx of [-4,4]) pbox(h,dx-2.6,-8,0,5.2,10,2.5,M.black); }
+  else if(pose==='lie'){ // on the back, feet at local y=0, head toward +y, resting on the surface at local z=0
+    for(const dx of [-4,4]) pcyl(h,dx,0,2.6,2.6,33,cl,'y'); pbox(h,-7.5,33,0,15,24,9,cl); for(const dx of [-9.6,9.6]) pcyl(h,dx,34,3,1.9,24,cl,'y'); pcyl(h,0,57,5,1.8,3,sk,'y'); sph(h,0,65,5,5,sk); for(const dx of [-4,4]) pbox(h,dx-2.6,0,0,5.2,2.5,10,M.black); }
+  else if(pose==='sit'){ // seated: hips at origin, thighs toward -y, torso up. Sitting height 36 in above the seat
+    for(const dx of [-4,4]) pcyl(h,dx,-18,2.6,2.6,18,cl,'y'); for(const dx of [-4,4]) pbox(h,dx-2.6,-20,-16,5.2,4,16,cl); pbox(h,-7.5,-4.5,0,15,9,24,cl); for(const dx of [-9.6,9.6]) pcyl(h,dx,-2,1,1.9,22,cl); pcyl(h,0,0,24,1.8,3,sk); sph(h,0,0,32,5,sk); }
+  h.position.copy(P(x,y,z)); if(opts.rotY) h.rotation.y=opts.rotY; h.userData.pose=pose; return h;}
+
+// ---------- vehicles ----------
+// Each vehicle: verified cargo bay in inches, a floor build height f (what the insulation/floor adds), and build functions per toggle group.
+const GROUPS=['shell','insul','furn','elec','studio','human','dims','roof','notes'];
+const V=[
+{id:'mdx',name:'2014 Acura MDX (owned)',short:'MDX',L:79,W:45,Wmax:45,H:28.5,f:0,stand:false,
+ src:'Owner tape measure, 3G MDX with 2nd and 3rd rows folded: 79 x 45 x 28.5 in, height is at the centre and drops toward the sides (AcuraZine). 90.9 cu ft spec is Acura\'s. The brief\'s 90 x 45 x 33 was too generous on length and height.',
+ build(g,v){ const {L,W,H}=v;
+  // sleep platform 30 wide on the driver side, 10 in of storage under it, 3 in foam
+  pbox(g.furn,0,0,9.25,30,L,0.75,M.ply); for(const x of [0,28.5]) pbox(g.furn,x,0,0,1.5,L,9.25,M.pine); for(const y of [0,L/2-0.75,L-1.5]) pbox(g.furn,1.5,y,0,27,1.5,9.25,M.pine);
+  pbox(g.furn,0.5,1,10,29,L-2,3,M.foamBed);
+  // folding 100 W panel stored under the platform
+  pbox(g.elec,3,20,0.5,21,24,1.5,M.solar);
+  // fridge, power station, fan, loo along the passenger side
+  pbox(g.furn,31,L-24,0,12.6,22.6,15.9,M.black); label(g.notes,'23 qt 12 V fridge',P(37,L-12,19),16);
+  pbox(g.elec,31,L-36,0,8.5,14,9.7,M.orange); label(g.notes,'Jackery 500/1000',P(37,L-29,13),16);
+  pbox(g.furn,31,8,0,13,13,14,M.white); pcyl(g.furn,37.5,14.5,14,6.5,0.5,M.black); label(g.notes,'Luggable Loo',P(37,14,17.5),14);
+  pbox(g.elec,W-1.2,30,16,1.2,12,10,M.shade); pcyl(g.elec,W-0.6,36,21,4.5,0.6,M.zinc,'x'); label(g.notes,'12 V window fan',P(W-3,36,27.5),14);
+  // Reflectix in the side glass (z 16-26), privacy curtain to the front seats
+  for(const x of [0.3,W-0.6]) for(const y of [6,40]) pbox(g.insul,x,y,16,0.3,28,10,M.reflectix,false);
+  pbox(g.insul,0.5,L-0.6,0,W-1,0.3,H-0.5,M.curtain,false);
+  // the figure: lying fits with 9 in to spare; sitting up does not
+  human(g.human,'lie',15,4,13); const ghost=human(g.human,'sit',15,45,13,{ghost:true}); ghost.userData.ghost=true;
+  label(g.notes,'sitting height 36 in vs 15.5 in over the pad',P(W/2,30,H+4),36,'#b0392e');
+  dimLine(g.dims,[-4,0,0],[-4,L,0],'79 in'); dimLine(g.dims,[0,-4,0],[W,-4,0],'45 in'); dimLine(g.dims,[-4,-4,0],[-4,-4,H],'28.5 in at centre');
+ }},
+{id:'tesla',name:'Tesla Model Y, Camp Mode',short:'Model Y',L:72,W:41,Wmax:44,H:29,f:0,stand:false,
+ src:'Flat floor with the 2nd row folded about 72 in; roughly 41 in between the wheel wells (44 in max); about 29 in of height at the front dropping to a 26 in hatch opening (TesModsParts, owner mattress guides). The brief\'s 76 x 40 x 30 ran long.',
+ build(g,v){ const {L,W,Wmax,H}=v;
+  // wheel wells pinch the floor to 41 in
+  for(const x of [0,Wmax-1.5]) pbox(g.shell,x,8,0,1.5,28,9,M.well);
+  // TESMAT: 72 x 41 x 3 on the folded seats, shades in the glass, a track-slide curtain to the front seats
+  pbox(g.furn,1.5,0.5,0,W,L-1,3,M.matt); label(g.notes,'TESMAT 3 in',P(Wmax/2,10,6),12);
+  for(const x of [0.3,Wmax-0.6]) for(const y of [12,44]) pbox(g.insul,x,y,16,0.3,24,10,M.shade,false);
+  pbox(g.insul,0.5,L-0.6,0,Wmax-1,0.3,H-0.5,M.curtain,false);
+  human(g.human,'lie',Wmax/2,1,3); const ghost=human(g.human,'sit',Wmax/2,42,3,{ghost:true}); ghost.userData.ghost=true;
+  label(g.notes,'sitting height 36 in vs 26 in of headroom',P(Wmax/2,30,H+4),34,'#b0392e');
+  // the overnight battery drain, as floating labels
+  label(g.notes,'overnight drain, mild 60-70 F: 8-10% of the pack',P(Wmax/2,L-10,H+8),40,'#3f7a4a');
+  label(g.notes,'near-freezing, heat on: 15-20%',P(Wmax/2,L-10,H+14),34,'#8a5a2b');
+  label(g.notes,'sub-zero, heat on: 30-50% every night',P(Wmax/2,L-10,H+20),40,'#b0392e');
+  dimLine(g.dims,[-4,0,0],[-4,L,0],'72 in'); dimLine(g.dims,[1.5,-4,0],[1.5+W,-4,0],'41 in between wells'); dimLine(g.dims,[-4,-4,0],[-4,-4,H],'29 in');
+ }},
+{id:'van',name:'Ford Transit 148 EL high roof',short:'Cargo van',L:172.2,W:54.8,Wmax:70.2,H:81.5,f:1.5,stand:true,star:true,
+ src:'Ford spec via The Vansmith: cargo floor 172.2 in on the 148 in extended wheelbase (143.7 on the regular 148, 126.0 on the 130), 81.5 in high roof, 54.8 in between the wheel wells, 70.2 in max at the beltline. The brief\'s 126-143 in was the regular-wheelbase van, not the extended.',
+ build(g,v){ const {L,W,Wmax,H,f}=v; const t=1.5, xi=t, xo=Wmax-t, yo=L-t, zc=H-t; const wellW=(Wmax-W)/2;
+  for(const x of [0,Wmax-wellW]) pbox(g.shell,x,30,0,wellW,40,13.5,M.well);
+  // insulation + panels: 1 in Thinsulate/Low-E, 1/2 in ply skin; plywood subfloor + vinyl plank 1.5 in. Panels notched at bed level so the 70.2 in beltline is usable for sleeping across
+  pbox(g.insul,0,0,0,Wmax,L,0.75,M.ply,false); pbox(g.insul,0,0,0.75,Wmax,L,0.75,M.vinyl,false);
+  innerBox(g.insul,t,0,f+0.1,Wmax-t,L-t,H-t,M.panelIn); innerBox(g.insul,t-0.5,0,f+0.05,Wmax-t+0.5,L-t+0.5,H-t+0.5,M.thinsIn);
+  // fixed bed across the back at 34 in, 40 in deep, garage underneath; 6 in foam; plywood bulkhead at the garage front
+  const bedZ=34, bedD=40;
+  pbox(g.furn,0,0,bedZ-0.75,Wmax,bedD,0.75,M.ply); for(const y of [0,bedD-1.5]) pbox(g.furn,xi,y,f,1.5,1.5,bedZ-0.75-f,M.pine); for(const x of [xi,xo-1.5]) pbox(g.furn,x,0,bedZ-4,1.5,bedD,3.25,M.pine); for(const x of [xi,Wmax/2-0.75,xo-1.5]) pbox(g.furn,x,bedD-1.5,f,1.5,1.5,bedZ-0.75-f,M.pine);
+  pbox(g.furn,0.2,0.5,bedZ,Wmax-0.4,bedD-1,6,M.foamBed); pbox(g.furn,xi,bedD-2,f,xo-xi,0.75,bedZ-0.75-f,M.ply);
+  // galley on the driver side: 60 in carcass, cooktop, sink, chest fridge, 20 gal tank + pump under the counter
+  const gy0=44, gy1=104, cz=36;
+  pbox(g.furn,xi+0.5,gy0,f,21.5,gy1-gy0,cz-f-1.5,M.walnut); pbox(g.furn,xi+0.5,gy0,cz-1.5,23,gy1-gy0,1.5,M.ply);
+  pbox(g.furn,xi+2,gy0+4,cz,20,12,2.5,M.black); for(const y of [gy0+7,gy0+13]) pcyl(g.furn,xi+12,y,cz+2.5,3.5,0.4,M.zinc);
+  pbox(g.furn,xi+4,gy0+22,cz-1.6,15,13,1.7,M.zinc); pcyl(g.furn,xi+11,gy0+36,cz,0.6,9,M.zinc); pcyl(g.furn,xi+11,gy0+36-5,cz+9,0.6,6,M.zinc,'y');
+  pbox(g.furn,xi+2,gy0+2,f,12,24,16,M.water); label(g.notes,'20 gal fresh + 12 V pump',P(xi+8,gy0+14,f+19),20); pbox(g.elec,xi+15,gy0+10,f,4,6,3,M.blue);
+  pbox(g.furn,xi+2,gy0+30,f,17,23,21,M.black); label(g.notes,'12 V chest fridge',P(xi+10,gy0+42,f+24),18);
+  // workstation on the passenger side, 22 in deep desk at 29 in, a stool that doubles as the taping seat
+  const dy0=118, dy1=158; pbox(g.furn,xo-22.5,dy0,28,22.5,dy1-dy0,1,M.ply); for(const y of [dy0+1,dy1-2.5]) pbox(g.furn,xo-22,y,f,1.5,1.5,28-f,M.steel);
+  pbox(g.furn,xo-13,dy0+12,29,11,8,0.6,M.black); label(g.notes,'desk 22 x 40 in',P(xo-11,dy0+20,33),16);
+  // propane heater on the floor, cassette toilet in the garage behind the rear doors
+  pbox(g.furn,xo-13,162,f,11,9,15,M.propane); pbox(g.furn,xo-11,164,f+5,7,0.5,7,M.orange); label(g.notes,'propane heater',P(xo-7,166,f+18),16);
+  pbox(g.furn,xo-20,2,f,16,16,17,M.white); label(g.notes,'cassette toilet (garage)',P(xo-12,10,f+20),22);
+  // electrical in the garage: 2 x 100 Ah LiFePO4, 2000 W inverter and controller on the bulkhead, shore inlet by the rear door, 400 W on the roof
+  for(const x of [xi+2,xi+16]) pbox(g.elec,x,3,f,13,7,9,M.battery); label(g.notes,'200 Ah LiFePO4',P(xi+15,6,f+12),18);
+  pbox(g.elec,xi+2,bedD-6,f+14,16,4,8,M.steel); pbox(g.elec,xi+22,bedD-5,f+14,6,3,8,M.blue); label(g.notes,'2000 W inverter + MPPT',P(xi+14,bedD-8,f+26),22);
+  pbox(g.elec,xi+0.5,4,40,1.5,4,4,M.black); label(g.notes,'shore inlet',P(xi+3,6,46),12);
+  for(const y of [60,105]) for(const x of [4,Wmax/2+2]) pbox(g.roof,x,y,H+2,Wmax/2-6,42,1.4,M.solar); for(const y of [60,105]) for(const x of [4,Wmax/2+2]) for(const dx of [2,Wmax/2-10]) pbox(g.roof,x+dx,y+2,H,2,38,2,M.zinc);
+  pbox(g.roof,Wmax/2-7,118,H-0.5,14,14,4,M.white); pbox(g.roof,Wmax/2-6,119,H-1.6,12,12,1.1,M.black); label(g.notes,'MaxxAir fan',P(Wmax/2,125,H+8),14);
+  // THE SELF-TAPE STUDIO. The bed blocks the rear doors, so the backdrop is a roll-down on a ceiling roller at the bed's front edge; the camera shoots toward the rear from a tripod just behind the cab bulkhead
+  const bdY=bedD+2, subjY=bdY+28, camY=L-12, camX=Wmax/2;
+  pcyl(g.studio,xi+1,bdY,zc-3,1.5,xo-xi-2,M.steel,'x'); pbox(g.studio,xi+2,bdY-0.3,f,xo-xi-4,0.3,zc-4.5-f,M.backdropT,false); label(g.notes,'roll-down backdrop at the bed edge',P(Wmax/2,bdY,zc+4),30);
+  pcyl(g.studio,camX,subjY,f,7,1,M.black); pcyl(g.studio,camX,subjY,f+1,1,17,M.steel); pcyl(g.studio,camX,subjY,f+18,7,1.5,M.walnut); label(g.notes,'subject on the stool',P(camX,subjY,f+24),22);
+  for(const a of [0,2.1,4.2]) { const lx=camX+9*Math.sin(a), ly=camY+9*Math.cos(a); const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,50,8),M.steel); leg.position.copy(P((camX+lx)/2,(camY+ly)/2,f+24)); leg.lookAt(P(lx,ly,f)); leg.rotateX(Math.PI/2); leg.castShadow=true; g.studio.add(leg); }
+  pbox(g.studio,camX-2.5,camY-2,f+48,5,4,3,M.black); pcyl(g.studio,camX,camY-4,f+49.5,1.3,3,M.black,'y');
+  const ly=subjY+22; for(const [x,z0] of [[xi+11.5,cz],[xo-11.5,f]]) { pcyl(g.studio,x,ly,z0,6,0.6,M.black); pcyl(g.studio,x,ly,z0,0.5,f+56-z0,M.steel); const sb=pbox(g.studio,x-10,ly-4,f+56,20,8,20,M.white); sb.rotation.y=(x<Wmax/2?-0.8:0.8); pbox(g.studio,x-9,ly-4.5,f+57,18,0.3,18,M.led,false).rotation.y=sb.rotation.y; }
+  label(g.notes,'softboxes at 45 deg; key light stands on the galley counter',P(Wmax/2,ly,f+84),40);
+  const dist=camY-subjY; dimLine(g.dims,[camX+14,subjY,f+42],[camX+14,camY,f+42],`camera to subject ${dist.toFixed(0)} in (${(dist/12).toFixed(1)} ft)`); dimLine(g.dims,[camX-14,bdY,f+36],[camX-14,subjY,f+36],`${subjY-bdY} in off the backdrop`);
+  v.camDist=dist; v.bdDist=subjY-bdY;
+  // the standing figure in the aisle, and a second one asleep across the bed: 70 in on a 70.2 in beltline
+  human(g.human,'stand',Wmax/2,128,f); const sl=human(g.human,'lie',0,20,bedZ+6,{rotY:-Math.PI/2}); sl.position.copy(P(0.1,20,bedZ+6)); sl.userData.lie=true;
+  label(g.notes,'70.2 in beltline, you are 70 in: panels notched 34 to 52',P(Wmax/2,20,bedZ+24),36);
+  dimLine(g.dims,[-4,0,0],[-4,L,0],'172.2 in cargo floor'); dimLine(g.dims,[wellW,-4,0],[wellW+W,-4,0],'54.8 in between wells'); dimLine(g.dims,[0,-10,40],[Wmax,-10,40],'70.2 in at the beltline'); dimLine(g.dims,[-4,-4,0],[-4,-4,H],'81.5 in');
+ }},
+{id:'box',name:'16 ft box truck',short:'Box truck',L:192,W:91,Wmax:91,H:78,f:1.5,stand:true,
+ src:'Penske 16 ft spec: 192 x 91 x 78 in inside, 800 cu ft (Truck Packer). The brief\'s 90 in height was wrong for a 16 ft Penske; U-Haul 15 and 17 ft boxes are taller at about 86 in. Confirm the unit you buy.',
+ build(g,v){ const {L,W,H,f}=v; const t=2.5, xi=t, xo=W-t, yo=L-t, zc=H-t;
+  // 2 in foam board + 1/2 in panel on walls and ceiling, 1.5 in floor; the roll-up door at y=0 stays bare
+  pbox(g.insul,0,0,0,W,L,0.75,M.ply,false); pbox(g.insul,0,0,0.75,W,L,0.75,M.vinyl,false);
+  innerBox(g.insul,t,0,f+0.1,W-t,L-t,H-t,M.panelIn); innerBox(g.insul,t-2,0,f+0.05,W-t+2,L-t+2,H-t+2,M.foamIn);
+  // sleeping zone: queen across the back, 80 x 60, on an 18 in drawer platform
+  const bx0=(W-80)/2, by0=4, bZ=f+18;
+  pbox(g.furn,bx0,by0,bZ-0.75,80,60,0.75,M.ply); pbox(g.furn,bx0,by0,f,80,60,1.5,M.pine); for(const x of [bx0,bx0+78.5]) pbox(g.furn,x,by0,f,1.5,60,bZ-0.75-f,M.ply); pbox(g.furn,bx0+1.5,by0+58.5,f,77,1.5,bZ-0.75-f,M.ply);
+  for(const x of [bx0+1.5,bx0+27,bx0+52.5]) pbox(g.furn,x,by0+1,f+2,24,1.2,13,M.walnut);
+  pbox(g.furn,bx0+0.5,by0+0.5,bZ,79,59,8,M.foamBed);
+  // the room division: a partition at x 44-46.5 from the bed to the front wall, a 30 in door, and a wall closing the room off from the bed
+  const px=44, pw=2.5, ry0=by0+60+2.5;
+  pbox(g.furn,0,ry0-2.5,f,px+pw,2.5,zc-f,M.panel);
+  // partition in three pieces around a 30 in door opening (y ry0+2 .. ry0+32), header above it
+  pbox(g.furn,px,ry0+32,f,pw,L-t-ry0-32,zc-f,M.panel); pbox(g.furn,px,ry0,f,pw,2,zc-f,M.panel); pbox(g.furn,px,ry0+2,f+72,pw,30,zc-f-72,M.panel);
+  const door=new THREE.Group(); g.furn.add(door); door.position.copy(P(px+pw,ry0+2,f)); pbox(door,0,0,0,1.5,30,71.5,M.walnut); door.rotation.y=-0.6; pcyl(door,0.75,27,36,0.6,4,M.zinc,'x');
+  // the aisle side: galley 18 in deep on the right wall, desk, toilet closet at the front
+  const gx=xo-18, gy0=ry0+2, gy1=gy0+58, cz=f+36;
+  pbox(g.furn,gx,gy0,f,17.5,gy1-gy0,cz-f-1.5,M.walnut); pbox(g.furn,gx-1,gy0,cz-1.5,19,gy1-gy0,1.5,M.ply);
+  pbox(g.furn,gx+1,gy0+4,cz,16,12,2.5,M.black); for(const y of [gy0+7,gy0+13]) pcyl(g.furn,gx+9,y,cz+2.5,3,0.4,M.zinc);
+  pbox(g.furn,gx+2,gy0+26,cz-1.6,13,13,1.7,M.zinc); pcyl(g.furn,gx+15,gy0+32,cz,0.6,9,M.zinc); pcyl(g.furn,gx+15-5,gy0+32,cz+9,0.6,6,M.zinc,'x');
+  pbox(g.furn,gx+1,gy0+42,f,16,15,20,M.black); label(g.notes,'12 V fridge',P(gx+9,gy0+50,f+23),14);
+  pbox(g.furn,gx+2,gy0+22,f,12,20,16,M.water); label(g.notes,'fresh water + pump',P(gx+8,gy0+32,f+19),20);
+  const dy0=gy1+6, dy1=dy0+36; pbox(g.furn,gx-2,dy0,f+27.5,20,dy1-dy0,1,M.ply); for(const y of [dy0+1,dy1-2.5]) pbox(g.furn,gx-1.5,y,f,1.5,1.5,27.5-f,M.steel); pbox(g.furn,gx+6,dy0+12,f+28.5,11,8,0.6,M.black); label(g.notes,'workstation',P(gx+8,dy0+18,f+33),14);
+  pcyl(g.furn,gx-10,dy0+18,f,7,1,M.black); pcyl(g.furn,gx-10,dy0+18,f+1,1,17,M.steel); pcyl(g.furn,gx-10,dy0+18,f+18,7,1.5,M.walnut);
+  const ty0=yo-26; pbox(g.furn,gx-6,ty0,f,0.75,26,zc-f,M.panel); pbox(g.furn,gx-6,ty0,f,24.75,0.75,zc-f,M.panel); pbox(g.furn,gx-2,ty0+6,f,16,16,17,M.white); label(g.notes,'toilet closet',P(gx+4,ty0+12,f+22),14);
+  // electrical: 4 x 100 Ah under the desk, inverter and MPPT on the wall above it, shore inlet by the roll-up door; 400 W on the roof, MaxxAir over the aisle
+  for(const x of [gx-1,gx+8]) for(const yy of [dy0+3,dy0+18]) pbox(g.elec,x,yy,f,7,13,9,M.battery); label(g.notes,'400 Ah LiFePO4 bank',P(gx+8,dy0+10,f+13),22);
+  pbox(g.elec,xo-0.5,dy0+4,f+44,0.5,16,8,M.steel); pbox(g.elec,xo-0.5,dy0+24,f+44,0.5,6,8,M.blue); label(g.notes,'2000 W inverter + MPPT',P(xo-6,dy0+14,f+56),22);
+  pbox(g.elec,xo-2,6,40,2,4,4,M.black); label(g.notes,'shore inlet',P(xo-5,8,46),12);
+  for(const y of [70,116]) for(const x of [6,W/2+3]) pbox(g.roof,x,y,H+2,W/2-9,42,1.4,M.solar); for(const y of [70,116]) for(const x of [6,W/2+3]) for(const dx of [2,W/2-13]) pbox(g.roof,x+dx,y+2,H,2,38,2,M.zinc);
+  pbox(g.roof,gx-12,150,H-0.5,14,14,4,M.white); pbox(g.roof,gx-11,151,H-1.6,12,12,1.1,M.black); label(g.notes,'MaxxAir fan',P(gx-5,157,H+8),14);
+  // THE SELF-TAPE ROOM, x 2.5-44, with the door. Backdrop on the front wall, subject 30 in off it, camera just inside the rear wall of the room
+  const rx0=xi+0.5, rx1=px-0.5, rcx=(rx0+rx1)/2, bdY=yo-0.75, subjY=bdY-30, camY=ry0+8;
+  pbox(g.studio,rx0+2,bdY-0.3,f,rx1-rx0-4,0.3,zc-f-1,M.backdrop,false); pcyl(g.studio,rx0+1,bdY-1,zc-2,1.5,rx1-rx0-2,M.steel,'x');
+  pcyl(g.studio,rcx,subjY,f,7,1,M.black); pcyl(g.studio,rcx,subjY,f+1,1,17,M.steel); pcyl(g.studio,rcx,subjY,f+18,7,1.5,M.walnut); label(g.notes,'subject on the stool',P(rcx,subjY,f+24),22);
+  for(const a of [0,2.1,4.2]) { const lx=rcx+9*Math.sin(a), ly=camY+9*Math.cos(a); const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,50,8),M.steel); leg.position.copy(P((rcx+lx)/2,(camY+ly)/2,f+24)); leg.lookAt(P(lx,ly,f)); leg.rotateX(Math.PI/2); leg.castShadow=true; g.studio.add(leg); }
+  pbox(g.studio,rcx-2.5,camY-2,f+48,5,4,3,M.black); pcyl(g.studio,rcx,camY+2,f+49.5,1.3,3,M.black,'y');
+  for(const x of [rx0+9,rx1-9]) { pcyl(g.studio,x,subjY-24,f,6,0.6,M.black); pcyl(g.studio,x,subjY-24,f,0.5,56,M.steel); const sb=pbox(g.studio,x-10,subjY-28,f+54,20,8,20,M.white); sb.rotation.y=(x<rcx?-0.6:0.6); pbox(g.studio,x-9,subjY-28.5,f+55,18,0.3,18,M.led,false).rotation.y=sb.rotation.y; }
+  label(g.notes,'two softboxes, above the lens line',P(rcx,subjY-24,f+78),34);
+  const dist=subjY-camY; dimLine(g.dims,[rcx+12,camY,f+42],[rcx+12,subjY,f+42],`camera to subject ${dist.toFixed(0)} in (${(dist/12).toFixed(1)} ft)`); dimLine(g.dims,[rcx-12,subjY,f+36],[rcx-12,bdY,f+36],`${(bdY-subjY).toFixed(0)} in off the backdrop`);
+  v.camDist=dist; v.bdDist=bdY-subjY;
+  // fold-flat squat rack on the room's left wall, shown FOLDED (studio state): the bed model's R1-R5 geometry scaled to a 74 in ceiling. Two 2x6 stringers, two 4x4 posts hinged on 2x6 arms, 1-1/2 in pipe
+  const rkX=xi, rkY=[camY+30,camY+78], postH=66, armL=19;
+  for(const z of [f+3,f+postH-8]) pbox(g.studio,rkX,rkY[0]-3,z,1.5,rkY[1]-rkY[0]+6,5.5,M.pine);
+  // folded: each 2x6 arm swings on its vertical hinge pin to lie along the wall, carrying its 4x4 post to the arm tip; the pipe stays in the post notches
+  for(const hy of rkY) { for(const z of [f+3,f+postH-8]) pbox(g.studio,rkX+1.5,hy-0.75,z,1.5,armL+2.25,5.5,M.pine); pcyl(g.studio,rkX+2.25,hy,f+1,0.3,postH-2,M.zinc);
+    pbox(g.studio,rkX+3,hy+armL-1.75,f+0.75,3.5,3.5,postH,M.pine); pbox(g.studio,rkX+2.5,hy+armL-3,f,6,6,0.75,M.ply); for(let z=f+16;z<=f+56;z+=3) pcyl(g.studio,rkX+3,hy+armL,z,0.55,3.6,M.black,'x'); }
+  pcyl(g.studio,rkX+4.75,rkY[0]+armL-3,f+postH-2,0.95,rkY[1]-rkY[0]+6,M.steel,'y');
+  label(g.notes,'fold-flat squat rack, folded 6.5 in: 23 in out when open',P(rkX+12,(rkY[0]+rkY[1])/2+armL,f+postH+8),46);
+  // figures: standing in the aisle, asleep across the queen
+  human(g.human,'stand',rcx+13,camY+18,f); const sl=human(g.human,'lie',0,by0+30,bZ+8,{rotY:-Math.PI/2}); sl.position.copy(P(bx0+5,by0+30,bZ+8)); sl.userData.lie=true;
+  dimLine(g.dims,[-4,0,0],[-4,L,0],'192 in'); dimLine(g.dims,[0,-4,0],[W,-4,0],'91 in'); dimLine(g.dims,[-4,-4,0],[-4,-4,H],'78 in (Penske); U-Haul 15/17 ft about 86'); dimLine(g.dims,[rx0,ry0+2,f+70],[rx1,ry0+2,f+70],`room ${(rx1-rx0).toFixed(0)} wide x ${(yo-ry0).toFixed(0)} long`);
+ }},
+];
+
+// shell + groups for each vehicle
+for(const v of V){ const root=new THREE.Group(); scene.add(root); v.root=root; const g={}; for(const k of GROUPS){ g[k]=new THREE.Group(); g[k].name=k; root.add(g[k]); } v.g=g;
+  const {L,Wmax,H}=v;
+  const sh=new THREE.Mesh(new THREE.BoxGeometry(Wmax,H,L),M.shell); sh.position.copy(P(Wmax/2,L/2,H/2)); sh.receiveShadow=true; g.shell.add(sh);
+  g.shell.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(Wmax,H,L)),M.edge)).position.copy(P(Wmax/2,L/2,H/2));
+  pbox(g.shell,0,0,-0.6,Wmax,L,0.6,M.shellFloor,false);
+  labelScale=v.L>100?1.3:1; v.build(g,v); labelScale=1; g.dims.visible=false;
+  // ground shadow catcher
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(Wmax+160,L+160),new THREE.ShadowMaterial({opacity:0.25})); gnd.rotation.x=-Math.PI/2; gnd.position.copy(P(Wmax/2,L/2,-0.7)); gnd.receiveShadow=true; g.shell.add(gnd);
+  v.cam=v.id==='box'?{eye:P(-Wmax*1.2-30,-L*0.5-20,H*1.3+30),tgt:P(Wmax/2,L*0.45,H*0.3)}:v.id==='van'?{eye:P(170,-110,155),tgt:P(Wmax/2,80,24)}:{eye:P(Wmax*1.6+(L>100?60:30),-L*0.6-(L>100?60:20),H*1.5+(L>100?60:30)),tgt:P(Wmax/2,L*0.45,H*0.3)};
+}
+
+// ---------- geometric checks (run once, roots at origin, everything visible) ----------
+function planBox(objs){ const b=new THREE.Box3(); for(const o of objs) o.traverse(m=>{ if(!m.isMesh) return; m.updateWorldMatrix(true,false); m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); }); if(b.isEmpty()) return null; return {x:[b.min.x,b.max.x],y:[-b.max.z,-b.min.z],z:[b.min.y,b.max.y]}; }
+const r1=n=>Math.round(n*10)/10; const fmt=b=>b?`x ${r1(b.x[0])}..${r1(b.x[1])}  y ${r1(b.y[0])}..${r1(b.y[1])}  z ${r1(b.z[0])}..${r1(b.z[1])}`:'(empty)';
+const CHECKS=[]; scene.updateMatrixWorld(true);
+for(const v of V){ const {L,Wmax,H}=v; const tol=0.05; const out=[]; const ok=(name,cond,detail)=>{ console.assert(cond,`${v.id}: ${name} — ${detail}`); out.push({name,pass:!!cond,detail}); };
+  const humans=v.g.human.children; const main=humans.filter(h=>!h.userData.ghost); const ghost=humans.find(h=>h.userData.ghost);
+  const interior=planBox([v.g.insul,v.g.furn,v.g.elec,v.g.studio,...main]);
+  ok('interior inside shell',interior.x[0]>=-tol&&interior.x[1]<=Wmax+tol&&interior.y[0]>=-tol&&interior.y[1]<=L+tol&&interior.z[0]>=-tol&&interior.z[1]<=H+tol,`union ${fmt(interior)} vs shell 0..${Wmax} x 0..${L} x 0..${H}`);
+  const bed=planBox(v.g.furn.children.filter(m=>m.material===M.foamBed||m.material===M.matt));
+  ok('bed fits the floor',bed.x[0]>=-tol&&bed.x[1]<=Wmax+tol&&bed.y[0]>=-tol&&bed.y[1]<=L+tol&&bed.z[0]>=-tol,`bed ${fmt(bed)}`);
+  const lie=main.find(h=>h.userData.pose==='lie'); const lb=planBox([lie]); ok('lying figure fits',lb.x[0]>=-tol&&lb.x[1]<=Wmax+tol&&lb.y[0]>=-tol&&lb.y[1]<=L+tol&&lb.z[1]<=H+tol,`70 in figure ${fmt(lb)}; spare along its length ${r1(v.id==='van'||v.id==='box'?Wmax-(lb.x[1]-lb.x[0]):L-(lb.y[1]-lb.y[0]))} in`);
+  if(v.stand){ const st=main.find(h=>h.userData.pose==='stand'); const sb=planBox([st]); const ceil=H-(v.id==='van'?1.5:2.5); ok('standing head clears the finished ceiling',sb.z[1]<ceil,`head top ${r1(sb.z[1])} in vs ceiling panel at ${r1(ceil)} in: ${r1(ceil-sb.z[1])} in clear`); v.headroom=ceil-sb.z[1]; }
+  else { const gb=planBox([ghost]); ok('sitting up does NOT fit',gb.z[1]>H,`seated head top ${r1(gb.z[1])} in vs ${H} in roof: ${r1(gb.z[1]-H)} in through the roof`); v.headroom=H-gb.z[1]; }
+  if(v.camDist) ok('studio geometry inside shell',planBox([v.g.studio]).y[1]<=L+tol,`camera to subject ${r1(v.camDist)} in, subject ${r1(v.bdDist)} in off the backdrop`);
+  CHECKS.push({id:v.id,checks:out,interior:fmt(interior)}); }
+window.__checks=CHECKS;
+console.table(CHECKS.flatMap(c=>c.checks.map(k=>({vehicle:c.id,check:k.name,pass:k.pass,detail:k.detail}))));
+
+// ---------- panel copy: budgets from 01-vehicle-cost-research.md ----------
+const row=(a,b,cls='')=>`<tr class="${cls}"><td>${a}</td><td>${b}</td></tr>`;
+const AS='<span class="as">ASSUMED</span>';
+const PANEL={
+mdx:v=>`<div class="n">Option 1 · the bridge</div><h2>2014 Acura MDX, you already own it</h2>
+<p>Cargo bay with both rear rows folded: <b>79 x 45 x 28.5 in</b>, 90.9 cu ft. Standing height: <b>no</b>. Sitting up: <b>no</b> (36 in of sitting height, 15.5 in over the pad).</p>
+<table class="b">${row('Acquisition','$0','t')}${row('<span class="as">what you forgo by not selling it</span>','<span class="as">$5,300–7,000</span>')}
+${row('Build','','h')}${row('Reflectix 24 in x 25 ft','$24–30')}${row('Plywood platform + foam '+AS,'$40–80')}${row('BougeRV 23 qt 12 V fridge','$152–170')}${row('Jackery Explorer 500 v2','$359')}${row('&nbsp;&nbsp;or Explorer 1000 v2','$499–559')}${row('SolarSaga 100 W folding panel','$199–299')}${row('12 V window fan','$26–38')}${row('Reliance Luggable Loo','$20–35')}${row('Luno privacy curtain','$80')}${row('Build total','$945–1,245','t')}
+${row('Monthly','','h')}${row('Insurance, OK average','$140')}${row('OK tag, 9th–12th year','$5.50')}${row('Fuel, 500 mi at 21–23 mpg '+AS,'$64–75')}${row('Gym for showers','$15–25')}${row('Monthly total','$225–245','t')}
+${row('True year 1 (build + 12 mo)','$3,920','t')}${row('Year 2 and after','~$2,800/yr','t')}${row('Dallas shared 3BR, same year','$9,840–12,000')}</table>
+<div class="verdict"><b>Verdict:</b> the best bridge, not the plan. Sleep in it a weekend a month through graduation at zero capital risk, bank the difference, and learn whether you can live in a vehicle at all.</div>
+<div class="gotcha"><b>Biggest gotcha:</b> no standing room means no self-tape studio, and the studio is what makes the mobile acting plan work. Winter heat is idling a V6 all night.</div>
+<h3>Dimension source</h3><p class="as">${v.src}</p>`,
+tesla:v=>`<div class="n">Option 2 · rejected</div><h2>Tesla Model Y, Camp Mode</h2>
+<p>Flat floor with the 2nd row down: about <b>72 x 41 x 29 in</b>, less than the MDX. Standing: <b>no</b>. Sitting up: <b>no</b>. Camp Mode keeps climate and power on while parked, from the same pack that has to drive you tomorrow.</p>
+<table class="b">${row('Acquisition (financed)','$19,500–28,000','t')}
+${row('Accessories','','h')}${row('TESMAT mattress','$319')}${row('&nbsp;&nbsp;or TESMAT Solo','$140')}${row('DreamShade window kit','$69')}${row('Track-slide privacy curtain','$50')}${row('Accessory total','$260–440','t')}
+${row('Monthly','','h')}${row('Insurance, Model Y / Model 3','$255–282')}${row('OK registration incl. $110 EV surcharge','$17')}${row('Supercharging as fuel '+AS,'$270–405')}${row('Monthly total, before the loan','$570–800','t')}${row('Car payment, 60 mo subprime '+AS,'$380–550')}
+${row('Overnight drain (8 hr)','','h')}${row('Mild, 60–70 F','8–10%')}${row('Hot, AC running','10–15%')}${row('Near-freezing, heat on','15–20%')}${row('Sub-zero, Model 3 LR real test','30–50%')}
+${row('Year 1 cash out, excl. principal','$7,100–10,040','t')}${row('Year 2 and after','$6,840–9,600/yr','t')}</table>
+<div class="verdict"><b>Verdict:</b> reject. Apartment money every month, a $20–28k loan, and less room than the car you already own. The Tesla-dwellers you have read about already owned the Tesla.</div>
+<div class="gotcha"><b>Biggest gotcha:</b> your housing and your transportation share one battery. In winter you burn a third to half your range every night keeping warm, then pay $0.40–0.65/kWh to put it back.</div>
+<h3>Dimension source</h3><p class="as">${v.src}</p>`,
+van:v=>`<div class="n">Option 3 · recommended ⭐</div><h2>Ford Transit 148 EL high roof</h2>
+<p>Cargo <b>172.2 in long</b>, <b>54.8 in</b> between the wheel wells (70.2 at the beltline), <b>81.5 in</b> high. Standing height: <b>yes</b>, about ${v.headroom.toFixed(1)} in over your head after floor and ceiling. Self-tape: camera to subject <b>${v.camDist.toFixed(0)} in (${(v.camDist/12).toFixed(1)} ft)</b>, subject ${v.bdDist} in off a roll-down backdrop at the bed edge, two softboxes at 45 degrees. That is a proper medium shot.</p>
+<table class="b">${row('Acquisition, used high-roof van','$10,000','t')}${row('<span class="as">range seen: Sprinter 150–200k mi ~$10k · NV from $5k · Transit 2017 $17.9–24k</span>','<span class="as">$5,000–18,000</span>')}
+${row('Build (middle tier, $8,000 model)','','h')}${row('Insulation, Thinsulate + Low-E','$1,250')}${row('Wall, ceiling panels (budget finish)','$100–200')}${row('Vinyl plank flooring','$565')}${row('Bed platform + mattress','$450')}${row('Kitchen: stove, sink cabinet','$280')}${row('Water system, 20 gal + pump','$1,100')}${row('12 V fridge','$300–600')}${row('LiFePO4, 2 x 100 Ah','$800–1,200')}${row('Solar, 4 x 100 W + controller','$400–1,160')}${row('2000 W pure sine inverter','$286')}${row('MaxxAir roof fan','$160–350')}${row('Propane heater','$60–99')}${row('Cassette toilet (Dometic 972)','$172')}${row('Camera, tripod, 2 softboxes, backdrop '+AS,'<span class="as">not in the model</span>')}${row('Build total used in the model','$8,000','t')}
+${row('Monthly','','h')}${row('Insurance, OK camper van, declared','$42–92')}${row('OK registration, 10+ yr van','$2')}${row('Fuel, 1,000 mi at 15 mpg '+AS,'$213')}${row('Maintenance reserve','$200')}${row('Propane','$15–40')}${row('Gym for showers','$15–25')}${row('Monthly total','$490–600','t')}
+${row('Year 1 all-in','$24,600')}${row('less resale','−$13,000')}${row('True year 1','$11,600','t')}${row('True 2-year total','$18,800 ($9,400/yr)','t')}${row('Dallas apartment, 2 years','$19,680–24,000')}</table>
+<div class="verdict"><b>Verdict:</b> this is the plan, from year two. At one year it is a wash with the apartment; the apartment charges again in year two and the van does not. Fund it partly by selling the MDX.</div>
+<div class="gotcha"><b>Biggest gotcha:</b> insurance reclassification. Permanent cooking, water, heat and 110 V make it a Class B RV. Declare it: Oklahoma RV rates are cheaper than auto, and an undisclosed conversion is a denied claim.</div>
+<h3>Dimension source</h3><p class="as">${v.src}</p>`,
+box:v=>`<div class="n">Option 4 · conditionally rejected</div><h2>16 ft box truck, the real house</h2>
+<p>Inside <b>192 x 91 x 78 in</b>, 800 cu ft. Standing height: <b>yes</b>, ${v.headroom.toFixed(1)} in over your head after floor and ceiling. A genuine room division: queen across the back, an aisle with galley, desk and toilet closet, and a <b>closed self-tape room with a door</b> that doubles as the gym (camera to subject <b>${v.camDist.toFixed(0)} in, ${(v.camDist/12).toFixed(1)} ft</b>; the fold-flat rack from the bedroom build on its wall).</p>
+<div class="gotcha"><b>Killer 1, insurance:</b> no carrier was confirmed writing a personal RV policy on a converted box truck. Forced commercial coverage is <b>$700–1,500 a month</b>, which alone exceeds the entire Dallas apartment.</div>
+<div class="gotcha"><b>Killer 2, parking:</b> box trucks are barred from residential overnight parking in <b>all five cities researched</b> (OKC §59-10450, Dallas, Austin, Houston 2–6 am on any street, San Antonio). The best interior has nowhere legal to sleep.</div>
+<table class="b">${row('Acquisition (model uses $8,000)','$1,495–17,700','t')}${row('<span class="as">U-Haul retail from $1,495 · median asking $17,700</span>','')}
+${row('Build (model uses $10,000)','','h')}${row('Spray foam ~175 sq ft','$525–960')}${row('&nbsp;&nbsp;or DIY rigid foam board','$400–750')}${row('Framing, walls, ceiling '+AS,'$300–800')}${row('Flooring '+AS,'$200–600')}${row('Bed '+AS,'$300–1,500')}${row('Kitchen '+AS,'$400–1,200')}${row('Cabinetry '+AS,'$500–2,500')}${row('Battle Born 400 Ah lithium','$1,480 sale / $3,699')}${row('400 W solar kit','$1,000–1,560')}${row('Renogy 2000 W inverter','$286')}${row('MaxxAir fan','$93–426')}${row('Nature\'s Head composting toilet','$1,025')}${row('Mini-split, DIY kit','$900–2,000')}${row('Published DIY all-in incl. truck','$9,000–30,000','t')}
+${row('Monthly','','h')}${row('Insurance if commercial','$700–1,500')}${row('&nbsp;&nbsp;optimistic, Roamly at van rates','~$150')}${row('Fuel, 16 ft gas 10–12 mpg, 1,000 mi '+AS,'$282')}${row('Operating per year','$8,400–24,600','t')}
+${row('True year 1, optimistic','$14,400')}${row('True year 1, commercial $700/mo','$21,000','t')}${row('True year 1, commercial $1,500/mo','$30,600')}${row('Year 2 and after','$15,000–24,600/yr','t')}${row('CDL','not under 26,001 GVWR; 16 ft is 12.5–14.5k')}</table>
+<div class="verdict"><b>Verdict:</b> conditionally rejected, pending one phone call to Roamly and Progressive with a real VIN and GVWR. Do not buy a box truck before that call.</div>
+<h3>Dimension source</h3><p class="as">${v.src}</p>`,
+compare:()=>`<div class="n">Compare</div><h2>All four at true scale</h2>
+<p>Same 70 in figure in each. Lying in the two cars, standing in the two boxes. That contrast is the whole page.</p>
+<table class="b">${row('MDX','79 x 45 x 28.5 in')}${row('Model Y','72 x 41 x 29 in')}${row('Transit 148 EL high roof','172.2 x 70.2 x 81.5 in')}${row('16 ft box','192 x 91 x 78 in')}
+${row('True year-1 cost','','h')}${row('MDX','$3,920')}${row('Model Y (excl. principal)','$7,100–10,040')}${row('Cargo van, mid','$11,600')}${row('Box truck','$14,400–30,600')}${row('Dallas shared 3BR','$9,840–12,000')}
+${row('3-year total vs apartment ($32,760)','','h')}${row('MDX','$9,520 (−$23,240)')}${row('Cargo van, mid','$26,000 (−$6,760)')}${row('Box truck, commercial ins.','$51,000 (+$18,240)')}${row('Tesla (excl. principal)','$20,780')}</table>
+<div class="verdict"><b>Read it this way:</b> the cars are cheap and cannot host the studio. The box has the studio and nowhere legal to park it. The van is the only one that has both, and only pays off from year two.</div>`
+};
+
+// ---------- UI ----------
+const panel=document.getElementById('panel'), hud=document.getElementById('hud'), vehBar=document.getElementById('veh');
+const showBtns=[...document.querySelectorAll('#show button[data-g]')]; const shown={}; for(const b of showBtns) shown[b.dataset.g]=b.classList.contains('on');
+let cur=null, compare=false, camFrom=null, camTo=null, camT=1; const tgt=new THREE.Vector3();
+camera.position.copy(V[2].cam.eye); tgt.copy(V[2].cam.tgt); camera.lookAt(tgt);
+const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+for(const v of V){ const b=document.createElement('button'); b.textContent=(v.star?'⭐ ':'')+v.short; b.addEventListener('click',()=>select(v.id)); b.dataset.id=v.id; vehBar.appendChild(b); }
+const cmpBtn=document.createElement('button'); cmpBtn.textContent='Compare'; cmpBtn.addEventListener('click',()=>select('compare')); cmpBtn.dataset.id='compare'; vehBar.appendChild(cmpBtn);
+function applyVis(){ for(const v of V){ const on=compare||v.id===cur; v.root.visible=on; if(!on) continue;
+  for(const k of GROUPS){ let vis=shown[k]!==undefined?shown[k]:true; if(k==='roof') vis=shown.elec; if(k==='notes') vis=shown.furn||shown.studio; if(compare){ vis=(k==='shell'||k==='human'||k==='notes'&&false); } v.g[k].visible=vis; }
+  if(!compare) v.g.dims.visible=!!shown.dims; } }
+// compare layout: side by side, 40 in apart, rear doors on one line
+const cmpLabels=new THREE.Group(); scene.add(cmpLabels); cmpLabels.visible=false;
+{ labelScale=1.5; let x=0; for(const v of V){ v.cmpX=x; label(cmpLabels,`${v.short}: ${v.L} x ${v.Wmax} x ${v.H} in`,P(x+v.Wmax/2,v.L/2,v.H+28),Math.max(40,v.Wmax*0.8)); x+=v.Wmax+40; } labelScale=1; }
+const cmpTotal=V.reduce((a,v)=>a+v.Wmax,0)+120;
+function select(id){ compare=(id==='compare'); if(!compare) cur=id; vehBar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  for(const v of V) v.root.position.set(compare?v.cmpX:0,0,0); cmpLabels.visible=compare; applyVis();
+  const v=V.find(x=>x.id===cur);
+  camFrom={eye:camera.position.clone(),tgt:tgt.clone()}; camTo=compare?{eye:P(cmpTotal/2+30,-360,200),tgt:P(cmpTotal/2,70,20)}:v.cam; camT=0;
+  panel.innerHTML=compare?PANEL.compare():PANEL[v.id](v); panel.scrollTop=0;
+  const ch=CHECKS.find(c=>c.id===cur); const pass=ch?ch.checks.every(k=>k.pass):true;
+  hud.innerHTML=compare?'All four shells at true scale. Rear doors on the near line.':`<b>${v.name}</b> · ${v.L} x ${v.Wmax} x ${v.H} in · standing ${v.stand?'yes':'no'}${v.camDist?` · camera to subject ${v.camDist.toFixed(0)} in`:''} · <span style="color:${pass?'#3f7a4a':'#b0392e'}">${ch.checks.filter(k=>k.pass).length}/${ch.checks.length} geometry checks pass</span>`;
+  if(!compare){ const d=document.createElement('div'); d.innerHTML=`<h3>Geometry checks</h3><ul class="check">${ch.checks.map(k=>`<li style="${k.pass?'':'color:var(--warn)'}">${k.name}: ${k.detail}</li>`).join('')}</ul>`; panel.appendChild(d); }
+}
+for(const b of showBtns) b.addEventListener('click',()=>{ b.classList.toggle('on'); shown[b.dataset.g]=b.classList.contains('on'); applyVis(); });
+// X-ray
+let xray=false; const matSeen=new Set();
+function setXray(on){ xray=on; document.getElementById('t-xray').classList.toggle('on',on);
+  scene.traverse(o=>{ if(!o.isMesh||!o.material||o.material.isShadowMaterial) return; const m=o.material; if(!matSeen.has(m)){ matSeen.add(m); m.userData.op=m.opacity; m.userData.tr=m.transparent; m.userData.dw=m.depthWrite; }
+    if(on){ m.transparent=true; m.opacity=(m===M.shell||m===M.panel||m===M.panelIn||m===M.thinsIn||m===M.foamIn||m===M.backdrop||m===M.backdropT)?0.12:0.45; m.depthWrite=false; } else { m.transparent=m.userData.tr; m.opacity=m.userData.op; m.depthWrite=m.userData.dw; } }); }
+document.getElementById('t-xray').addEventListener('click',()=>setXray(!xray));
+// orbit
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerup',()=>drag=null);
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)*0.005,dy=(e.clientY-drag.y)*0.005;drag={x:e.clientX,y:e.clientY};camT=1;const off=camera.position.clone().sub(tgt);const sph=new THREE.Spherical().setFromVector3(off);sph.theta-=dx;sph.phi=Math.min(Math.PI-0.05,Math.max(0.05,sph.phi+dy));off.setFromSpherical(sph);camera.position.copy(tgt).add(off);camera.lookAt(tgt);});
+canvas.addEventListener('wheel',e=>{e.preventDefault();camT=1;const off=camera.position.clone().sub(tgt);off.multiplyScalar(1+Math.sign(e.deltaY)*0.08);if(off.length()>15&&off.length()<1800){camera.position.copy(tgt).add(off);camera.lookAt(tgt);}},{passive:false});
+// pinch zoom on phones
+let pinch=null; canvas.addEventListener('touchstart',e=>{ if(e.touches.length===2){ drag=null; pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);} },{passive:true});
+canvas.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinch){ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); const off=camera.position.clone().sub(tgt); off.multiplyScalar(pinch/d); if(off.length()>15&&off.length()<1800){camera.position.copy(tgt).add(off);camera.lookAt(tgt);} pinch=d; camT=1; e.preventDefault(); } },{passive:false});
+canvas.addEventListener('touchend',()=>pinch=null);
+
+// lights
+scene.add(new THREE.HemisphereLight(0xfff4e6,0x8a7d6c,0.65));
+const sun=new THREE.DirectionalLight(0xfff1dc,1.0); sun.position.copy(P(260,-120,320)); sun.target.position.copy(P(60,90,20)); scene.add(sun,sun.target);
+sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); const sc=sun.shadow.camera; sc.left=-320;sc.right=320;sc.top=320;sc.bottom=-320;sc.near=10;sc.far=1200; sun.shadow.bias=-0.0005;
+
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
+let last=performance.now();
+function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;resize();
+  if(camT<1){camT=Math.min(1,camT+dt/1.2);const k=ease(camT);camera.position.lerpVectors(camFrom.eye,camTo.eye,k);tgt.lerpVectors(camFrom.tgt,camTo.tgt,k);camera.lookAt(tgt);}
+  renderer.render(scene,camera); requestAnimationFrame(frame);}
+select('van'); requestAnimationFrame(frame);
+window.__select=select; window.__setXray=setXray; window.__cam=(ex,ey,ez,tx,ty,tz)=>{camT=1;camera.position.copy(P(ex,ey,ez));tgt.copy(P(tx,ty,tz));camera.lookAt(tgt);}; window.__scene=scene; window.__M=M; window.__V=V;
+})();
+</script>
+</body>
+</html>
