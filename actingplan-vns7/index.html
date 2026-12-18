@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acting Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#efe9df;--panel:#f8f5ee;--ink:#2a2420;--muted:#6f655b;--line:#d9d0c2;--accent:#8a5a2b;--accent-ink:#fff;--chip:#e6ddcf;--ok:#3f7a4a;--warn:#b0392e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1917;--panel:#26211e;--ink:#efe7db;--muted:#a79c8e;--line:#3b332d;--accent:#d9a35f;--accent-ink:#1c1917;--chip:#342c26;--ok:#7fc08a;--warn:#e07a6e}}
+:root[data-theme="dark"]{--bg:#1c1917;--panel:#26211e;--ink:#efe7db;--muted:#a79c8e;--line:#3b332d;--accent:#d9a35f;--accent-ink:#1c1917;--chip:#342c26;--ok:#7fc08a;--warn:#e07a6e}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.15;margin:0 0 8px}
+h1{font-size:26px;font-weight:700}
+h2{font-size:20px;font-weight:600;margin-top:4px}
+h3{font-size:15px;font-weight:600;color:var(--accent)}
+a{color:var(--accent)}
+p{margin:0 0 12px}
+
+/* ---- top nav ---- */
+nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 16px;
+  scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;font-size:12.5px;text-decoration:none;color:var(--muted);background:var(--chip);
+  padding:6px 11px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+nav a:active,nav a:focus-visible{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+
+main{max-width:720px;margin:0 auto;padding:0 16px 56px}
+header.hero{padding:20px 0 6px}
+header.hero .byline{color:var(--muted);font-size:13px;margin-bottom:4px}
+header.hero .sub{color:var(--muted);font-size:14px}
+
+section{padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:56px}
+section:last-of-type{border-bottom:none}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+
+/* ---- tables ---- */
+.tablewrap{position:relative;margin:14px 0;border-radius:10px;border:1px solid var(--line);overflow:hidden}
+.tablescroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:22px;pointer-events:none;
+  background:linear-gradient(to right, transparent, var(--panel) 92%)}
+.tablewrap.flush::after{display:none}
+table{border-collapse:collapse;width:100%;min-width:480px;background:var(--panel);font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--chip);
+  position:sticky;top:0}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{font-weight:600}
+.tap-hint{font-size:11px;color:var(--muted);margin:-8px 0 10px;text-align:right}
+
+.ok{color:var(--ok);font-weight:600}
+.warn{color:var(--warn);font-weight:600}
+
+/* ---- callouts ---- */
+.callout{border-radius:12px;border:1px solid var(--warn);background:color-mix(in srgb, var(--warn) 10%, var(--panel));
+  padding:14px 16px;margin:16px 0}
+.callout .tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);font-weight:700;margin-bottom:6px;display:block}
+.callout.good{border-color:var(--ok);background:color-mix(in srgb, var(--ok) 10%, var(--panel))}
+.callout.good .tag{color:var(--ok)}
+
+blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--panel);
+  border-radius:0 10px 10px 0;color:var(--ink);font-size:14px}
+blockquote.partner{font-style:italic;font-size:14px;white-space:pre-wrap}
+
+/* ---- checklist ---- */
+ol.phase0{list-style:none;margin:14px 0;padding:0}
+ol.phase0 li{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+ol.phase0 li:last-child{border-bottom:none}
+ol.phase0 .num{flex:0 0 22px;height:22px;border-radius:999px;background:var(--chip);color:var(--muted);
+  font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+ol.phase0 li.done .num{background:var(--ok);color:#fff}
+ol.phase0 li.done .txt{text-decoration:line-through;color:var(--muted)}
+ol.phase0 .txt{flex:1;font-size:14px}
+#resetChecklist{margin-top:6px;font-size:12px;color:var(--muted);background:none;border:none;text-decoration:underline;cursor:pointer;padding:4px 0}
+
+.phase{margin:18px 0}
+.phase .phlabel{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--chip);color:var(--muted);padding:3px 9px;border-radius:999px;margin-bottom:6px}
+
+.filelist{font-size:13px}
+.filelist code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12px}
+
+/* ---- trust tiers ---- */
+.tier{border-radius:12px;padding:14px 16px;margin:14px 0;border:1px solid var(--line)}
+.tier .tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:8px;display:block}
+.tier ul{margin:0;padding-left:18px}
+.tier li{margin:4px 0;font-size:14px}
+.tier.solid{border:1px solid var(--ok);background:color-mix(in srgb, var(--ok) 8%, var(--panel))}
+.tier.solid .tag{color:var(--ok)}
+.tier.thin{border:1px solid var(--warn);border-style:dashed;background:color-mix(in srgb, var(--warn) 7%, var(--panel))}
+.tier.thin .tag{color:var(--warn)}
+.tier.mine{border:1px dotted var(--muted);background:var(--chip)}
+.tier.mine .tag{color:var(--muted)}
+
+footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
+
+@media (min-width:600px){
+  body{font-size:16px}
+  h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Section jump">
+  <a href="#headline">Headline</a>
+  <a href="#vehicle">Vehicle</a>
+  <a href="#money">The Money</a>
+  <a href="#where">Where To Go</a>
+  <a href="#mobile-dest">Mobile: LA not NYC</a>
+  <a href="#cards">Card Counting</a>
+  <a href="#loans">Loans</a>
+  <a href="#sources">Source Sites</a>
+  <a href="#plan">The Plan</a>
+  <a href="#partner">Partner</a>
+  <a href="#trust">Trust The Numbers</a>
+  <a href="#files">Files</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <h1>The Acting Plan</h1>
+  <div class="byline">Meciah Blacknoll · built 2026-12-18 · graduating ~May 2027</div>
+  <p class="sub">Everything here traces to a sourced research file in <code>research/</code>. Where a number
+  was calculated rather than found, it says ASSUMED. Where the research came back thin, it says so instead
+  of guessing.</p>
+</header>
+
+<section id="headline">
+  <h2>The Headline</h2>
+  <p><strong>You asked whether van life beats paying rent. The honest answer is that you're comparing
+  against the wrong rent.</strong></p>
+  <p>Your partner's pitch is Texas for "financial growth and opportunity." Your counter is that rent is
+  destroyed capital and a vehicle is recoverable. Both of you are arguing about the wrong number, because
+  neither of you priced the thing you'd actually be giving up.</p>
+
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>Where you sleep</th><th class="num">Per person / mo</th><th class="num">12 months</th><th>Recoverable?</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>Your mother's house (now)</td><td class="num">$0</td><td class="num">$0</td><td>n/a</td></tr>
+      <tr class="hl"><td>OKC shared 3BR</td><td class="num">$481</td><td class="num">$5,772</td><td>$0</td></tr>
+      <tr><td>Tulsa shared 3BR</td><td class="num">$491</td><td class="num">$5,892</td><td>$0</td></tr>
+      <tr><td>San Antonio shared 3BR</td><td class="num">$603</td><td class="num">$7,236</td><td>$0</td></tr>
+      <tr><td>Houston shared 3BR</td><td class="num">$629</td><td class="num">$7,548</td><td>$0</td></tr>
+      <tr class="hl"><td>Dallas shared 3BR</td><td class="num">$700–$825</td><td class="num">$8,400–$9,900</td><td>$0</td></tr>
+      <tr><td>Albuquerque shared 3BR</td><td class="num">$643</td><td class="num">$7,716</td><td>$0</td></tr>
+      <tr class="hl"><td>Cargo van, mid-tier build</td><td class="num">~$780/mo yr1, ~$600 after</td><td class="num">$11,600 yr1</td><td>~55%</td></tr>
+      <tr class="hl"><td>Box truck, realistic insurance</td><td class="num">~$1,750/mo</td><td class="num">$21,000 yr1</td><td>~40%</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+  <p style="font-size:12.5px;color:var(--muted)">Sources: OKC/Tulsa/Houston/SA/ABQ from <code>research/03-cities-south.md</code>;
+  Dallas from <code>research/05-cities-dfw-austin-atlanta.md</code>; vehicles from <code>research/01-vehicle-cost-research.md</code>.</p>
+
+  <h3>Three things fall out of that table</h3>
+  <p><strong>1. The van does not beat an apartment. It beats an expensive apartment, eventually.</strong>
+  A mid-tier van costs ~$11,600 in year one and ~$9,400/yr after. An OKC shared 3BR costs $5,772/yr. The
+  van is nearly twice as expensive as the housing you can get twenty minutes from where you sit right now.
+  It only pulls ahead of a Dallas or Atlanta apartment, and only from year two, and only if nothing breaks.</p>
+  <p><strong>2. Moving to Texas for "financial growth" is a wage bet, not a cost bet.</strong> Dallas housing
+  costs you $2,600–$4,100 more per year than OKC. From your own prior ChatGPT work, BLS May 2025 put average
+  hourly wages at $29.00 in OKC vs $33.96 in DFW — about +$10,300/yr annualized. So the move can still net
+  positive, but the mechanism is earning more, not saving more. Your instinct that rent-as-savings is
+  backwards was correct. Your partner's instinct that Texas pays better is also correct. You've been arguing
+  past each other.</p>
+  <p><strong>3. The financially dominant move is the one you're already making.</strong> Staying at your
+  mother's is worth $23,240 over three years versus a Dallas apartment, with ~$1,100 at risk instead of
+  $25,000. Nothing else on this page comes close. The real question isn't "van or apartment," it's
+  <em>"how long can staying home remain tenable, and what do I build with the runway it buys me?"</em></p>
+</section>
+
+<section id="vehicle">
+  <h2>What The Vehicle Is Actually For</h2>
+  <p>Here's where your own thinking is ahead of the spreadsheet. Re-reading your Dec 2 ChatGPT thread, the
+  vehicle stopped being a housing play about halfway through and became something else:</p>
+  <blockquote>"A reliable mobile studio. A box truck gives you room for a permanent self-tape setup,
+  computer workstation, lighting, backdrop, and sound treatment. You could submit auditions from wherever
+  you happen to be."</blockquote>
+  <p><strong>That's the real asset, and it's not priced in the rent comparison at all.</strong> The thing
+  that limits an early-career actor is not housing cost — it's the number of auditions you can credibly
+  submit. A permanently-assembled self-tape studio that travels with you is a production capability, not
+  a bedroom.</p>
+  <p>Sourced self-tape requirements (<code>research/02</code>, §B.5):</p>
+  <ul>
+    <li><strong>Sound matters more than light.</strong> Casting directors tolerate under-lit footage, not
+    unintelligible dialogue. Quiet room, no filters.</li>
+    <li><strong>Background:</strong> solid neutral white or grey, decluttered. A visible bed is explicitly
+    called out as disqualifying across every guide.</li>
+    <li><strong>Camera:</strong> a modern smartphone is accepted. No DSLR needed. Must be on a tripod.</li>
+    <li><strong>Framing:</strong> medium close-up, chest-up. Needs 4–6 ft of camera-to-subject depth.</li>
+    <li><strong>Lighting:</strong> two diffused sources at ~45°, or one soft key.</li>
+  </ul>
+  <p><strong>The 4–6 ft depth requirement is the whole design constraint, and it rules out two of your four
+  options outright.</strong></p>
+
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>Option</th><th>Interior length</th><th>4–6ft depth?</th><th>Standing?</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Acura MDX</td><td>90 in (7.5 ft)</td><td class="warn">marginal</td><td class="warn">❌ 33 in</td><td>Bed in frame. No.</td></tr>
+      <tr><td>Tesla Model Y</td><td>76 in (6.3 ft)</td><td class="warn">❌ no</td><td class="warn">❌ 30 in</td><td>No.</td></tr>
+      <tr class="hl"><td>High-roof cargo van</td><td>126–143 in</td><td class="ok">✅ workable</td><td class="ok">✅ 77–81 in</td><td>Tight but real</td></tr>
+      <tr class="hl"><td>16 ft box truck</td><td>192 in</td><td class="ok">✅✅ comfortable</td><td class="ok">✅✅ 90 in</td><td>Best, if insurable</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <p style="font-size:13px;color:var(--muted)">The research's honest read: <em>"a box truck with a dedicated,
+  curtained-off studio corner can likely meet the stated self-tape bar; a van is tighter but workable for
+  headshot-tight framing. Neither is plug-and-play the way a quiet bedroom is."</em></p>
+  <p style="font-size:13px;color:var(--muted)">New failure modes nobody's acting-coach guide covers: rain on
+  a metal roof, the ventilation fan you need for condensation control is itself noise, and a dead battery
+  means a missed audition.</p>
+
+  <h3>The Vehicle Decision</h3>
+  <p style="font-size:12.5px;color:var(--muted)">Full cost model in <code>research/01-vehicle-cost-research.md</code>. Short version:</p>
+
+  <div class="panel">
+    <h3 style="color:var(--warn)">❌ Tesla — reject outright</h3>
+    <p>$19,500–$28,000 to acquire, $570–$800/month to operate, and less usable space than the car you
+    already own. In winter your housing competes with your transportation for the same battery: 15–20% of
+    range per near-freezing night, 30–50% sub-zero, then you pay $0.40–$0.65/kWh to put it back. Every
+    Tesla-dwelling story you've read is someone who already owned the Tesla.</p>
+  </div>
+
+  <div class="panel">
+    <h3 style="color:var(--warn)">❌ Box truck — conditionally rejected, pending one phone call</h3>
+    <p>The space is genuinely the best. It's the only option with a real enclosed studio room, and your
+    modular bed and fold-flat squat rack designs drop straight in. Two problems:</p>
+
+    <div class="callout">
+      <span class="tag">🚨 Insurance</span>
+      Most box trucks exceed 10,001 lbs GVWR, which removes them from the personal auto market entirely.
+      National General won't cover them at all. Progressive's DIY-RV program is documented for <em>vans</em>,
+      not box trucks. Roamly — the one agency built for conversions — publishes a ~$125/mo Sprinter example
+      and <strong>no box-truck quote exists in any source found.</strong> Forced commercial coverage runs
+      $250–$1,600/month, with one source saying $700–$1,500/month. <strong>That alone exceeds the entire
+      Dallas apartment you're trying to avoid.</strong>
+    </div>
+
+    <div class="callout">
+      <span class="tag">🚨 Nowhere legal to park</span>
+      Box trucks are barred from residential overnight parking in all five cities researched. Houston
+      defines a "large vehicle" as anything over 8 ft tall or 22 ft long and bans it from any public street
+      2am–6am. San Antonio bans oversized vehicles from being <em>"used for dwelling, sleeping, or business
+      purposes upon any street, alley, or other public place, or upon private property"</em> — $500 fine.
+      OKC bars them from residential zones under §59-10450. The vehicle with the best interior is the one
+      with nowhere to sleep.
+    </div>
+
+    <p style="font-size:13px">Good news: no CDL required under 26,001 lbs GVWR in either Oklahoma or Texas
+    for personal use. But "26 ft" is not a reliable proxy — read the door-jamb sticker.</p>
+  </div>
+
+  <div class="panel">
+    <h3>⭐ High-roof cargo van — the answer, if you do this at all</h3>
+    <p>$8–12k for a high-mileage Transit/Sprinter/NV, $6–8k for a Gnomad-style build, insured in Oklahoma at
+    $42–92/month (OK camper-van rates are genuinely cheap: $500–650/yr liability-only). Standing height.
+    Workable studio. Parks like a normal vehicle.</p>
+    <p style="font-size:13px;color:var(--muted)">Proof it fits your budget — Gnomad Home's real receipted rig:</p>
+    <div class="tablewrap flush"><div class="tablescroll">
+    <table>
+      <tbody>
+        <tr><td>1996 Chevy Express</td><td class="num">$1,500</td></tr>
+        <tr><td>Vehicle repairs / prep</td><td class="num">$2,170</td></tr>
+        <tr><td>Building materials</td><td class="num">$2,350</td></tr>
+        <tr><td>Solar / electrical</td><td class="num">$2,000</td></tr>
+        <tr><td>Plumbing</td><td class="num">$450</td></tr>
+        <tr><td>Appliances / fans</td><td class="num">$1,400</td></tr>
+        <tr><td>Mattress / bedding</td><td class="num">$200</td></tr>
+        <tr><td>Misc</td><td class="num">$200</td></tr>
+        <tr class="hl"><td>Grand total</td><td class="num">$10,270</td></tr>
+      </tbody>
+    </table>
+    </div></div>
+
+    <div class="callout">
+      <span class="tag">⚠️ One trap</span>
+      The moment you install permanent cooking, refrigeration, sleeping, heating, water, and 110V, insurers
+      reclassify it as a Class B RV. In Oklahoma that's <em>cheaper</em> than auto coverage — so declare it.
+      An undisclosed conversion is a denied claim.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 style="color:var(--ok)">✅ The MDX — your actual first move</h3>
+    <p>$0 acquisition. ~$1,100 to kit out. $225–245/month all-in. No standing room, no studio, and winter
+    means idling the V6 — but it costs you almost nothing to find out whether you can live in a vehicle at
+    all.</p>
+  </div>
+</section>
+
+<section id="money">
+  <h2>The Money: What Acting Actually Pays</h2>
+  <p>You need this before any of the rest matters. From <code>research/02</code>, Part B:</p>
+  <ul>
+    <li><strong>85–87% of SAG-AFTRA's ~160,000 members earn under $26,000/year</strong> (the health-plan
+    threshold). About 85% earn under $16,000/year from acting.</li>
+    <li><strong>BLS May 2025</strong>, Actors: median $29.05/hour. 10th pct $16.50, 25th pct $20.34, 75th
+    pct $97.95. BLS publishes no annual median because the work is per-job. <strong>Job outlook 2025–2035:
+    0% — flat.</strong> ~6,300 openings/yr, nearly all replacement.</li>
+    <li><strong>Actors' Equity:</strong> median individual income from theatre work ≈ $7,500/year (~$144/week)
+    — among union stage actors.</li>
+    <li><strong>Realistic first three years from acting alone: well under $20,000/year.</strong></li>
+  </ul>
+
+  <h3>Day rates — where the non-glamorous money is (2026)</h3>
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>Work</th><th class="num">Rate</th></tr></thead>
+    <tbody>
+      <tr><td>Background, general (union, film/TV)</td><td class="num">$231/day</td></tr>
+      <tr><td>Background, special ability</td><td class="num">$241/day</td></tr>
+      <tr><td>Stand-in (film/TV)</td><td class="num">$270/day</td></tr>
+      <tr><td>Background extra (union, commercials)</td><td class="num">$466.60/session</td></tr>
+      <tr><td>Stand-in (commercials)</td><td class="num">$513.10/session</td></tr>
+      <tr class="hl"><td>Principal on-camera (union, commercials)</td><td class="num">$855.20 + residuals</td></tr>
+      <tr><td>Principal off-camera / voice (commercials)</td><td class="num">$643.00 session</td></tr>
+      <tr class="hl"><td>Industrial/corporate narration (union Cat. I)</td><td class="num">≈$1,223/day</td></tr>
+      <tr><td>Industrial/corporate (union Cat. II)</td><td class="num">up to ≈$1,451/day</td></tr>
+      <tr><td>Industrial/corporate (non-union)</td><td class="num">$300–$800/session</td></tr>
+      <tr><td>VO, non-union commercial</td><td class="num">$250–$1,000+</td></tr>
+      <tr><td>VO, corporate narration</td><td class="num">$350–$750/fin.hr</td></tr>
+      <tr><td>VO, established pro</td><td class="num">$700–$3,000+/day</td></tr>
+      <tr><td>Student film / no-budget</td><td class="num">$0–$150/day</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <blockquote>Read the shape of that table. Commercials pay 2–4&times; what film/TV background pays for the
+  same day. Industrial/corporate narration pays 5&times; and nobody romanticizes it. The money in this
+  career is in commercial, industrial, and voiceover work — not in the jobs that look like the career.
+  Build toward the boring money first; it's what funds the auditions for the interesting money.</blockquote>
+
+  <h3>Getting into SAG-AFTRA</h3>
+  <ul>
+    <li><strong>Taft-Hartley:</strong> a producer casts you in a principal role on a covered production and
+    files the report. That one job makes you eligible (not yet must-join).</li>
+    <li><strong>Background vouchers:</strong> historically 3 union days. ⚠️ As of Nov 2026 vouchers alone are
+    no longer sufficient — the union now wants an Employment Verification Form with pay stubs or payroll
+    printout.</li>
+    <li><strong>New Media:</strong> one principal job on a Low Budget New Media project qualifies. ⚠️ The
+    Micro-Budget Project Agreement explicitly does NOT create eligibility — not every low-budget contract
+    counts. Check which agreement before you sign.</li>
+    <li><strong>Cost to join:</strong> $3,121 initiation (Nov 2026) + $246.14/yr base dues + 1.575% work
+    dues on covered earnings.</li>
+  </ul>
+  <p><strong>Texas, Oklahoma, and Georgia are all right-to-work.</strong> You can legally work SAG-AFTRA
+  signatory productions without joining, via Taft-Hartley. Build credits first, join when the math forces
+  it. That on-ramp does not exist in California or New York.</p>
+</section>
+
+<section id="where">
+  <h2>Where To Go</h2>
+  <h3>The quiet finding that reframes the whole move</h3>
+  <p><strong>The SAG-AFTRA Dallas–Fort Worth Local's territory is Northern Texas, Arkansas, AND Oklahoma.</strong>
+  You are already in the Dallas local. Moving to Texas does not change your union local, your agent pool is
+  reachable from here, and the Dallas market is a 3-hour drive. <em>You do not have to move to work Dallas.</em></p>
+
+  <div class="callout">
+    <span class="tag">⚠️ Counterweight</span>
+    Mary Collins Agency (Dallas) signs DFW-based talent only, referral only. Some representation genuinely
+    requires residency. That's the real argument for moving — not the rent.
+  </div>
+
+  <h3>Market-by-market</h3>
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>Metro</th><th>Incentive</th><th>Hub / drive-in</th><th class="num">1BR</th><th class="num">3BR/3</th><th>LORT</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>DFW</td><td>TMIIIP 25%→31%, $300M/biennium, sunsets 2035</td><td>True hub, growing — Sheridan's whole slate</td><td class="num">$1,201–1,350</td><td class="num">$700–825</td><td class="ok">✅ Dallas Theater Center</td></tr>
+      <tr><td>Austin</td><td>same (statewide)</td><td>Hub, indie/festival skew — no episodic anchor</td><td class="num">$1,176–1,421</td><td class="num">~$750–900 (ASSUMED)</td><td class="warn">❌ none</td></tr>
+      <tr class="hl"><td>OKC</td><td>20–30% rebate</td><td>Drive-in. Prairie Surf Studios demolished 2025–26</td><td class="num">$965</td><td class="num">$481</td><td class="warn">❌</td></tr>
+      <tr><td>Tulsa</td><td>same</td><td>Drive-in, smaller</td><td class="num">$908</td><td class="num">$491</td><td class="warn">❌</td></tr>
+      <tr><td>Houston</td><td>TX program</td><td>Drive-in; real corporate/industrial market</td><td class="num">$1,192</td><td class="num">$629</td><td class="ok">✅ Alley Theatre</td></tr>
+      <tr><td>San Antonio</td><td>TX program</td><td>Drive-in, thinner than Houston</td><td class="num">$1,072</td><td class="num">$603</td><td class="warn">❌</td></tr>
+      <tr><td>Albuquerque</td><td>"up to 40% refundable"</td><td>True hub — NBCUniversal/Netflix. Not right-to-work</td><td class="num">$1,267</td><td class="num">$643</td><td class="warn">❌</td></tr>
+      <tr><td>Atlanta</td><td>30%, uncapped, no sunset</td><td>⚠️ Volume HALVED — $4B→$2.3–2.6B. Marvel left. Recovery 2027–28</td><td class="num">$1,550–1,750</td><td class="num">~$850</td><td class="ok">✅ Alliance</td></tr>
+      <tr><td>New Orleans</td><td>⚠️ unverified — possible cap cut to $10–25M</td><td>Uncertain pending that answer</td><td class="num">$1,224</td><td class="num">$560</td><td class="warn">❌</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <h3>The read</h3>
+  <p><strong>DFW is the best opportunity-per-dollar on this list.</strong> Rising production volume, the
+  only recurring episodic anchor in the region, two verified full-service talent agencies, a LORT house, a
+  newly expanded incentive — and it's already your union local.</p>
+  <p><strong>Atlanta has the country's best incentive attached to a market that lost half its volume</strong>,
+  at the highest housing cost here. Watch it; don't move there on graduation.</p>
+  <p><strong>Austin is a real market with the wrong work shape for you.</strong> Indie and festival work
+  builds a reel; it doesn't reliably pay rent.</p>
+
+  <div class="callout">
+    <span class="tag">⚠️ Verify before deciding</span>
+    Louisiana's actual current credit cap (the single highest-impact unresolved fact in the research) and
+    New Mexico's exact 2025-revised cap.
+  </div>
+
+  <h3>Hard dates</h3>
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>Date</th><th>Event</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Feb 5–8, 2027</td><td>UPTA unified auditions, Memphis</td><td class="warn">⚠️ registration already closed</td></tr>
+      <tr class="hl"><td>Mar 3–6, 2027</td><td>SETC convention, Lexington KY</td><td class="ok">Registration opens Aug 15 — most actionable date on this page</td></tr>
+      <tr><td>Jul 1, 2027</td><td>Unemployment/hardship deferment ends for loans disbursed on/after this date</td><td class="ok">Yours predate it — you keep it</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+</section>
+
+<section id="mobile-dest">
+  <h2>If You Go Mobile, The Destination Is LA — Not New York</h2>
+  <p>Your prior ChatGPT thread spent real effort pricing box-truck parking in NYC
+  ($500–$1,200/mo, Manhattan at $230–330/day) and Jersey City ($615/mo at 573 Monmouth St).
+  The research says that whole branch is a dead end, and it's worth knowing before you
+  spend another hour on it.</p>
+
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>City</th><th>Vehicle dwelling</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>New York City</td><td class="warn">❌ Effectively not viable</td><td>
+        Alternate Side Parking requires moving to the opposite curb on a fixed
+        street-cleaning schedule, with tickets for noncompliance — and the city does not
+        suspend it for residential-use vehicles (confirmed live,
+        <a href="https://www.nyc.gov/html/dot/html/motorist/alternate-side-parking.shtml" target="_blank" rel="noopener">NYC DOT</a>).
+        Jersey City separately bans box trucks from city streets 9pm–5am — exactly your
+        sleeping hours. A car in NYC is a net liability; you don't even need one.
+      </td></tr>
+      <tr><td>Chicago</td><td class="warn">⚠️ April–October only</td><td>
+        Winter overnight parking bans on arterial streets (~Dec 1–Apr 1) for snowplows,
+        with aggressive towing; snow-removal no-parking signs appear with hours of
+        notice. Single-digit to low-20s°F overnight Dec–Feb. Condensation, water-system
+        freeze, and carbon-monoxide risk from supplemental heaters in a sealed vehicle
+        are real hazards, not discomfort. Auditions don't pause for winter — budget a
+        four-month sublet or a true 4-season build.
+      </td></tr>
+      <tr class="hl"><td>Los Angeles</td><td class="ok">✅ The only structurally plausible one</td><td>
+        Climate is the whole reason. No winter survival problem, so no 4-season build
+        required — which is why vehicle dwelling is a genuinely exercised strategy in
+        the LA actor/gig community and simply isn't elsewhere. A car is already a
+        mandatory LA expense regardless, so the vehicle stops being an extra cost.
+      </td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <div class="callout">
+    <span class="tag">⚠️ LA's catch — LAMC 85.02</span>
+    LAMC 85.02 restricts using a vehicle as living quarters, with distance buffers
+    around schools, parks, and daycares, plus Council-designated overlay districts that
+    can ban it street-by-street. Enforcement is geographically uneven — heavier in
+    single-family and gentrifying neighborhoods, lighter in industrial corridors.
+    <strong>This is ASSUMED, not confirmed</strong> — both the LAMC and city sources
+    failed to fetch, and the current ordinance text and enforcement map could not be
+    verified. <strong>85.02's enforcement map is the single fact that could flip LA from
+    viable to not viable.</strong> Read the current ordinance directly before committing.
+  </div>
+
+  <blockquote><strong>The logic this produces is cleaner than it first looks.</strong> Vehicle dwelling and
+acting markets only overlap properly in one place. If the mobile rig is genuinely the
+plan, the destination is LA — where the car is a cost you'd carry anyway and the
+climate does the insulation work for free. If the destination is New York, the plan
+is a room share and you should stop pricing trucks.
+
+<strong>Don't build the rig and then pick the city. Pick the city, then decide if the rig
+still makes sense there.</strong></blockquote>
+</section>
+
+<section id="cards">
+  <h2>Card Counting: The Honest Answer</h2>
+  <p>You floated this as mobile income. I had it researched rigorously rather than encouragingly, and the
+  verdict is no — but for more interesting reasons than "gambling is bad."</p>
+  <ul>
+    <li>A skilled Hi-Lo counter holds <strong>0.5–1.5%</strong> edge on a good 6-deck shoe, <em>"and only in
+    the long run, over hundreds of hours"</em> (Wizard of Odds).</li>
+    <li>🚨 Oklahoma's per-hand ante structurally caps your upside at small-to-mid bet sizes regardless of
+    skill. WinStar and Choctaw are a weak home base for a $2k–$10k bankroll — which is the bankroll you'd
+    actually have.</li>
+    <li>🚨 OBBBA changed the tax math as of Jan 1, 2026. Only 90% of gambling losses are now deductible
+    against winnings. Per the tax press: <em>"a break-even gambler is taxed on 10 percent of winnings —
+    phantom income."</em> For someone grinding a 0.5–1.5% edge, that is a direct structural tax on a thin
+    margin.</li>
+    <li>Clearing $30k/yr in expectation requires $25k+ bankroll and 30–40 hrs/week of actual counting time —
+    which 2026 AI surveillance, cross-property blacklisting, and facial recognition are actively built to
+    prevent.</li>
+  </ul>
+
+  <div class="callout">
+    <span class="tag">🚨 Researcher's verdict, verbatim</span>
+    "This is not a 'quit your job' conclusion — it reads more like a volatile, capital-intensive side
+    activity than a dependable van-living income floor."
+  </div>
+
+  <p><strong>The structural problem is worse than the EV.</strong> If your housing depends on your bankroll,
+  a normal downswing doesn't make you poorer — it makes you homeless. You'd be coupling your most volatile
+  income to your least flexible need. Even if the edge were real at your bankroll, that coupling is the
+  thing to refuse.</p>
+  <p><strong>If you want to pursue it, pursue it as a craft with a hard firewall:</strong> a separate,
+  ring-fenced bankroll that your rent, fuel, and food never touch, funded only by money you've already
+  decided you can lose. You already have <code>~/Projects/blackjack-sim</code> and the BJA mirror — keep
+  building the skill. Just never let it be the thing holding up the roof.</p>
+</section>
+
+<section id="loans">
+  <h2>Student Loans — And One Thing To Check This Week</h2>
+  <p>The landscape changed under you. SAVE was vacated March 10, 2026 and ended July 1, 2026. Two plans
+  replaced it.</p>
+
+  <div class="callout">
+    <span class="tag">🚨 Check your disbursement dates at studentaid.gov — this is the one urgent item</span>
+    If any of your Direct Loans first disbursed on or after July 1, 2026, RAP becomes your ONLY
+    income-driven option — and RAP has a hard $10/month floor with no true $0 payment, ever. IBR does go to
+    $0 when your AGI falls at or below 150% of the poverty guideline (~$21–22k for a single person).
+    Graduating May 2027 means your junior/senior-year disbursements very likely fall after that cutoff. You
+    may already be RAP-locked and not know it. Thirty minutes at
+    <a href="https://studentaid.gov" target="_blank" rel="noopener">studentaid.gov</a> answers it, and the
+    answer changes which strategy is even available.
+  </div>
+
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th></th><th>RAP (new)</th><th>IBR (statutory, protected)</th></tr></thead>
+    <tbody>
+      <tr><td>Payment</td><td>0–10% of AGI by bracket; −$50/mo per dependent</td><td>10% of discretionary income (new IBR)</td></tr>
+      <tr><td>Floor</td><td class="warn">$10/mo hard floor</td><td class="ok">$0 when AGI ≤150% FPL</td></tr>
+      <tr><td>Forgiveness</td><td>30 years (360 payments)</td><td>20 years (240 payments)</td></tr>
+      <tr><td>Interest protection</td><td class="ok">✅ unpaid interest waived, no capitalization, up to $50/mo principal match</td><td class="warn">❌ weaker</td></tr>
+      <tr><td>PSLF</td><td class="ok">✅ 10 years</td><td class="ok">✅ 10 years</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <h3>Your "put off payments" instinct — what actually works</h3>
+  <ul>
+    <li><strong>Unemployment deferment still exists:</strong> unemployed or working &lt;30 hrs/week while
+    seeking full-time work, up to 3 years lifetime. Economic hardship deferment: another 3-year lifetime
+    cap. ⚠️ OBBBA ends both for loans disbursed on/after July 1, 2027 — yours predate that, so you keep them.
+    That's a real, dated asset.</li>
+    <li>"Low income on purpose" is mechanically supported — RAP and IBR both key off AGI, and RAP's interest
+    waiver plus principal match means a low payment doesn't balloon the balance the way old IDR plans did.</li>
+    <li>⚠️ But both run on tax-return AGI, which lags real income by up to a year. A sudden income drop
+    won't lower your payment until that year's return is filed and recertified. Budget for a transition year
+    billed at the old number.</li>
+    <li>⚠️ Unreported cash income is tax fraud, not a loophole. Legitimately low 1099/gig income is fine.
+    Underreporting to lower a loan payment is a different thing entirely.</li>
+    <li>⚠️ Forgiven balances are taxable as ordinary income at year 30 (RAP) or 20 (IBR) — a phantom tax
+    bill to model, not ignore.</li>
+  </ul>
+
+  <div class="callout good">
+    <span class="tag">🎯 The highest-leverage move on this entire page</span>
+    PSLF forgives in 10 years and PSLF forgiveness is federally tax-exempt — unlike RAP's 30-year or IBR's
+    20-year forgiveness, both of which are taxable. Qualifying work is nonprofit, educational, or
+    government. Teaching-artist roles, nonprofit and community theater, school residency programs, and
+    arts-education nonprofits all plausibly qualify — and they are exactly the day-job category an
+    early-career actor takes anyway.
+    <blockquote style="margin-top:10px">You were already going to take teaching-artist and community-theater
+    work. Doing it at a 501(c)(3) instead of privately converts a 30-year taxable forgiveness into a 10-year
+    tax-free one, at zero change to your actual day-to-day life. That is the single biggest financial lever
+    available to you, and it costs you nothing but checking the employer's tax status before you sign.</blockquote>
+  </div>
+</section>
+
+<section id="sources">
+  <h2>The Website You Were Thinking Of</h2>
+  <p>You said you remembered "a website that specifically says a lot of the figures on
+  those things." You were remembering correctly — there are three, and they're the real
+  sources behind every number in the van section:</p>
+
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>Site</th><th>What it actually publishes</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>⭐ <a href="https://faroutride.com/cost-and-labor/" target="_blank" rel="noopener">FarOutRide</a></td><td>
+        <strong>The one you want.</strong> Two complete builds with receipted, line-item
+        costs — not estimates. Van 1 totals $20,780 broken into 13 systems (electrical
+        $4,515, climate $3,690, insulation $1,250, toilet $1,200, water $1,100…). Van 2
+        totals $43,537. Also logs labor hours per system, which nobody else does.
+      </td></tr>
+      <tr><td><a href="https://gnomadhome.com/cost-of-a-van-conversion/" target="_blank" rel="noopener">Gnomad Home</a></td><td>
+        A component price-range guide plus their own real rig's full budget: 1996 Chevy
+        Express $1,500 + $2,170 repairs + $6,600 conversion = $10,270 all-in. Best
+        source for "what does each part cost" ranges.
+      </td></tr>
+      <tr><td><a href="https://www.parkedinparadise.com/van-life-cost/" target="_blank" rel="noopener">Parked In Paradise</a></td><td>
+        Three monthly operating-budget scenarios — Budget $850/mo, Moderate $1,200,
+        Comfortable $2,100 — plus their own $3,700 van + $5,000 conversion = $8,700.
+        Best source for ongoing cost rather than build cost.
+      </td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <p style="font-size:13px;color:var(--muted)">Two notes so you don't chase dead ends:
+  thevanconversion.com's cost page 404s (its $6,236 / $12,146 / $31,126 tiers circulate
+  second-hand and could not be verified), and r/vandwellers cost threads are no longer
+  reachable through web search — they need a live browser to read.</p>
+
+  <p>For box trucks there is no FarOutRide equivalent. The best available are
+  <a href="https://tinyhouseblog.com/tiny-house-video/14k-tiny-house-box-truck/" target="_blank" rel="noopener">Tiny House Blog's $14k build</a>
+  and
+  <a href="https://www.autoevolution.com/news/u-haul-box-truck-becomes-a-spacious-stealth-tiny-house-on-wheels-it-cost-less-than-10k-184818.html" target="_blank" rel="noopener">the sub-$10k U-Haul stealth conversion</a>
+  — totals, not itemized BOMs. <strong>That absence is itself a signal:</strong> the
+  box-truck conversion community is small enough that nobody has published a rigorous
+  cost breakdown, which is also why nobody has published an insurance answer.</p>
+</section>
+
+<section id="plan">
+  <h2>The Plan</h2>
+
+  <div class="phase">
+    <span class="phlabel">Phase 0 · now → May 2027</span>
+    <h3 style="color:var(--ink)">"Don't move. Build and test."</h3>
+    <p>You are sitting on the best housing deal you will ever have. Use the runway. Tap an item to check it
+    off — it's saved on this phone.</p>
+    <ol class="phase0" id="phase0list">
+      <li data-k="p0-1"><span class="num">1</span><span class="txt">Check studentaid.gov disbursement dates. RAP-locked or IBR-eligible? 30 minutes. Everything downstream depends on the answer. — do this one first</span></li>
+      <li data-k="p0-2"><span class="num">2</span><span class="txt">Build the MDX kit, ~$1,100. Then actually sleep in it — a weekend a month, then a full week. You will learn more in three nights than in thirty hours of research.</span></li>
+      <li data-k="p0-3"><span class="num">3</span><span class="txt">Make the Roamly + Progressive call with a real box-truck VIN and GVWR. One call resolves a $30,000 question. Pick a candidate listing and I'll make it.</span></li>
+      <li data-k="p0-4"><span class="num">4</span><span class="txt">Register for SETC by Aug 15, 2027 for the Mar 3–6 convention. UPTA 2027 is already closed — don't miss the second one.</span></li>
+      <li data-k="p0-5"><span class="num">5</span><span class="txt">Build the self-tape setup now, in your bedroom. Backdrop, tripod, two lights, external mic, 4–6 ft of depth. Prove the workflow where it's easy. Every submission between now and graduation is free reps.</span></li>
+      <li data-k="p0-6"><span class="num">6</span><span class="txt">Chase commercial and industrial work, not film background. $855 session vs $231 day. Target Kim Dawson and Mary Collins in Dallas — both verified live.</span></li>
+      <li data-k="p0-7"><span class="num">7</span><span class="txt">Only take 501(c)(3) teaching/theater work. Start the PSLF clock now, not later.</span></li>
+    </ol>
+    <button id="resetChecklist" type="button">reset checklist</button>
+  </div>
+
+  <div class="phase">
+    <span class="phlabel">Phase 1 · May → Dec 2027</span>
+    <h3 style="color:var(--ink)">"Earn in Dallas, sleep in Oklahoma."</h3>
+    <p>Your union local already covers you. OKC housing is $481/person shared; Dallas is $700–825. Drive to
+    the work. Bank the difference. Revisit the move only if representation genuinely requires residency —
+    which, for Mary Collins, it does. That's the honest trigger, and it's a real one.</p>
+  </div>
+
+  <div class="phase">
+    <span class="phlabel">Phase 2 · 2028, if and only if home stops being tenable</span>
+    <h3 style="color:var(--ink)">High-roof cargo van</h3>
+    <p>$8–12k vehicle, $6–8k build, part-funded by selling the MDX ($5,300–7,000 realistic net). Target
+    $14–20k all-in, insured in Oklahoma at $42–92/month. Declare the RV conversion. Standing-height studio
+    in the back.</p>
+    <p style="font-size:13px;color:var(--muted)">This is also exactly where your own ChatGPT thread landed
+    independently — "a high-roof cargo van is probably the strongest starting point" — and the sourced
+    numbers agree with it. Two separate passes converging on the same vehicle is worth something.</p>
+  </div>
+
+  <div class="phase">
+    <span class="phlabel">Phase 3 · keep Oklahoma domicile longer than feels natural</span>
+    <p>OKC doesn't enforce vehicle-sleeping (OKCPD has no local ordinance authorizing it). OK tags on an old
+    van run $27.50–47.50/yr. OK camper insurance is $500–900/yr. And the Dallas SAG-AFTRA local already
+    covers you. Only move to Escapees Texas domicile ($49.95/yr + $115–135/yr mail) if you genuinely stop
+    coming back.</p>
+  </div>
+
+  <h3>The thing I'd push back on</h3>
+  <p>You framed this as "what is the quickest way I could get it done." I understand the appeal — a
+  bare-plywood box truck, built fast, purely what works.</p>
+  <p>But the research says the quick version is the expensive version. A $1,495 U-Haul box and a weekend of
+  plywood gets you a vehicle that is uninsurable on a personal policy and illegal to sleep in in all five
+  cities researched. The fast path doesn't produce a cheap rig; it produces a $10,000 object you can't
+  legally use.</p>
+  <p><strong>The genuinely quick win is the MDX kit: $1,100, one weekend, available this month.</strong> It
+  answers the only question that actually matters — can I live in a vehicle? — for 4% of the cost of the
+  box truck, and it does it before you've committed to anything.</p>
+  <p>Prove the lifestyle in the vehicle you already own. Then buy the van.</p>
+</section>
+
+<section id="partner">
+  <h2>What To Tell Your Partner</h2>
+  <p>Not "you're wrong." The accurate version is better than either position:</p>
+  <blockquote class="partner">"You're right that Texas pays better — about $10,300/year better on average wages.
+I'm right that rent is unrecoverable. But Dallas also costs $2,600–4,100/year more in
+housing than OKC, so the move is a wage bet, not a savings bet — and it only pays
+off if I actually land the higher-paying work.
+
+Here's the thing neither of us checked: my SAG-AFTRA local is already the Dallas
+local. It covers Oklahoma. I can work that market without moving. The one real reason
+to move is that Mary Collins Agency only signs DFW-based talent — and that's an
+argument about representation, not rent.
+
+I'm not saying no. I'm saying give me until I have Dallas representation or a Dallas
+booking, and then moving is obviously right instead of a guess. And I'd rather sign a
+lease with you because the work is there than because I was afraid to say the quiet
+part — which is that I can't currently afford to pay $800 a month for anything."</blockquote>
+  <p style="font-size:13px;color:var(--muted)">That last sentence is the real one, and saying it plainly
+  will go better than a spreadsheet.</p>
+</section>
+
+<section id="trust">
+  <h2>How Much To Trust Each Number</h2>
+  <p>Not every figure here is equally solid, and you should know which is which before
+  you make a decision on one.</p>
+
+  <div class="tier solid">
+    <span class="tag">✅ Solid — live-fetched today, primary or near-primary</span>
+    <ul>
+      <li>All the rent figures. OKC $965 / $1,444 (→$481), Tulsa, Houston, San Antonio,
+      Albuquerque from <a href="https://www.rentcafe.com/average-rent-market-trends/us/ok/oklahoma-city/" target="_blank" rel="noopener">RentCafe market trends</a>,
+      fetched 2026-12-18. Dallas from Rentometer + Doorstead + Rental Beast. Same
+      methodology on both sides of the OKC-vs-Dallas comparison, so the comparison
+      itself is sound even where an individual number drifts.</li>
+      <li><strong>SAG-AFTRA DFW local covers Oklahoma</strong> — direct from
+      <a href="https://www.sagaftra.org/dallas-fort-worth/about-our-local-dallas-fort-worth" target="_blank" rel="noopener">sagaftra.org</a>.
+      (One research file guessed at this; another confirmed it. Treat it as confirmed.)</li>
+      <li>The CDL threshold (FMCSA §383.3), Oklahoma and Texas registration schedules,
+      vehicle prices, build-component prices, SAG-AFTRA day rates, BLS actor wage data.</li>
+      <li>Texas TMIIIP's rate structure and SB 22's $300M/biennium and 2035 sunset.</li>
+      <li>Georgia's 30% uncapped credit and the fact that HB 1180's cap attempt died in 2024.</li>
+      <li>The OBBBA 90% gambling-loss cap, and RAP's mechanics (official FSA servicer page).</li>
+    </ul>
+  </div>
+
+  <div class="tier thin">
+    <span class="tag">⚠️ Thin — flagged, being verified now</span>
+    <ul>
+      <li>The incentive caps and appropriations for Oklahoma, New Mexico, and Louisiana.
+      Rates are confirmed; the dollars behind them aren't. Louisiana especially — a 2025
+      cut from ~$150M to ~$10–25M/yr is suspected but unproven. A verification pass is
+      running as this is written.</li>
+      <li>Municipal code section numbers for Dallas, Houston, San Antonio — from
+      secondary aggregators, not Municode. The substance (box trucks are restricted) is
+      consistent across every source; the section numbers may be off.</li>
+      <li>LAMC 85.02's current text and enforcement map — could not be fetched at all.</li>
+      <li>Chicago's specific winter parking-ban streets and dates.</li>
+    </ul>
+  </div>
+
+  <div class="tier mine">
+    <span class="tag">∅ My own arithmetic, not anyone's published figure</span>
+    <ul>
+      <li>Every monthly fuel cost. The MPG figures are sourced; the per-gallon prices
+      mostly aren't (except Oklahoma gas at $2.83/gal on 12/17/26).</li>
+      <li>The Tesla "Supercharger as primary fuel" monthly cost — built from sourced
+      per-kWh rates but an assumed daily-kWh figure. No source publishes a "$/month to
+      live in a Tesla."</li>
+      <li>The year-one and three-year totals in every comparison table. The inputs are
+      sourced; the addition is mine.</li>
+    </ul>
+  </div>
+
+  <p style="font-size:13px;color:var(--muted)"><strong>What this means practically:</strong>
+  the OKC-vs-Dallas-vs-van housing comparison — the thing the whole plan turns on — rests
+  on solid, same-day, same-methodology data. The weak spots are all in which state's film
+  incentive is biggest, which matters for where you go in 2028, not for what you do in
+  January.</p>
+</section>
+
+<section id="files">
+  <h2>Files</h2>
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>File</th><th>What's in it</th></tr></thead>
+    <tbody>
+      <tr><td><code>research/00-gpt-prior-chats.md</code></td><td>Your three prior ChatGPT threads, full text (158 KB)</td></tr>
+      <tr><td><code>research/01-vehicle-cost-research.md</code></td><td>Master cost model, all four vehicles, legality, domicile</td></tr>
+      <tr><td><code>research/02-acting-career-research.md</code></td><td>SAG-AFTRA paths, day rates, self-tape, card counting, student loans</td></tr>
+      <tr><td><code>research/03-cities-south.md</code></td><td>OKC, Tulsa, Houston, San Antonio, Albuquerque, New Orleans</td></tr>
+      <tr><td><code>research/04-cities-major.md</code></td><td>Chicago, NYC, LA — incl. vehicle-dwelling legality per city</td></tr>
+      <tr><td><code>research/05-cities-dfw-austin-atlanta.md</code></td><td>DFW, Austin, Atlanta</td></tr>
+      <tr><td><code>research/raw-01</code> … <code>raw-04</code></td><td>Unedited researcher output, every source URL</td></tr>
+      <tr><td><code>cad/rigs3d.html</code></td><td>Interactive 3D interiors of all four vehicles, itemized</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <h3>Open items I could not close</h3>
+  <ol class="filelist">
+    <li>🚨 Box-truck-specific insurance quote — the highest-value unknown. Phone call.</li>
+    <li>🚨 Your loan disbursement dates — only you can pull these. studentaid.gov.</li>
+    <li>Louisiana's current film credit cap — possible 2025 cut from ~$150M to ~$10–25M.</li>
+    <li>New Mexico's exact 2025-revised cap — "up to 40%" confirmed, cap structure not.</li>
+    <li>Primary municipal code text for Dallas §31-13, Houston §28-11, San Antonio §21-70 — all from
+    secondary aggregators.</li>
+    <li>A live, locally-headquartered talent agency in Houston, San Antonio, Albuquerque, New Orleans —
+    every domain tried either didn't resolve or turned out to be Dallas or Austin based. Likely bad domain
+    guesses rather than absent agencies.</li>
+    <li>Austin shared-3BR per-person rent — the only major cost figure here unsourced.</li>
+  </ol>
+</section>
+
+<footer>Built from <code>PLAN.md</code> · tap any checklist item to track it · this page is static, no data leaves your phone</footer>
+</main>
+
+<script>
+(function(){
+  var KEY = 'actingplan-phase0-v1';
+  var list = document.getElementById('phase0list');
+  var resetBtn = document.getElementById('resetChecklist');
+  if(!list) return;
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function save(state){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ /* degrade silently */ }
+  }
+
+  var state = load();
+  var items = list.querySelectorAll('li[data-k]');
+  items.forEach(function(li){
+    var k = li.getAttribute('data-k');
+    if(state[k]) li.classList.add('done');
+    li.addEventListener('click', function(){
+      var on = li.classList.toggle('done');
+      state[k] = on;
+      save(state);
+    });
+  });
+
+  if(resetBtn){
+    resetBtn.addEventListener('click', function(){
+      state = {};
+      save(state);
+      items.forEach(function(li){ li.classList.remove('done'); });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
