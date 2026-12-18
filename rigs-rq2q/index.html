@@ -15,7 +15,7 @@ header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:12px 16
 h1{font:600 22px/1.1 "Fraunces",Georgia,serif;margin:0}
 header .sub{color:var(--muted);font-size:13px}
 #wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:0 16px;min-height:0}
-@media (max-width:900px){#wrap{grid-template-columns:1fr;grid-template-rows:minmax(300px,55vh) auto}}
+@media (max-width:900px){html,body{height:auto;min-height:100%}body{overflow-y:auto}#wrap{grid-template-columns:1fr;grid-template-rows:52vh auto;flex:none}#panel{overflow:visible;max-height:none}#stage{min-height:0}}
 #stage{position:relative;border-radius:10px;overflow:hidden;background:#cfc6b8;min-height:300px}
 canvas{display:block;width:100%;height:100%}
 #hud{position:absolute;left:12px;top:10px;font-size:12px;color:#2a2420;background:rgba(248,245,238,.88);padding:6px 9px;border-radius:6px;max-width:calc(100% - 24px)}
@@ -46,10 +46,17 @@ button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--ac
 #veh,#show{display:flex;gap:4px;flex-wrap:wrap}
 #veh button,#show button{padding:4px 10px;font-size:12px}
 .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#opwrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#op{width:120px;accent-color:var(--accent)}
+#opv{font-variant-numeric:tabular-nums;min-width:34px;font-size:12px;color:var(--muted)}
+footer{padding:4px 16px calc(14px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--muted);line-height:1.5}
+footer a{color:var(--muted)}
+.shellbox{border:1px dashed var(--line);border-radius:6px;padding:6px 10px;margin:8px 0;font-size:12px}
+.shellbox b{color:var(--ink)}
 </style>
 </head>
 <body>
-<header><h1>Four Rigs Compared</h1><span class="sub">Interiors of the four vehicle-dwelling options at true scale, in inches. A 5 ft 10 in figure in each. Budgets are lifted from the sourced cost model (01-vehicle-cost-research.md); dimensions were re-verified against published specs and owner measurements. Drag to orbit, scroll to zoom.</span></header>
+<header><h1>Four Rigs Compared</h1><span class="sub">The four vehicle-dwelling options at true scale, in inches: a real low-poly vehicle body rendered see-through around the measured interior build, with a 5 ft 10 in figure in each. Slide the body opacity from interior-only to solid. Budgets are lifted from the sourced cost model (01-vehicle-cost-research.md); dimensions were re-verified against published specs and owner measurements. Drag to orbit, scroll to zoom.</span></header>
 <div id="wrap">
   <div id="stage"><canvas id="c"></canvas><div id="hud"></div></div>
   <aside id="panel"></aside>
@@ -57,11 +64,14 @@ button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--ac
 <div class="bar">
   <span class="lbl">Vehicle</span><div id="veh"></div>
   <span class="lbl">Show</span><div id="show">
-    <button data-g="shell" class="on">Shell</button><button data-g="insul" class="on">Insulation</button><button data-g="furn" class="on">Furniture</button><button data-g="elec" class="on">Electrical</button><button data-g="studio" class="on">Studio</button><button data-g="human" class="on">Human figure</button><button data-g="dims">Dimensions</button><button id="t-xray">X-ray</button>
+    <button data-g="shell" class="on">Shell</button><button data-g="insul" class="on">Insulation</button><button data-g="furn" class="on">Furniture</button><button data-g="elec" class="on">Electrical</button><button data-g="studio" class="on">Studio</button><button data-g="human" class="on">Human figure</button><button data-g="dims">Dimensions</button>
   </div>
+  <span class="lbl">Body</span><div id="opwrap"><button id="op-0">Interior only</button><button id="op-30" class="on">X-ray</button><button id="op-100">Solid</button><input id="op" type="range" min="0" max="100" value="30" aria-label="vehicle body opacity"><span id="opv">30%</span></div>
 </div>
+<footer id="credits">Vehicle bodies are stand-ins for proportion, not the exact model years: <b>SUV</b> and <b>Car</b> by <a href="https://quaternius.com/">Quaternius</a> (CC0 1.0, <a href="https://poly.pizza/m/xsMtZhBkxL">poly.pizza/m/xsMtZhBkxL</a>, <a href="https://poly.pizza/m/unqqkULtRU">poly.pizza/m/unqqkULtRU</a>); <b>Generic Van</b> by PuKkBuMXDD (<a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, <a href="https://poly.pizza/m/BbRojf2v3H">poly.pizza/m/BbRojf2v3H</a>); <b>Truck</b> by Poly by Google (<a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, <a href="https://poly.pizza/m/edJLxRGWFzS">poly.pizza/m/edJLxRGWFzS</a>). Each was scaled to the published exterior dimensions and stretched or roof-raised at a few cut planes to hit them; the interiors are measured, the bodies are approximate.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
 // Plan coordinates, like the bed model: x across the vehicle (driver side at 0), y along it (rear door at 0, cab at L), z up. P maps to three.
@@ -71,7 +81,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xcfc6b8);
-const camera=new THREE.PerspectiveCamera(50,1,1,4000);
+const camera=new THREE.PerspectiveCamera(50,1,1,6000);
 
 function woodTex(base,dark,w=512){const c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,w);for(let y=0;y<w;y+=2){g.globalAlpha=0.05+0.12*Math.abs(Math.sin(y*0.045)+0.4*Math.sin(y*0.17));g.fillStyle=dark;g.fillRect(0,y,w,1+Math.random()*2);}g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 function noiseTex(base,grain,scale,w=256){const c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,w);for(let i=0;i<w*w*0.35;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*grain})`;g.fillRect(Math.random()*w,Math.random()*w,1,1);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(scale,scale);return t;}
@@ -144,6 +154,8 @@ function human(g,pose,x,y,z,opts={}){const sk=opts.ghost?M.ghost:M.skin, cl=opts
 const GROUPS=['shell','insul','furn','elec','studio','human','dims','roof','notes'];
 const V=[
 {id:'mdx',name:'2014 Acura MDX (owned)',short:'MDX',L:79,W:45,Wmax:45,H:28.5,f:0,stand:false,
+ ext:{glb:'mdx.glb',L:193.6,W:77.2,H:67.6,floorH:31,rearOff:10,yaw:1,maxSy:1.1,cutsL:[[0.07,0.25],[0.5,0.5],[0.93,0.25]],roofCut:0.5,model:'SUV',author:'Quaternius',lic:'CC0 1.0',url:'https://poly.pizza/m/xsMtZhBkxL',
+  dims:'193.6 x 77.2 x 67.6 in (Acura 2014 MDX press kit / CarsDirect)',note:'A generic low-poly three-row crossover standing in for the 3G MDX. It carries the MDX\'s length, width and height exactly; the roofline and face are generic. Cargo floor set 31 in off the ground and 10 in in from the bumper (ASSUMED, typical mid-size SUV).'},
  src:'Owner tape measure, 3G MDX with 2nd and 3rd rows folded: 79 x 45 x 28.5 in, height is at the centre and drops toward the sides (AcuraZine). 90.9 cu ft spec is Acura\'s. The brief\'s 90 x 45 x 33 was too generous on length and height.',
  build(g,v){ const {L,W,H}=v;
   // sleep platform 30 wide on the driver side, 10 in of storage under it, 3 in foam
@@ -165,6 +177,8 @@ const V=[
   dimLine(g.dims,[-4,0,0],[-4,L,0],'79 in'); dimLine(g.dims,[0,-4,0],[W,-4,0],'45 in'); dimLine(g.dims,[-4,-4,0],[-4,-4,H],'28.5 in at centre');
  }},
 {id:'tesla',name:'Tesla Model Y, Camp Mode',short:'Model Y',L:72,W:41,Wmax:44,H:29,f:0,stand:false,
+ ext:{glb:'modely.glb',L:187,W:75.6,H:63.9,floorH:29,rearOff:12,yaw:1,maxSy:1.1,cutsL:[[0.07,0.2],[0.5,0.6],[0.93,0.2]],roofCut:0.5,model:'Car',author:'Quaternius',lic:'CC0 1.0',url:'https://poly.pizza/m/unqqkULtRU',
+  dims:'187.0 x 75.6 x 63.9 in (Tesla; Edmunds lists 64.0 high)',note:'A generic low-poly liftback standing in for the Model Y. Length, width and height match the Y; the real car has a taller, rounder glasshouse than this stand-in. Load floor 29 in off the ground (owner measurement on TMC), cargo starts 12 in in from the bumper (ASSUMED).'},
  src:'Flat floor with the 2nd row folded about 72 in; roughly 41 in between the wheel wells (44 in max); about 29 in of height at the front dropping to a 26 in hatch opening (TesModsParts, owner mattress guides). The brief\'s 76 x 40 x 30 ran long.',
  build(g,v){ const {L,W,Wmax,H}=v;
   // wheel wells pinch the floor to 41 in
@@ -182,6 +196,8 @@ const V=[
   dimLine(g.dims,[-4,0,0],[-4,L,0],'72 in'); dimLine(g.dims,[1.5,-4,0],[1.5+W,-4,0],'41 in between wells'); dimLine(g.dims,[-4,-4,0],[-4,-4,H],'29 in');
  }},
 {id:'van',name:'Ford Transit 148 EL high roof',short:'Cargo van',L:172.2,W:54.8,Wmax:70.2,H:81.5,f:1.5,stand:true,star:true,
+ ext:{glb:'transit.glb',L:263.9,W:81.3,H:110.1,floorH:28,rearOff:8,maxSy:1.08,cutsL:[[0.08,44],[0.42,33],[0.58,32],[0.95,10]],roofCut:0.85,model:'Generic Van',author:'PuKkBuMXDD',lic:'CC-BY 3.0',url:'https://poly.pizza/m/BbRojf2v3H',
+  dims:'263.9 x 81.3 x 110.1 in without mirrors (Ford; vanlogic, Titan Vans list 110.4 high)',note:'A short Euro-style van stretched to the 148 EL: 44 in added behind the rear axle, 65 in in the wheelbase, 10 in at the nose, and the roof raised 22 in above the glass line to make it a high roof. Load floor 28 in off the ground (Ford), cargo starts 8 in in from the bumper (ASSUMED).'},
  src:'Ford spec via The Vansmith: cargo floor 172.2 in on the 148 in extended wheelbase (143.7 on the regular 148, 126.0 on the 130), 81.5 in high roof, 54.8 in between the wheel wells, 70.2 in max at the beltline. The brief\'s 126-143 in was the regular-wheelbase van, not the extended.',
  build(g,v){ const {L,W,Wmax,H,f}=v; const t=1.5, xi=t, xo=Wmax-t, yo=L-t, zc=H-t; const wellW=(Wmax-W)/2;
   for(const x of [0,Wmax-wellW]) pbox(g.shell,x,30,0,wellW,40,13.5,M.well);
@@ -227,6 +243,8 @@ const V=[
   dimLine(g.dims,[-4,0,0],[-4,L,0],'172.2 in cargo floor'); dimLine(g.dims,[wellW,-4,0],[wellW+W,-4,0],'54.8 in between wells'); dimLine(g.dims,[0,-10,40],[Wmax,-10,40],'70.2 in at the beltline'); dimLine(g.dims,[-4,-4,0],[-4,-4,H],'81.5 in');
  }},
 {id:'box',name:'16 ft box truck',short:'Box truck',L:192,W:91,Wmax:91,H:78,f:1.5,stand:true,
+ ext:{glb:'boxtruck.glb',L:304,W:96,H:132,floorH:34,rearOff:6,maxSy:1,moves:[[0.72,-20]],cutsL:[[0.33,1]],roofCut:0.85,model:'Truck',author:'Poly by Google',lic:'CC-BY 3.0',url:'https://poly.pizza/m/edJLxRGWFzS',
+  dims:'304 x 96 x 132 in, derived: 192 in box + two 2 in walls + 100 in E-450 cab + 6 in bumper; Penske lists its 16 ft at about 25 ft long and 11 ft tall; U-Haul\'s 17 ft E-450 measures 281 x 95 x 130 with a 34 in deck',note:'A stylised cab-and-box truck: cab shortened 20 in, the box stretched 92 in and its roof raised 19 in. The brief\'s 290 x 96 x 136 was corrected from U-Haul\'s published E-450 17 ft spec. Proportion conflict, stated not fudged: the 78 in Penske interior leaves about 20 in of cavity under this 132 in shell (the solar and fan are drawn on the real roof, 20 in above the modelled ceiling); a U-Haul 17 ft has 86 in inside and a 170.75 in floor, so the 192 in build does not fit a U-Haul 17 without using the attic over the cab.'},
  src:'Penske 16 ft spec: 192 x 91 x 78 in inside, 800 cu ft (Truck Packer). The brief\'s 90 in height was wrong for a 16 ft Penske; U-Haul 15 and 17 ft boxes are taller at about 86 in. Confirm the unit you buy.',
  build(g,v){ const {L,W,H,f}=v; const t=2.5, xi=t, xo=W-t, yo=L-t, zc=H-t;
   // 2 in foam board + 1/2 in panel on walls and ceiling, 1.5 in floor; the roll-up door at y=0 stays bare
@@ -286,16 +304,22 @@ const V=[
 // shell + groups for each vehicle
 for(const v of V){ const root=new THREE.Group(); scene.add(root); v.root=root; const g={}; for(const k of GROUPS){ g[k]=new THREE.Group(); g[k].name=k; root.add(g[k]); } v.g=g;
   const {L,Wmax,H}=v;
-  const sh=new THREE.Mesh(new THREE.BoxGeometry(Wmax,H,L),M.shell); sh.position.copy(P(Wmax/2,L/2,H/2)); sh.receiveShadow=true; g.shell.add(sh);
-  g.shell.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(Wmax,H,L)),M.edge)).position.copy(P(Wmax/2,L/2,H/2));
+  // the cargo-bay floor stays; the vehicle body is a real model loaded below and fitted to the published exterior
   pbox(g.shell,0,0,-0.6,Wmax,L,0.6,M.shellFloor,false);
+  g.body=new THREE.Group(); g.body.name='body'; g.shell.add(g.body);
+  // faint outline of the measured cargo bay so the interior envelope still reads when the body is solid or hidden
+  const bayEdges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(Wmax,H,L)),new THREE.LineBasicMaterial({color:0x2a2420,transparent:true,opacity:0.35})); bayEdges.position.copy(P(Wmax/2,L/2,H/2)); g.shell.add(bayEdges);
   labelScale=v.L>100?1.3:1; v.build(g,v); labelScale=1; g.dims.visible=false;
+  // roof-mounted kit (solar, fan) rides on the real roof, not on the measured interior ceiling: lift it by the gap between the two
+  v.roofLift=Math.max(0,v.ext.H-v.ext.floorH-v.H); g.roof.position.copy(P(0,0,v.roofLift));
   // ground shadow catcher
-  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(Wmax+160,L+160),new THREE.ShadowMaterial({opacity:0.25})); gnd.rotation.x=-Math.PI/2; gnd.position.copy(P(Wmax/2,L/2,-0.7)); gnd.receiveShadow=true; g.shell.add(gnd);
-  v.cam=v.id==='box'?{eye:P(-Wmax*1.2-30,-L*0.5-20,H*1.3+30),tgt:P(Wmax/2,L*0.45,H*0.3)}:v.id==='van'?{eye:P(170,-110,155),tgt:P(Wmax/2,80,24)}:{eye:P(Wmax*1.6+(L>100?60:30),-L*0.6-(L>100?60:20),H*1.5+(L>100?60:30)),tgt:P(Wmax/2,L*0.45,H*0.3)};
+  const E=v.ext; const gnd=new THREE.Mesh(new THREE.PlaneGeometry(E.W+260,E.L+260),new THREE.ShadowMaterial({opacity:0.22})); gnd.rotation.x=-Math.PI/2; gnd.position.copy(P(Wmax/2,E.L/2-E.rearOff,-E.floorH-0.1)); gnd.receiveShadow=true; g.shell.add(gnd);
+  // camera: three-quarter from the rear-driver corner, far enough out to hold the whole body
+  const R=Math.max(E.L,E.H*2.2); v.cam=v.id==='box'?{eye:P(-E.W*1.1-40,-E.L*0.42,E.H*1.05),tgt:P(Wmax/2,E.L*0.38,E.H*0.3-E.floorH*0.5)}:{eye:P(Wmax/2+R*0.78,-R*0.62,R*0.5),tgt:P(Wmax/2,E.L*0.4-E.rearOff,E.H*0.35-E.floorH)};
 }
 
 // ---------- geometric checks (run once, roots at origin, everything visible) ----------
+// (body checks are appended per vehicle when its model finishes loading)
 function planBox(objs){ const b=new THREE.Box3(); for(const o of objs) o.traverse(m=>{ if(!m.isMesh) return; m.updateWorldMatrix(true,false); m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); }); if(b.isEmpty()) return null; return {x:[b.min.x,b.max.x],y:[-b.max.z,-b.min.z],z:[b.min.y,b.max.y]}; }
 const r1=n=>Math.round(n*10)/10; const fmt=b=>b?`x ${r1(b.x[0])}..${r1(b.x[1])}  y ${r1(b.y[0])}..${r1(b.y[1])}  z ${r1(b.z[0])}..${r1(b.z[1])}`:'(empty)';
 const CHECKS=[]; scene.updateMatrixWorld(true);
@@ -311,6 +335,71 @@ for(const v of V){ const {L,Wmax,H}=v; const tol=0.05; const out=[]; const ok=(n
   if(v.camDist) ok('studio geometry inside shell',planBox([v.g.studio]).y[1]<=L+tol,`camera to subject ${r1(v.camDist)} in, subject ${r1(v.bdDist)} in off the backdrop`);
   CHECKS.push({id:v.id,checks:out,interior:fmt(interior)}); }
 window.__checks=CHECKS;
+// Fit a downloaded GLB to real exterior dimensions (inches). three.js r128.
+// Steps: bake every mesh into root space -> orient (length along z, front toward -z) -> uniform scale by width
+// -> stretch the midsection at chosen cut planes to hit the length -> raise the roof above a beltline cut to hit the height
+// -> rest on the ground (y=0) with the rear bumper at z=0 and the body centred on x=0.
+const fitVehicle=function(gltfScene,spec){
+  const root=new THREE.Group(); gltfScene.updateMatrixWorld(true);
+  const meshes=[]; gltfScene.traverse(o=>{ if(o.isMesh) meshes.push(o); });
+  for(const m of meshes){ const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone(); g.applyMatrix4(m.matrixWorld);
+    const mats=Array.isArray(m.material)?m.material.map(x=>x.clone()):m.material.clone(); const nm=new THREE.Mesh(g,mats); nm.castShadow=true; nm.receiveShadow=true; nm.userData.src=m.name; root.add(nm); }
+  const box=()=>{ const b=new THREE.Box3(); for(const m of root.children){ m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); } return b; };
+  const each=f=>{ for(const m of root.children){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i++){ const r=f(p.getX(i),p.getY(i),p.getZ(i)); if(r) p.setXYZ(i,r[0],r[1],r[2]); } p.needsUpdate=true; m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere(); } };
+  // 1. orient: length along z
+  let b=box(), s=b.getSize(new THREE.Vector3());
+  if(s.x>s.z){ each((x,y,z)=>[-z,y,x]); }           // rotate 90 deg about y
+  if(spec.yaw){ each((x,y,z)=>[-x,y,-z]); }          // flip end for end
+  if(spec.flipX){ each((x,y,z)=>[-x,y,z]); }
+  // 2. uniform scale by width, then optional mild vertical scale
+  b=box(); s=b.getSize(new THREE.Vector3()); const k=spec.W/s.x; each((x,y,z)=>[x*k,y*k,z*k]);
+  b=box(); s=b.getSize(new THREE.Vector3()); const c=b.getCenter(new THREE.Vector3());
+  each((x,y,z)=>[x-c.x,y-b.min.y,z-b.max.z]);        // ground at y=0, rear (max z) at 0, centred in x. body spans z in [-L,0]
+  b=box(); s=b.getSize(new THREE.Vector3());
+  const hNeed=spec.H/s.y; const sy=Math.min(spec.maxSy||1.1,Math.max(1,hNeed)); if(sy>1) each((x,y,z)=>[x,y*sy,z]);
+  b=box(); s=b.getSize(new THREE.Vector3());
+  // 3. stretch along z at cut planes. cuts: [frac of length from the REAR (0=rear bumper,1=nose), weight]
+  // optional absolute moves first: [frac from rear, dz] moves everything forward of that plane by dz (negative shortens)
+  if(spec.moves){ const Lm=s.z; const mv=spec.moves.map(([f,d])=>({z:-f*Lm,d})); each((x,y,z)=>{ let dz=0; for(const p of mv) if(z<p.z) dz-=p.d; return [x,y,z+dz]; }); b=box(); s=b.getSize(new THREE.Vector3()); each((x,y,z)=>[x,y,z-b.max.z]); b=box(); s=b.getSize(new THREE.Vector3()); }
+  const L0=s.z, dL=spec.L-L0; const cuts=spec.cutsL||[[0.5,1]]; const wsum=cuts.reduce((a,c)=>a+c[1],0);
+  // apply from the front backwards so cut fractions stay in the original frame: vertices forward of a cut (more negative z) move forward by delta
+  const sorted=[...cuts].sort((a,c)=>a[0]-c[0]);  // rear-most first
+  const planes=sorted.map(([f,w])=>({z:-f*L0,d:dL*w/wsum}));
+  each((x,y,z)=>{ let dz=0; for(const p of planes) if(z<p.z) dz-=p.d; return [x,y,z+dz]; });
+  // 4. raise the roof: vertices above the beltline cut move up by the remaining height
+  b=box(); s=b.getSize(new THREE.Vector3()); const dH=spec.H-s.y; const cutH=(spec.roofCut||0.6)*s.y;
+  if(Math.abs(dH)>0.01) each((x,y,z)=>y>cutH?[x,y+dH,z]:null);
+  for(const m of root.children){ m.geometry.computeVertexNormals(); }
+  b=box(); s=b.getSize(new THREE.Vector3());
+  root.userData.fit={size:[s.x,s.y,s.z],min:[b.min.x,b.min.y,b.min.z],max:[b.max.x,b.max.y,b.max.z],stretch:dL,roofRaise:dH,sy,k};
+  return root;
+};
+
+// ---------- load the four bodies, fit them to the published exteriors, drop them around the interiors ----------
+let bodyOp=0.30; const bodyMats=[]; window.__bodyLoaded=0; window.__bodyErrors=[];
+function isGlass(mesh,H){ const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material]; const c=mats[0].color; const lum=0.3*c.r+0.59*c.g+0.11*c.b; mesh.geometry.computeBoundingBox(); return lum<0.18&&mesh.geometry.boundingBox.min.y>0.35*H; }
+function applyBodyOp(){ for(const r of bodyMats){ const op=Math.max(0,Math.min(1,bodyOp*(r.glass?0.45:1))); r.m.opacity=op; r.m.transparent=op<0.999; r.m.depthWrite=op>=0.999; r.m.visible=op>0.005; r.m.needsUpdate=false; }
+  document.getElementById('opv').textContent=Math.round(bodyOp*100)+'%'; document.getElementById('op').value=Math.round(bodyOp*100);
+  for(const id of ['op-0','op-30','op-100']) document.getElementById(id).classList.toggle('on',Math.round(bodyOp*100)===+id.slice(3)); }
+const gltfLoader=new THREE.GLTFLoader();
+for(const v of V){ const E=v.ext; gltfLoader.load(E.glb,gltf=>{
+    const body=fitVehicle(gltf.scene,E); const f=body.userData.fit;
+    body.position.copy(P(v.Wmax/2,-E.rearOff,-E.floorH)); body.renderOrder=5; v.g.body.add(body); v.bodyFit=f;
+    body.traverse(m=>{ if(!m.isMesh) return; const mats=Array.isArray(m.material)?m.material:[m.material]; const glass=isGlass(m,f.size[1]);
+      for(const mt of mats){ mt.side=THREE.FrontSide; if(mt.map===undefined) mt.map=null; mt.roughness=Math.min(0.85,(mt.roughness??0.6)+0.1); bodyMats.push({m:mt,glass}); } m.castShadow=true; m.receiveShadow=false; m.renderOrder=glass?6:5; });
+    applyBodyOp(); scene.updateMatrixWorld(true);
+    // body checks, in plan inches
+    const bb=planBox([body]); const r1=n=>Math.round(n*10)/10; const tol=0.6; const out=[];
+    const ok=(name,cond,detail)=>{ console.assert(cond,`${v.id}: ${name} — ${detail}`); out.push({name,pass:!!cond,detail}); };
+    const L=bb.y[1]-bb.y[0], W=bb.x[1]-bb.x[0], H=bb.z[1]-bb.z[0];
+    ok('body matches the published exterior',Math.abs(L-E.L)<tol&&Math.abs(W-E.W)<tol&&Math.abs(H-E.H)<tol,`fitted ${r1(L)} x ${r1(W)} x ${r1(H)} in vs published ${E.L} x ${E.W} x ${E.H}`);
+    ok('body sits on the ground',Math.abs(bb.z[0]+E.floorH)<tol,`lowest point ${r1(bb.z[0])} in, cargo floor is ${E.floorH} in off the ground`);
+    ok('measured interior sits inside the body',bb.x[0]<=0+tol&&bb.x[1]>=v.Wmax-tol&&bb.y[0]<=0+tol&&bb.y[1]>=v.L-tol&&bb.z[1]>=v.H-tol,`body spans x ${r1(bb.x[0])}..${r1(bb.x[1])} y ${r1(bb.y[0])}..${r1(bb.y[1])} z ${r1(bb.z[0])}..${r1(bb.z[1])}; interior 0..${v.Wmax} x 0..${v.L} x 0..${v.H}`);
+    const c=CHECKS.find(k=>k.id===v.id); c.checks.push(...out); window.__bodyLoaded++;
+    if(cur===v.id&&!compare) select(v.id);
+  },undefined,err=>{ console.error('body load failed',E.glb,err); window.__bodyErrors.push(E.glb); window.__bodyLoaded++;
+    const c=CHECKS.find(k=>k.id===v.id); c.checks.push({name:'vehicle body loaded',pass:false,detail:`${E.glb} failed to load; showing the bay outline only`}); if(cur===v.id&&!compare) select(v.id); }); }
+
 console.table(CHECKS.flatMap(c=>c.checks.map(k=>({vehicle:c.id,check:k.name,pass:k.pass,detail:k.detail}))));
 
 // ---------- panel copy: budgets from 01-vehicle-cost-research.md ----------
@@ -325,6 +414,7 @@ ${row('Monthly','','h')}${row('Insurance, OK average','$140')}${row('OK tag, 9th
 ${row('True year 1 (build + 12 mo)','$3,920','t')}${row('Year 2 and after','~$2,800/yr','t')}${row('Dallas shared 3BR, same year','$9,840–12,000')}</table>
 <div class="verdict"><b>Verdict:</b> the best bridge, not the plan. Sleep in it a weekend a month through graduation at zero capital risk, bank the difference, and learn whether you can live in a vehicle at all.</div>
 <div class="gotcha"><b>Biggest gotcha:</b> no standing room means no self-tape studio, and the studio is what makes the mobile acting plan work. Winter heat is idling a V6 all night.</div>
+<h3>Vehicle body</h3><div class="shellbox"><b>${v.ext.model}</b> by ${v.ext.author}, ${v.ext.lic}, <a href="${v.ext.url}">source</a>. Fitted to <b>${v.ext.dims}</b>. ${v.ext.note}${v.bodyFit?` Fit log: scaled x${v.bodyFit.k.toFixed(2)}, length ${v.bodyFit.stretch>=0?'+':''}${v.bodyFit.stretch.toFixed(1)} in at the cut planes, roof ${v.bodyFit.roofRaise>=0?'+':''}${v.bodyFit.roofRaise.toFixed(1)} in, vertical x${v.bodyFit.sy.toFixed(2)}.`:' Loading the body...'}</div>
 <h3>Dimension source</h3><p class="as">${v.src}</p>`,
 tesla:v=>`<div class="n">Option 2 · rejected</div><h2>Tesla Model Y, Camp Mode</h2>
 <p>Flat floor with the 2nd row down: about <b>72 x 41 x 29 in</b>, less than the MDX. Standing: <b>no</b>. Sitting up: <b>no</b>. Camp Mode keeps climate and power on while parked, from the same pack that has to drive you tomorrow.</p>
@@ -335,6 +425,7 @@ ${row('Overnight drain (8 hr)','','h')}${row('Mild, 60–70 F','8–10%')}${row(
 ${row('Year 1 cash out, excl. principal','$7,100–10,040','t')}${row('Year 2 and after','$6,840–9,600/yr','t')}</table>
 <div class="verdict"><b>Verdict:</b> reject. Apartment money every month, a $20–28k loan, and less room than the car you already own. The Tesla-dwellers you have read about already owned the Tesla.</div>
 <div class="gotcha"><b>Biggest gotcha:</b> your housing and your transportation share one battery. In winter you burn a third to half your range every night keeping warm, then pay $0.40–0.65/kWh to put it back.</div>
+<h3>Vehicle body</h3><div class="shellbox"><b>${v.ext.model}</b> by ${v.ext.author}, ${v.ext.lic}, <a href="${v.ext.url}">source</a>. Fitted to <b>${v.ext.dims}</b>. ${v.ext.note}${v.bodyFit?` Fit log: scaled x${v.bodyFit.k.toFixed(2)}, length ${v.bodyFit.stretch>=0?'+':''}${v.bodyFit.stretch.toFixed(1)} in at the cut planes, roof ${v.bodyFit.roofRaise>=0?'+':''}${v.bodyFit.roofRaise.toFixed(1)} in, vertical x${v.bodyFit.sy.toFixed(2)}.`:' Loading the body...'}</div>
 <h3>Dimension source</h3><p class="as">${v.src}</p>`,
 van:v=>`<div class="n">Option 3 · recommended ⭐</div><h2>Ford Transit 148 EL high roof</h2>
 <p>Cargo <b>172.2 in long</b>, <b>54.8 in</b> between the wheel wells (70.2 at the beltline), <b>81.5 in</b> high. Standing height: <b>yes</b>, about ${v.headroom.toFixed(1)} in over your head after floor and ceiling. Self-tape: camera to subject <b>${v.camDist.toFixed(0)} in (${(v.camDist/12).toFixed(1)} ft)</b>, subject ${v.bdDist} in off a roll-down backdrop at the bed edge, two softboxes at 45 degrees. That is a proper medium shot.</p>
@@ -344,23 +435,25 @@ ${row('Monthly','','h')}${row('Insurance, OK camper van, declared','$42–92')}$
 ${row('Year 1 all-in','$24,600')}${row('less resale','−$13,000')}${row('True year 1','$11,600','t')}${row('True 2-year total','$18,800 ($9,400/yr)','t')}${row('Dallas apartment, 2 years','$19,680–24,000')}</table>
 <div class="verdict"><b>Verdict:</b> this is the plan, from year two. At one year it is a wash with the apartment; the apartment charges again in year two and the van does not. Fund it partly by selling the MDX.</div>
 <div class="gotcha"><b>Biggest gotcha:</b> insurance reclassification. Permanent cooking, water, heat and 110 V make it a Class B RV. Declare it: Oklahoma RV rates are cheaper than auto, and an undisclosed conversion is a denied claim.</div>
+<h3>Vehicle body</h3><div class="shellbox"><b>${v.ext.model}</b> by ${v.ext.author}, ${v.ext.lic}, <a href="${v.ext.url}">source</a>. Fitted to <b>${v.ext.dims}</b>. ${v.ext.note}${v.bodyFit?` Fit log: scaled x${v.bodyFit.k.toFixed(2)}, length ${v.bodyFit.stretch>=0?'+':''}${v.bodyFit.stretch.toFixed(1)} in at the cut planes, roof ${v.bodyFit.roofRaise>=0?'+':''}${v.bodyFit.roofRaise.toFixed(1)} in, vertical x${v.bodyFit.sy.toFixed(2)}.`:' Loading the body...'}</div>
 <h3>Dimension source</h3><p class="as">${v.src}</p>`,
 box:v=>`<div class="n">Option 4 · conditionally rejected</div><h2>16 ft box truck, the real house</h2>
 <p>Inside <b>192 x 91 x 78 in</b>, 800 cu ft. Standing height: <b>yes</b>, ${v.headroom.toFixed(1)} in over your head after floor and ceiling. A genuine room division: queen across the back, an aisle with galley, desk and toilet closet, and a <b>closed self-tape room with a door</b> that doubles as the gym (camera to subject <b>${v.camDist.toFixed(0)} in, ${(v.camDist/12).toFixed(1)} ft</b>; the fold-flat rack from the bedroom build on its wall).</p>
-<div class="gotcha"><b>Killer 1, insurance:</b> no carrier was confirmed writing a personal RV policy on a converted box truck. Forced commercial coverage is <b>$700–1,500 a month</b>, which alone exceeds the entire Dallas apartment.</div>
-<div class="gotcha"><b>Killer 2, parking:</b> box trucks are barred from residential overnight parking in <b>all five cities researched</b> (OKC §59-10450, Dallas, Austin, Houston 2–6 am on any street, San Antonio). The best interior has nowhere legal to sleep.</div>
+<div class="verdict"><b>Insurance, closed 2026-12-18:</b> Progressive quoted <b>$1,430/yr ($119/mo)</b> including the Full-Timer's Package on a 2009 Ford E-450 17 ft, GVWR 14,050, as a full-time residence garaged in OKC, no RV retitling. Not bound, so underwriting could still decline. Roamly declines full-time coverage on anything over 7 years old; National General cannot quote box trucks at all. The $700–1,500/mo commercial number is off the table.</div>
+<div class="gotcha"><b>The killer that remains, parking:</b> box trucks are barred from residential overnight parking in <b>all five cities researched</b> (OKC §59-10450, Dallas, Austin, Houston 2–6 am on any street, San Antonio). The best interior has nowhere legal to sleep.</div>
 <table class="b">${row('Acquisition (model uses $8,000)','$1,495–17,700','t')}${row('<span class="as">U-Haul retail from $1,495 · median asking $17,700</span>','')}
 ${row('Build (model uses $10,000)','','h')}${row('Spray foam ~175 sq ft','$525–960')}${row('&nbsp;&nbsp;or DIY rigid foam board','$400–750')}${row('Framing, walls, ceiling '+AS,'$300–800')}${row('Flooring '+AS,'$200–600')}${row('Bed '+AS,'$300–1,500')}${row('Kitchen '+AS,'$400–1,200')}${row('Cabinetry '+AS,'$500–2,500')}${row('Battle Born 400 Ah lithium','$1,480 sale / $3,699')}${row('400 W solar kit','$1,000–1,560')}${row('Renogy 2000 W inverter','$286')}${row('MaxxAir fan','$93–426')}${row('Nature\'s Head composting toilet','$1,025')}${row('Mini-split, DIY kit','$900–2,000')}${row('Published DIY all-in incl. truck','$9,000–30,000','t')}
-${row('Monthly','','h')}${row('Insurance if commercial','$700–1,500')}${row('&nbsp;&nbsp;optimistic, Roamly at van rates','~$150')}${row('Fuel, 16 ft gas 10–12 mpg, 1,000 mi '+AS,'$282')}${row('Operating per year','$8,400–24,600','t')}
-${row('True year 1, optimistic','$14,400')}${row('True year 1, commercial $700/mo','$21,000','t')}${row('True year 1, commercial $1,500/mo','$30,600')}${row('Year 2 and after','$15,000–24,600/yr','t')}${row('CDL','not under 26,001 GVWR; 16 ft is 12.5–14.5k')}</table>
-<div class="verdict"><b>Verdict:</b> conditionally rejected, pending one phone call to Roamly and Progressive with a real VIN and GVWR. Do not buy a box truck before that call.</div>
+${row('Monthly','','h')}${row('Insurance, Progressive quote incl. Full-Timer\'s','$119')}${row('Fuel, 16 ft gas 10–12 mpg, 1,000 mi '+AS,'$282')}${row('Maintenance, propane, gym, registration','$278')}${row('Monthly total, verified insurance','$679','t')}${row('Operating per year','$8,142')}
+${row('True year 1 (truck + build + operating − resale)','$16,786','t')}${row('Year 2 and after','$8,142/yr','t')}${row('3-year total vs apartment ($32,760)','$33,070, +$310: a wash')}${row('CDL','not under 26,001 GVWR; this E-450 is 14,050')}</table>
+<div class="verdict"><b>Verdict:</b> still rejected, now on money and parking rather than insurance. At three years it costs the same as the apartment while the van comes in $6,760 under, and it is the one vehicle with nowhere legal to sleep in any of the five cities.</div>
+<h3>Vehicle body</h3><div class="shellbox"><b>${v.ext.model}</b> by ${v.ext.author}, ${v.ext.lic}, <a href="${v.ext.url}">source</a>. Fitted to <b>${v.ext.dims}</b>. ${v.ext.note}${v.bodyFit?` Fit log: scaled x${v.bodyFit.k.toFixed(2)}, length ${v.bodyFit.stretch>=0?'+':''}${v.bodyFit.stretch.toFixed(1)} in at the cut planes, roof ${v.bodyFit.roofRaise>=0?'+':''}${v.bodyFit.roofRaise.toFixed(1)} in, vertical x${v.bodyFit.sy.toFixed(2)}.`:' Loading the body...'}</div>
 <h3>Dimension source</h3><p class="as">${v.src}</p>`,
 compare:()=>`<div class="n">Compare</div><h2>All four at true scale</h2>
-<p>Same 70 in figure in each. Lying in the two cars, standing in the two boxes. That contrast is the whole page.</p>
-<table class="b">${row('MDX','79 x 45 x 28.5 in')}${row('Model Y','72 x 41 x 29 in')}${row('Transit 148 EL high roof','172.2 x 70.2 x 81.5 in')}${row('16 ft box','192 x 91 x 78 in')}
-${row('True year-1 cost','','h')}${row('MDX','$3,920')}${row('Model Y (excl. principal)','$7,100–10,040')}${row('Cargo van, mid','$11,600')}${row('Box truck','$14,400–30,600')}${row('Dallas shared 3BR','$9,840–12,000')}
-${row('3-year total vs apartment ($32,760)','','h')}${row('MDX','$9,520 (−$23,240)')}${row('Cargo van, mid','$26,000 (−$6,760)')}${row('Box truck, commercial ins.','$51,000 (+$18,240)')}${row('Tesla (excl. principal)','$20,780')}</table>
-<div class="verdict"><b>Read it this way:</b> the cars are cheap and cannot host the studio. The box has the studio and nowhere legal to park it. The van is the only one that has both, and only pays off from year two.</div>`
+<p>Same 70 in figure in each. Lying in the two cars, standing in the two boxes. That contrast is the whole page. Bodies are see-through at the slider's opacity; drop it to 0 for interiors only.</p>
+<table class="b">${row('MDX, inside / outside','79 x 45 x 28.5 / 193.6 x 77.2 x 67.6 in')}${row('Model Y','72 x 41 x 29 / 187 x 75.6 x 63.9 in')}${row('Transit 148 EL high roof','172.2 x 70.2 x 81.5 / 263.9 x 81.3 x 110.1 in')}${row('16 ft box','192 x 91 x 78 / 304 x 96 x 132 in')}
+${row('True year-1 cost','','h')}${row('MDX','$3,920')}${row('Model Y (excl. principal)','$7,100–10,040')}${row('Cargo van, mid','$11,600')}${row('Box truck, verified $119/mo insurance','$16,786')}${row('Dallas shared 3BR','$9,840–12,000')}
+${row('3-year total vs apartment ($32,760)','','h')}${row('MDX','$9,520 (−$23,240)')}${row('Cargo van, mid','$26,000 (−$6,760)')}${row('Box truck, verified ins.','$33,070 (+$310, a wash)')}${row('Tesla (excl. principal)','$20,780')}</table>
+<div class="verdict"><b>Read it this way:</b> the cars are cheap and cannot host the studio. The box has the studio, costs apartment money over three years, and has nowhere legal to park. The van is the only one that has both, and only pays off from year two.</div>`
 };
 
 // ---------- UI ----------
@@ -372,43 +465,40 @@ const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 for(const v of V){ const b=document.createElement('button'); b.textContent=(v.star?'⭐ ':'')+v.short; b.addEventListener('click',()=>select(v.id)); b.dataset.id=v.id; vehBar.appendChild(b); }
 const cmpBtn=document.createElement('button'); cmpBtn.textContent='Compare'; cmpBtn.addEventListener('click',()=>select('compare')); cmpBtn.dataset.id='compare'; vehBar.appendChild(cmpBtn);
 function applyVis(){ for(const v of V){ const on=compare||v.id===cur; v.root.visible=on; if(!on) continue;
-  for(const k of GROUPS){ let vis=shown[k]!==undefined?shown[k]:true; if(k==='roof') vis=shown.elec; if(k==='notes') vis=shown.furn||shown.studio; if(compare){ vis=(k==='shell'||k==='human'||k==='notes'&&false); } v.g[k].visible=vis; }
+  for(const k of GROUPS){ let vis=shown[k]!==undefined?shown[k]:true; if(k==='roof') vis=shown.elec; if(k==='notes') vis=shown.furn||shown.studio; if(compare){ vis=(k==='shell'||k==='human'||k==='furn'); } v.g[k].visible=vis; }
   if(!compare) v.g.dims.visible=!!shown.dims; } }
 // compare layout: side by side, 40 in apart, rear doors on one line
 const cmpLabels=new THREE.Group(); scene.add(cmpLabels); cmpLabels.visible=false;
-{ labelScale=1.5; let x=0; for(const v of V){ v.cmpX=x; label(cmpLabels,`${v.short}: ${v.L} x ${v.Wmax} x ${v.H} in`,P(x+v.Wmax/2,v.L/2,v.H+28),Math.max(40,v.Wmax*0.8)); x+=v.Wmax+40; } labelScale=1; }
-const cmpTotal=V.reduce((a,v)=>a+v.Wmax,0)+120;
+{ labelScale=1.6; let x=0; for(const v of V){ v.cmpX=x+(v.ext.W-v.Wmax)/2; label(cmpLabels,`${v.short}: inside ${v.L} x ${v.Wmax} x ${v.H} in`,P(x+v.ext.W/2,v.ext.L/2,v.ext.H+24-v.ext.floorH),Math.max(48,v.ext.W*0.9)); x+=v.ext.W+44; } labelScale=1; }
+const cmpTotal=V.reduce((a,v)=>a+v.ext.W,0)+132;
 function select(id){ compare=(id==='compare'); if(!compare) cur=id; vehBar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
   for(const v of V) v.root.position.set(compare?v.cmpX:0,0,0); cmpLabels.visible=compare; applyVis();
   const v=V.find(x=>x.id===cur);
-  camFrom={eye:camera.position.clone(),tgt:tgt.clone()}; camTo=compare?{eye:P(cmpTotal/2+30,-360,200),tgt:P(cmpTotal/2,70,20)}:v.cam; camT=0;
+  camFrom={eye:camera.position.clone(),tgt:tgt.clone()}; camTo=compare?{eye:P(cmpTotal/2+30,-350,170),tgt:P(cmpTotal/2,120,25)}:v.cam; camT=0;
   panel.innerHTML=compare?PANEL.compare():PANEL[v.id](v); panel.scrollTop=0;
   const ch=CHECKS.find(c=>c.id===cur); const pass=ch?ch.checks.every(k=>k.pass):true;
-  hud.innerHTML=compare?'All four shells at true scale. Rear doors on the near line.':`<b>${v.name}</b> · ${v.L} x ${v.Wmax} x ${v.H} in · standing ${v.stand?'yes':'no'}${v.camDist?` · camera to subject ${v.camDist.toFixed(0)} in`:''} · <span style="color:${pass?'#3f7a4a':'#b0392e'}">${ch.checks.filter(k=>k.pass).length}/${ch.checks.length} geometry checks pass</span>`;
+  hud.innerHTML=compare?'All four at true scale, rear doors on the near line. Slide the body opacity to see the interiors.':`<b>${v.name}</b> · inside ${v.L} x ${v.Wmax} x ${v.H} in · body ${v.ext.L} x ${v.ext.W} x ${v.ext.H} in · standing ${v.stand?'yes':'no'}${v.camDist?` · camera to subject ${v.camDist.toFixed(0)} in`:''} · <span style="color:${pass?'#3f7a4a':'#b0392e'}">${ch.checks.filter(k=>k.pass).length}/${ch.checks.length} geometry checks pass</span>`;
   if(!compare){ const d=document.createElement('div'); d.innerHTML=`<h3>Geometry checks</h3><ul class="check">${ch.checks.map(k=>`<li style="${k.pass?'':'color:var(--warn)'}">${k.name}: ${k.detail}</li>`).join('')}</ul>`; panel.appendChild(d); }
 }
 for(const b of showBtns) b.addEventListener('click',()=>{ b.classList.toggle('on'); shown[b.dataset.g]=b.classList.contains('on'); applyVis(); });
-// X-ray
-let xray=false; const matSeen=new Set();
-function setXray(on){ xray=on; document.getElementById('t-xray').classList.toggle('on',on);
-  scene.traverse(o=>{ if(!o.isMesh||!o.material||o.material.isShadowMaterial) return; const m=o.material; if(!matSeen.has(m)){ matSeen.add(m); m.userData.op=m.opacity; m.userData.tr=m.transparent; m.userData.dw=m.depthWrite; }
-    if(on){ m.transparent=true; m.opacity=(m===M.shell||m===M.panel||m===M.panelIn||m===M.thinsIn||m===M.foamIn||m===M.backdrop||m===M.backdropT)?0.12:0.45; m.depthWrite=false; } else { m.transparent=m.userData.tr; m.opacity=m.userData.op; m.depthWrite=m.userData.dw; } }); }
-document.getElementById('t-xray').addEventListener('click',()=>setXray(!xray));
+// body opacity: 0 = interior only, 30 = x-ray, 100 = solid
+const opIn=document.getElementById('op'); opIn.addEventListener('input',()=>{ bodyOp=opIn.value/100; applyBodyOp(); });
+for(const id of ['op-0','op-30','op-100']) document.getElementById(id).addEventListener('click',()=>{ bodyOp=(+id.slice(3))/100; applyBodyOp(); });
 // orbit
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointerup',()=>drag=null);
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)*0.005,dy=(e.clientY-drag.y)*0.005;drag={x:e.clientX,y:e.clientY};camT=1;const off=camera.position.clone().sub(tgt);const sph=new THREE.Spherical().setFromVector3(off);sph.theta-=dx;sph.phi=Math.min(Math.PI-0.05,Math.max(0.05,sph.phi+dy));off.setFromSpherical(sph);camera.position.copy(tgt).add(off);camera.lookAt(tgt);});
-canvas.addEventListener('wheel',e=>{e.preventDefault();camT=1;const off=camera.position.clone().sub(tgt);off.multiplyScalar(1+Math.sign(e.deltaY)*0.08);if(off.length()>15&&off.length()<1800){camera.position.copy(tgt).add(off);camera.lookAt(tgt);}},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();camT=1;const off=camera.position.clone().sub(tgt);off.multiplyScalar(1+Math.sign(e.deltaY)*0.08);if(off.length()>15&&off.length()<2600){camera.position.copy(tgt).add(off);camera.lookAt(tgt);}},{passive:false});
 // pinch zoom on phones
 let pinch=null; canvas.addEventListener('touchstart',e=>{ if(e.touches.length===2){ drag=null; pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);} },{passive:true});
-canvas.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinch){ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); const off=camera.position.clone().sub(tgt); off.multiplyScalar(pinch/d); if(off.length()>15&&off.length()<1800){camera.position.copy(tgt).add(off);camera.lookAt(tgt);} pinch=d; camT=1; e.preventDefault(); } },{passive:false});
+canvas.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinch){ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); const off=camera.position.clone().sub(tgt); off.multiplyScalar(pinch/d); if(off.length()>15&&off.length()<2600){camera.position.copy(tgt).add(off);camera.lookAt(tgt);} pinch=d; camT=1; e.preventDefault(); } },{passive:false});
 canvas.addEventListener('touchend',()=>pinch=null);
 
 // lights
 scene.add(new THREE.HemisphereLight(0xfff4e6,0x8a7d6c,0.65));
 const sun=new THREE.DirectionalLight(0xfff1dc,1.0); sun.position.copy(P(260,-120,320)); sun.target.position.copy(P(60,90,20)); scene.add(sun,sun.target);
-sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); const sc=sun.shadow.camera; sc.left=-320;sc.right=320;sc.top=320;sc.bottom=-320;sc.near=10;sc.far=1200; sun.shadow.bias=-0.0005;
+sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); const sc=sun.shadow.camera; sc.left=-560;sc.right=560;sc.top=560;sc.bottom=-560;sc.near=10;sc.far=1600; sun.shadow.bias=-0.0005;
 
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
 let last=performance.now();
@@ -416,7 +506,7 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;resize();
   if(camT<1){camT=Math.min(1,camT+dt/1.2);const k=ease(camT);camera.position.lerpVectors(camFrom.eye,camTo.eye,k);tgt.lerpVectors(camFrom.tgt,camTo.tgt,k);camera.lookAt(tgt);}
   renderer.render(scene,camera); requestAnimationFrame(frame);}
 select('van'); requestAnimationFrame(frame);
-window.__select=select; window.__setXray=setXray; window.__cam=(ex,ey,ez,tx,ty,tz)=>{camT=1;camera.position.copy(P(ex,ey,ez));tgt.copy(P(tx,ty,tz));camera.lookAt(tgt);}; window.__scene=scene; window.__M=M; window.__V=V;
+window.__select=select; window.__setBodyOp=o=>{bodyOp=o;applyBodyOp();}; window.__cam=(ex,ey,ez,tx,ty,tz)=>{camT=1;camera.position.copy(P(ex,ey,ez));tgt.copy(P(tx,ty,tz));camera.lookAt(tgt);}; window.__scene=scene; window.__M=M; window.__V=V;
 })();
 </script>
 </body>
