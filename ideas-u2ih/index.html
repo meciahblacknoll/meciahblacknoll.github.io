@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Year of Ideas</title>
+<style>
+:root{--bg:#f7f6f3;--fg:#1c1b19;--mut:#6d6a63;--card:#fff;--line:#e4e1db;--ok:#1a7f45;--bad:#b3261e;--warn:#b35b00;--acc:#2d4f8a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121311;--fg:#ecebe6;--mut:#999690;--card:#1c1d1a;--line:#30322d;--ok:#4ec47f;--bad:#f2756a;--warn:#e0944a;--acc:#7fa6e0}}
+:root[data-theme="dark"]{--bg:#121311;--fg:#ecebe6;--mut:#999690;--card:#1c1d1a;--line:#30322d;--ok:#4ec47f;--bad:#f2756a;--warn:#e0944a;--acc:#7fa6e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Georgia,serif;padding:32px 16px 80px}
+.w{max-width:680px;margin:0 auto}
+h1{font-size:32px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.dek{color:var(--mut);font-size:16px;margin:0 0 30px}
+h2{font-size:21px;margin:40px 0 12px;letter-spacing:-.01em}
+h3{font-size:13px;margin:30px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
+p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.card.hot{border-left:4px solid var(--bad)}
+.card.warm{border-left:4px solid var(--warn)}
+.card.cool{border-left:4px solid var(--line)}
+.t{font-weight:650;font-size:18px;margin:0 0 4px}
+.m{color:var(--mut);font-size:13px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em}
+blockquote{margin:10px 0;padding:2px 0 2px 16px;border-left:3px solid var(--acc);color:var(--mut);font-style:italic;font-size:15px}
+.v{font-size:15px;margin:10px 0 0}
+.v b{color:var(--fg)}
+.stat{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0}
+.stat>div{flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.big{font:700 30px/1 -apple-system,sans-serif;letter-spacing:-.02em}
+.lab{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin:5px 0 0}
+ul{margin:0 0 14px;padding-left:20px}li{margin:6px 0}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.foot{color:var(--mut);font-size:14px}
+</style></head><body><div class="w">
+
+<h1>A Year of Ideas</h1>
+<p class="dek">1,256 of Meciah's own messages, Nov 2025 – Dec 18 2026, read end to end. Roughly 45 distinct ideas. This is what he actually asked for, how often, and what happened to it.</p>
+
+<div class="stat">
+  <div><div class="big">45</div><div class="lab">ideas found</div></div>
+  <div><div class="big" style="color:var(--bad)">3</div><div class="lab">asked 3+ times, never built</div></div>
+  <div><div class="big" style="color:var(--warn)">1</div><div class="lab">buried by name</div></div>
+</div>
+
+<h2>The one sentence</h2>
+<p>Across blackjack, music, and his own life, he keeps asking the same question in different costumes: <b>can a space of possibilities be mapped, pruned, and then searched by taste?</b> And underneath it a second, quieter demand: <b>build me things that refuse to lie to me.</b> A CAD model that won't let wood pass through wood. A claim labelled by whether it was heard or merely read. A monologue with a scanned page behind it.</p>
+
+<hr>
+<h2>Asked repeatedly. Never delivered.</h2>
+
+<div class="card hot">
+  <p class="t">A CAD model bound by physics</p>
+  <p class="m">3 times · Nov 16, 17, 23 · nothing built</p>
+  <blockquote>"The fact that it even allows part of the headboard to go through the floor indicates to me that if there's something about this that is not fully throttled, it's not going to show that."</blockquote>
+  <p class="v">The only idea he raised three separate times and received nothing for. The workaround was a note telling Kai to check geometry by hand. <b>Verdict:</b> buildable today — collision and mass in the existing Three.js scene, so a design that can't physically work refuses to animate.</p>
+</div>
+
+<div class="card hot">
+  <p class="t">Record the screen, then audit the failures</p>
+  <p class="m">3 times in 2 days · Dec 12–13 · never answered</p>
+  <blockquote>"are you doing the recording feature that we mentioned so you can see all of your failures? I'm not trying to be mean about this but so you can see all of your failures and learn from them"</blockquote>
+  <blockquote>"it should be watching itself, the AI watching me for how long I take to react to things and how long software takes."</blockquote>
+  <p class="v">Asked three times in forty-eight hours and never once got a reply, because it was always raised while something else was blocking. <b>Verdict:</b> the measuring half already exists — the ledger counts his touches. The recording half does not.</p>
+</div>
+
+<div class="card hot">
+  <p class="t">The monologue database</p>
+  <p class="m">Nov 29 · raised and dropped the same day</p>
+  <blockquote>"I've turned to an AI or a chatbot before and it'll often end up making up something, just lying and making something up, completely hallucinating a monologue up… the sources are always cited and are always pointed in a direction where you see it and you go, 'Yeah and here is the play and here is the page it comes from. It's scanned in right here. It's not a hallucination.'"</blockquote>
+  <p class="v">The most fully-formed unbuilt idea in thirteen months, abandoned within hours of being described — and the only one that touches his actual profession. <b>Verdict:</b> the verifier is the product. Every speech must match the OCR of its own cited page or the build drops it, so the index cannot contain a hallucination.</p>
+</div>
+
+<hr>
+<h2>Said once. Worth more than it got.</h2>
+
+<div class="card warm">
+  <p class="t">A build that funds the next build</p>
+  <p class="m">Nov 19 · once · never repeated</p>
+  <blockquote>"Is there any setup, in theory, with faster ROI than any other… where it's like, 'Oh, this reduces the bill, pays itself off, and then, with the money you save, you can start going after the next one'?"</blockquote>
+  <p class="v">A thesis stated once in passing and never again. It is the only self-funding frame in the corpus, and it applies far past solar — to the textbooks, to the buying group, to every build on the list.</p>
+</div>
+
+<div class="card warm">
+  <p class="t">Planning as a skill nobody taught him</p>
+  <p class="m">Nov 27 · twice in one session · he called it a project himself</p>
+  <blockquote>"I've looked for books on making a plan, and I never really found a good book on making a plan… it is very clear that it is not a skill that I could have learned in my household growing up here. It's a side note and a side project that should probably be acknowledged and made."</blockquote>
+  <p class="v">He named it a project and nothing was made. On Dec 18 he opened the acting plan with "I'm a very unorthodox person in regard to the way that I plan things" — the same gap, thirteen months later, now attached to a decision that matters.</p>
+</div>
+
+<div class="card warm">
+  <p class="t">Separate what the model heard from what it read</p>
+  <p class="m">Dec 5 · once</p>
+  <blockquote>"I don't know how much of what you wrote is you determining that Anderson .Paak's 'Come Down' has a smooth groove or if it comes from you reading that it has a smooth groove… It would be cool if there was a way to separate that out."</blockquote>
+  <p class="v">This is <b>exactly</b> the provenance rule built on Dec 17 after a fabricated driving route — every value tagged measured, read, or assumed. He described the mechanism for music twelve days before it was built for something else, and nobody connected them.</p>
+</div>
+
+<div class="card warm">
+  <p class="t">Audition access and self-tape editing</p>
+  <p class="m">Dec 17 · once, buried inside a larger request</p>
+  <blockquote>"Maybe that includes a system that helps check actors' access for auditions and helps edit those self-tapes"</blockquote>
+  <p class="v">The only time in thirteen months that his actual profession got an automation idea. <b>Blocked on something small:</b> no casting site currently sends him anything — the mailbox holds newsletters, not breakdowns.</p>
+</div>
+
+<hr>
+<h2>The music thread: not a failed idea</h2>
+<div class="card">
+  <p class="m">6+ sessions · Dec 5–14 · he called it "a failed test"</p>
+  <p>Every complaint he made was about the <b>audio coming out</b>, never the premise:</p>
+  <blockquote>"your version is so laughably bad" · "it still sucked really bad, even when you knew exactly what the song was" · "they wouldn't think that it was a sound trying to be a guitar"</blockquote>
+  <p class="v">Every analysis page he liked. Every rendered sound he rejected. That is a synthesis problem wearing an idea problem's clothes — and he named both fixes himself and got an answer to neither: <b>"Why can't you open GarageBand? Is there any way we can make it so you can?"</b> (Dec 11, unanswered — and GarageBand is not installed), and commercial generative tools for the riff-to-instrument step.</p>
+</div>
+
+<hr>
+<h2>Why things stall — his own words, three causes</h2>
+<ul>
+  <li><b>He can't see the output.</b> <i>"This is like the fourth time that I'm bringing this up. I cannot view Claude artifacts directly."</i> — closed, by publishing to Pages.</li>
+  <li><b>The agent stops instead of looking.</b> <i>"I don't appreciate that you stopped instead of just going."</i> — now a standing rule.</li>
+  <li><b>No container for the work.</b> <i>"There's no allotted amount of time to get done any given thing… I just never stop working and stuff somehow never really gets done."</i> — partly closed by daily sessions.</li>
+</ul>
+
+<hr>
+<h2>The rest, briefly</h2>
+<div class="card cool">
+  <p><b>Tried and rejected on evidence:</b> hardened cardboard construction (saved $30, slides were the real cost) · shuffle tracking (no real data exists; he killed it himself) · the physique dial (no anatomical model to borrow; 13 body measurements taken and never used) · blackjack hand replay (<i>"probably a failure of understanding on my part"</i> — he blamed himself, so nobody rebuilt it)</p>
+</div>
+<div class="card cool">
+  <p><b>Still live, unbuilt:</b> the Library of Babel for sound · a syllable-aware lyric fitter · a tender/payment optimizer across gift cards, Fluz and which card to charge · Even Realities glasses as an output channel · a grocery aisle map · KVM switch to defeat automation detection · rebuilding the smart TV for privacy · solar with a sun-following ground mount</p>
+</div>
+<div class="card cool">
+  <p><b>Buried by name:</b> Firefly — <i>"it was a project that I was using that ended up never being used. Nothing uses it. I don't use it."</i> The only idea in thirteen months he explicitly closed.</p>
+</div>
+
+<hr>
+<p class="foot">Mined 2026-12-18 from 634 MB of session transcripts by two agents reading in parallel. Every quote is verbatim with its date. Ideas are ranked by how many separate days he returned to them, on the principle that something he keeps circling matters more than something he said brilliantly once.</p>
+
+</div></body></html>
