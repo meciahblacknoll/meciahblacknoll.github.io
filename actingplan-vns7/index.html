@@ -113,6 +113,9 @@ ol.phase0 .txt{flex:1;font-size:14px}
 .revised-box{border:1px solid var(--ok);border-radius:12px;background:color-mix(in srgb, var(--ok) 8%, var(--panel));
   padding:14px 16px;margin:16px 0}
 .revised-box .fixtag.up{color:var(--ok);background:color-mix(in srgb, var(--ok) 14%, var(--panel))}
+.corrected-box{border:1px solid var(--warn);border-radius:12px;background:color-mix(in srgb, var(--warn) 8%, var(--panel));
+  padding:14px 16px;margin:16px 0}
+.corrected-box .fixtag{background:color-mix(in srgb, var(--warn) 14%, var(--panel))}
 
 /* ---- prominent link button ---- */
 .link-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--accent-ink)!important;
@@ -193,7 +196,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
       <tr class="hl"><td>Dallas shared 3BR</td><td class="num">$700–$825</td><td class="num">$8,400–$9,900</td><td>$0</td></tr>
       <tr><td>Albuquerque shared 3BR</td><td class="num">$643</td><td class="num">$7,716</td><td>$0</td></tr>
       <tr class="hl"><td>Cargo van, mid-tier build</td><td class="num">~$780/mo yr1, ~$600 after</td><td class="num">$11,600 yr1</td><td>~55%</td></tr>
-      <tr class="hl"><td>Box truck, realistic insurance</td><td class="num">~$1,750/mo</td><td class="num">$21,000 yr1</td><td>~40%</td></tr>
+      <tr class="hl"><td>Box truck (insurance now verified)</td><td class="num">~$1,399/mo yr1, ~$679/mo after</td><td class="num">$16,786 yr1</td><td>~40%</td></tr>
     </tbody>
   </table>
   </div></div>
@@ -349,28 +352,99 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
   </div>
 
   <div class="panel">
-    <h3 style="color:var(--warn)">❌ Box truck — conditionally rejected, pending one phone call</h3>
-    <p>The space is genuinely the best. It's the only option with a real enclosed studio room, and your
-    modular bed and fold-flat squat rack designs drop straight in. Two problems:</p>
+    <h3 style="color:var(--warn)">⚠️ Box truck — I was wrong about the insurance. It IS insurable.</h3>
+    <p style="font-size:13px;color:var(--muted)">This was the one blocker I said needed a phone call. I got
+    an actual online quote instead, and it reverses the finding.</p>
+
+    <p><strong>Progressive quoted a real, line-item price</strong> on a real truck — a 2009 Ford E-450, 17 ft
+    box, 214,064 miles, GVWR 14,050 lbs, listed at $8,595 at U-Haul in Shawnee, OK — described to them
+    verbatim as a DIY conversion used as a <strong>full-time primary residence</strong>, garaged in Oklahoma
+    City:</p>
+
+    <div class="tablewrap flush"><div class="tablescroll">
+    <table>
+      <thead><tr><th>Progressive tier</th><th class="num">Annual</th><th class="num">Monthly</th></tr></thead>
+      <tbody>
+        <tr><td>Basic (liability-only)</td><td class="num">$391/yr</td><td class="num">~$33/mo</td></tr>
+        <tr class="hl"><td>Choice (default)</td><td class="num">$1,430/yr paid in full · $1,536 installments</td><td class="num">~$119–128/mo</td></tr>
+        <tr><td>Plus</td><td class="num">$1,812/yr</td><td class="num">~$151/mo</td></tr>
+      </tbody>
+    </table>
+    </div></div>
+    <p class="tap-hint">scroll table &rarr;</p>
+
+    <p style="font-size:13.5px">The <strong>Choice</strong> plan includes the <strong>Full-Timer's Package
+    ($100k/$300k)</strong> — the homeowner-like coverage for actually living in it — plus liability
+    $50k/$100k/$25k, $5,000 medical, comprehensive and collision at $500 deductible, roadside, $2,000
+    emergency expense, and $5,000 replacement cost on personal effects. Carrier of record: Progressive
+    Direct. No RV retitling required. No SSN, driver's license, or payment info needed to reach the price.</p>
+
+    <p>So: <strong>$119/month, not the $700–1,500/month I wrote.</strong> Progressive has no box-truck
+    category, but its free-text "unlisted vehicle" path takes the description as given and prices it as a
+    Class B motorhome — the quote screen literally reads "2009 Ford E-450 Box Truck Conversion."</p>
 
     <div class="callout">
-      <span class="tag">🚨 Insurance</span>
-      Most box trucks exceed 10,001 lbs GVWR, which removes them from the personal auto market entirely.
-      National General won't cover them at all. Progressive's DIY-RV program is documented for <em>vans</em>,
-      not box trucks. Roamly — the one agency built for conversions — publishes a ~$125/mo Sprinter example
-      and <strong>no box-truck quote exists in any source found.</strong> Forced commercial coverage runs
-      $250–$1,600/month, with one source saying $700–$1,500/month. <strong>That alone exceeds the entire
-      Dallas apartment you're trying to avoid.</strong>
+      <span class="tag">⚠️ Three caveats that keep this from being settled</span>
+      <strong>1. The quote was never pushed to bind.</strong> Underwriting can still decline at purchase. A
+      quote is not a policy.<br><br>
+      <strong>2. Roamly — the DIY-conversion specialist — ruled it out</strong>, and for a reason worth
+      knowing: full-time-living coverage isn't available for RVs older than seven years. A cheap old truck is
+      structurally excluded from Roamly's full-timer product no matter how good the build is. Their flow
+      then hard-stopped at a driver's license number.<br><br>
+      <strong>3. National General is a confirmed dead end</strong> — its manufacturer dropdown lists only RV
+      brands (Winnebago, Jayco…), with no Ford or chassis-cab option and no escape hatch. Structural, not a
+      judgment call.
+    </div>
+
+    <h3 style="color:var(--ink)">What the box truck actually costs now</h3>
+    <p>With insurance at $119/mo instead of $700+, the real numbers on that specific truck:</p>
+
+    <div class="tablewrap flush"><div class="tablescroll">
+    <table>
+      <tbody>
+        <tr><td>Truck (real listing, + $49 doc)</td><td class="num">$8,644</td></tr>
+        <tr><td>DIY conversion</td><td class="num">$10,000</td></tr>
+        <tr class="hl"><td>Up front</td><td class="num">$18,644</td></tr>
+        <tr><td>Insurance (Progressive Choice)</td><td class="num">$1,430/yr</td></tr>
+        <tr><td>Fuel (1,000 mi/mo @ 11 MPG, OK gas $2.83) — now the biggest line</td><td class="num">$3,084/yr</td></tr>
+        <tr><td>Maintenance reserve (214k mi on a 2009 chassis)</td><td class="num">$3,000/yr</td></tr>
+        <tr><td>Registration (OK, 17+ yr vehicle)</td><td class="num">$28/yr</td></tr>
+        <tr><td>Propane / gym / misc</td><td class="num">$600/yr</td></tr>
+        <tr class="hl"><td>Operating</td><td class="num">$8,142/yr (~$679/mo)</td></tr>
+        <tr class="hl"><td>Year 1 (less ~$10,000 resale)</td><td class="num">$16,786</td></tr>
+        <tr class="hl"><td>Year 2+</td><td class="num">$8,142</td></tr>
+      </tbody>
+    </table>
+    </div></div>
+    <p class="tap-hint">scroll table &rarr;</p>
+
+    <p><strong>The conclusion survives, but for completely different reasons than I gave.</strong> The box
+    truck is still the wrong buy — not because you can't insure it, but because:</p>
+
+    <div class="callout">
+      <span class="tag">🚨 Now the real blocker — parking, not insurance</span>
+      It's still banned from residential overnight parking in all five cities researched. Houston bans any
+      vehicle over 8 ft tall or 22 ft long from any public street 2am–6am. San Antonio bans oversized
+      vehicles from being used for dwelling or sleeping "upon any street, alley, or other public place, or
+      upon private property." OKC bars them from residential zones under §59-10450. <strong>This is now the
+      binding constraint, and no phone call fixes it.</strong>
     </div>
 
     <div class="callout">
-      <span class="tag">🚨 Nowhere legal to park</span>
-      Box trucks are barred from residential overnight parking in all five cities researched. Houston
-      defines a "large vehicle" as anything over 8 ft tall or 22 ft long and bans it from any public street
-      2am–6am. San Antonio bans oversized vehicles from being <em>"used for dwelling, sleeping, or business
-      purposes upon any street, alley, or other public place, or upon private property"</em> — $500 fine.
-      OKC bars them from residential zones under §59-10450. The vehicle with the best interior is the one
-      with nowhere to sleep.
+      <span class="tag">🚨 Fuel and maintenance replace insurance as the problem</span>
+      At 10–12 MPG, fuel alone is $3,084/yr versus the van's $2,556 — and a 214,000-mile, 17-year-old
+      chassis makes the $3,000 maintenance reserve optimistic rather than conservative. The cheap purchase
+      price is cheap because the running cost isn't.
+    </div>
+
+    <div class="corrected-box">
+      <span class="fixtag">⚠️ honest correction</span>
+      <p style="margin:8px 0 0">I told you this needed a phone call and would probably kill the idea on
+      insurance. The phone call wasn't needed, and insurance doesn't kill it — $119/month is genuinely fine.
+      The parking law and the 10 MPG do. If you want a box truck, the insurance answer is <strong>yes</strong>;
+      the reason to still choose the van is parking legality and running cost, which is a much weaker
+      objection than the one I originally gave you. <strong>That's worth knowing before you take my word on
+      the next thing.</strong></p>
     </div>
 
     <p style="font-size:13px">Good news: no CDL required under 26,001 lbs GVWR in either Oklahoma or Texas
@@ -1124,7 +1198,7 @@ part — which is that I can't currently afford to pay $800 a month for anything
 
   <h3>Open items I could not close</h3>
   <ol class="filelist">
-    <li>🚨 Box-truck-specific insurance quote — the highest-value unknown. Phone call.</li>
+    <li class="resolved"><span class="struck">Box-truck insurance quote</span><span class="closed-badge">✅ CLOSED</span> — Progressive: $1,430/yr incl. Full-Timer's. Never bound, so underwriting could still decline.</li>
     <li>🚨 Your loan disbursement dates — only you can pull these. studentaid.gov.</li>
     <li class="resolved"><span class="struck">Louisiana's film credit cap</span><span class="closed-badge">✅ CLOSED</span> — $125M/yr, 40% ceiling, through 2031.</li>
     <li class="resolved"><span class="struck">New Mexico's cap</span><span class="closed-badge">✅ CLOSED</span> — ~$140M/yr on an auto-rising ramp, no sunset.</li>
