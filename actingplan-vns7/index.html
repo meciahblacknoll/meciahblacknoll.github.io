@@ -105,6 +105,29 @@ ol.phase0 .txt{flex:1;font-size:14px}
 .resolved .closed-badge{display:inline-block;color:var(--ok);font-weight:700;background:color-mix(in srgb, var(--ok) 14%, var(--panel));
   border-radius:999px;padding:1px 9px;font-size:11.5px;letter-spacing:.03em;margin-left:4px;text-decoration:none}
 
+/* ---- correction badge (visible fix, not smoothed over) ---- */
+.corrected .num{background:var(--warn);color:#fff}
+.corrected .fixtag{display:inline-block;color:var(--warn);font-weight:700;font-size:11px;letter-spacing:.04em;
+  text-transform:uppercase;background:color-mix(in srgb, var(--warn) 14%, var(--panel));border-radius:999px;
+  padding:1px 8px;margin-right:6px}
+
+/* ---- hero pull-quote: strongest visual moment on the page ---- */
+.hero-quote{margin:22px 0;padding:22px 18px;border-radius:16px;text-align:center;
+  background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 16%, var(--panel)), var(--panel));
+  border:2px solid var(--accent)}
+.hero-quote .big{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:26px;line-height:1.25;color:var(--ink);margin:0 0 8px}
+.hero-quote .big strong{color:var(--accent)}
+.hero-quote .small{font-size:13px;color:var(--muted)}
+
+/* ---- weekly schedule cards ---- */
+.schedule{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.schedule .scard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.schedule .scard .sname{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:16px}
+.schedule .scard .swhen{display:inline-block;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 9px;margin:4px 0 8px}
+.schedule .scard .sdone{font-size:13.5px;color:var(--muted)}
+.schedule .scard .sdone b{color:var(--ink);font-weight:600}
+
 footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
 
 @media (min-width:600px){
@@ -125,6 +148,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
   <a href="#loans">Loans</a>
   <a href="#sources">Source Sites</a>
   <a href="#plan">The Plan</a>
+  <a href="#costs">Actor Costs</a>
+  <a href="#running">How To Run This</a>
   <a href="#partner">Partner</a>
   <a href="#trust">Trust The Numbers</a>
   <a href="#files">Files</a>
@@ -447,13 +472,25 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
   sunset) &gt; Texas (2035) &gt; Oklahoma (2031, small) &gt; Louisiana (2031, rich but
   politically exposed).</p>
 
+  <div class="callout">
+    <span class="tag">⚠️ A correction I made to my own plan</span>
+    I had the SETC timing wrong in the first pass. SETC 2027 (Mar 3–6) already has its
+    registration closed, and it falls before your May 2027 graduation anyway — so it was
+    never actually reachable. The real target is <strong>SETC 2028</strong>, and the
+    actual deadline that matters is the <strong>Oklahoma state screening audition</strong>
+    that fall, not the convention date itself. Fixed below — I'd rather you see it was
+    caught than have it quietly smoothed over.
+  </div>
+
   <h3>Hard dates</h3>
   <div class="tablewrap"><div class="tablescroll">
   <table>
     <thead><tr><th>Date</th><th>Event</th><th>Status</th></tr></thead>
     <tbody>
       <tr><td>Feb 5–8, 2027</td><td>UPTA unified auditions, Memphis</td><td class="warn">⚠️ registration already closed</td></tr>
-      <tr class="hl"><td>Mar 3–6, 2027</td><td>SETC convention, Lexington KY</td><td class="ok">Registration opens Aug 15 — most actionable date on this page</td></tr>
+      <tr><td>Mar 3–6, 2027</td><td>SETC convention, Lexington KY</td><td class="warn">⚠️ Registration opened Aug 2026 — closed, and it falls before your graduation</td></tr>
+      <tr class="hl"><td>~Oct–Nov 2027</td><td>Oklahoma SETC state screening audition</td><td class="ok">Your real deadline. Confirm the date with your department — ASSUMED timing</td></tr>
+      <tr><td>~Aug 15, 2027</td><td>SETC 2028 registration opens</td><td>The convention you can actually attend as a grad</td></tr>
       <tr><td>Jul 1, 2027</td><td>Unemployment/hardship deferment ends for loans disbursed on/after this date</td><td class="ok">Yours predate it — you keep it</td></tr>
     </tbody>
   </table>
@@ -674,10 +711,11 @@ still makes sense there.</strong></blockquote>
       <li data-k="p0-1"><span class="num">1</span><span class="txt">Check studentaid.gov disbursement dates. RAP-locked or IBR-eligible? 30 minutes. Everything downstream depends on the answer. — do this one first</span></li>
       <li data-k="p0-2"><span class="num">2</span><span class="txt">Build the MDX kit, ~$1,100. Then actually sleep in it — a weekend a month, then a full week. You will learn more in three nights than in thirty hours of research.</span></li>
       <li data-k="p0-3"><span class="num">3</span><span class="txt">Make the Roamly + Progressive call with a real box-truck VIN and GVWR. One call resolves a $30,000 question. Pick a candidate listing and I'll make it.</span></li>
-      <li data-k="p0-4"><span class="num">4</span><span class="txt">Register for SETC by Aug 15, 2027 for the Mar 3–6 convention. UPTA 2027 is already closed — don't miss the second one.</span></li>
+      <li data-k="p0-4" class="corrected"><span class="num">4</span><span class="txt"><span class="fixtag">fixed</span>Fix the SETC timing — I had this wrong. SETC 2027 is March 3–6, 2027, and its registration opened Aug 15, 2026 — already past. It also falls before your May 2027 graduation, so SETC 2028 (registration ~Aug 15, 2027) is your real target. Separately, SETC undergrad auditions usually require passing a state screening audition in the fall — so the actual deadline is an Oklahoma SETC screening around Oct–Nov 2027, not the convention date. Verify the Oklahoma screening date with your department before you leave campus — that's the one deadline a graduating senior most commonly misses, and your department knows it.</span></li>
       <li data-k="p0-5"><span class="num">5</span><span class="txt">Build the self-tape setup now, in your bedroom. Backdrop, tripod, two lights, external mic, 4–6 ft of depth. Prove the workflow where it's easy. Every submission between now and graduation is free reps.</span></li>
-      <li data-k="p0-6"><span class="num">6</span><span class="txt">Chase commercial and industrial work, not film background. $855 session vs $231 day. Target Kim Dawson and Mary Collins in Dallas — both verified live.</span></li>
-      <li data-k="p0-7"><span class="num">7</span><span class="txt">Only take 501(c)(3) teaching/theater work. Start the PSLF clock now, not later.</span></li>
+      <li data-k="p0-6"><span class="num">6</span><span class="txt">Sign up for Actors Access Plus ($9.99/mo) and Central Casting TX (free) this week. That's the whole starting stack — $10/month. Hold off on Casting Networks until you're submitting weekly. Shoot headshots in OKC, $175–225, not Dallas.</span></li>
+      <li data-k="p0-7"><span class="num">7</span><span class="txt">Chase commercial and industrial work, not film background. $855 session vs $231 day. Target Kim Dawson and Mary Collins in Dallas — both verified live.</span></li>
+      <li data-k="p0-8"><span class="num">8</span><span class="txt">Only take 501(c)(3) teaching/theater work. Start the PSLF clock now, not later.</span></li>
     </ol>
     <button id="resetChecklist" type="button">reset checklist</button>
   </div>
@@ -720,6 +758,169 @@ still makes sense there.</strong></blockquote>
   answers the only question that actually matters — can I live in a vehicle? — for 4% of the cost of the
   box truck, and it does it before you've committed to anything.</p>
   <p>Prove the lifestyle in the vehicle you already own. Then buy the van.</p>
+</section>
+
+<section id="costs">
+  <h2>What Being An Actor Actually Costs</h2>
+  <p>This came back smaller than I expected, and it changes how to read everything above.</p>
+
+  <h3>Casting platforms — the monthly nut</h3>
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>Platform</th><th>Free tier</th><th>Paid</th><th>Verdict for DFW</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>⭐ Actors Access (Breakdown Services)</td><td>✅ Free profile, Secure Sides, Eco Cast self-tape invites</td><td class="num">$9.99/mo or $68/yr</td><td>#1 value. The industry's actual backbone — casting posts here first, including DFW regional and commercial. The one platform agents and unrepped actors both use.</td></tr>
+      <tr class="hl"><td>⭐ Central Casting (has a Texas office)</td><td>✅ Free — headshot + body photo + e-sign</td><td class="num">none, payroll/booking vendor</td><td>#2. Free. Background income while you build a resume. No reason not to.</td></tr>
+      <tr><td>Casting Networks</td><td>✅ Free profile (casting can find you)</td><td class="num">$29.99/mo / $299.90/yr</td><td>#3. Texas/DFW commercial casting uses it heavily for self-submission. Add once you're submitting regularly — skip while unrepped and auditioning rarely.</td></tr>
+      <tr><td>Backstage</td><td class="warn">❌ none functional</td><td class="num">$18.95 1st mo → $24.95/mo</td><td>#4. Most LA/NY-skewed of the paid platforms. Add only when reel material is thin.</td></tr>
+      <tr><td>Casting Frontier</td><td>Basic, 1 headshot</td><td class="num">$15.99–20.99/mo</td><td>Optional. Only if a specific DFW office posts there.</td></tr>
+      <tr><td>Project Casting</td><td>✅ 1 application/day</td><td class="num">$50/mo</td><td class="warn">❌ Don't pay for this. Skews low-budget/student/background; the free tier is enough.</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <p style="font-size:13px;color:var(--muted)">Media add-ons on Actors Access: 2 photos free, extras $10 each,
+  video $22/min, audio $11/min. ShowFax has been folded in — showfax.com now redirects, and Secure Sides come
+  with the free account.</p>
+
+  <p><strong>Three budget tiers:</strong></p>
+  <ul>
+    <li><strong>Minimum viable: ~$10/mo</strong> — Actors Access Plus + Central Casting.</li>
+    <li><strong>Working the DFW commercial market: ~$40/mo</strong> — add Casting Networks Premium.</li>
+    <li>Full visibility: ~$75–90/mo. Not a starting budget.</li>
+  </ul>
+
+  <h3>Headshots — and another quiet OKC advantage</h3>
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th>Market</th><th>Published 2026 rates</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>OKC</td><td>Paseo: 2 looks $175 / 3 looks $200 / 4 looks $225 · Circle House Media: $200 basic, $350 showcase · Jody A: from $175 · Abby Peek: $449–649</td></tr>
+      <tr><td>DFW</td><td>On Location Portraiture: $195 (session + 2 retouched) · Penny Whistle: $295 · TRG: $149/retouched image, no session fee · Kelly Williams: $350 (2 looks)–$750 (4 looks) · General range $150–600</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <p><strong>Shoot your headshots in Oklahoma City.</strong> $175–225 for 2–4 looks against a Dallas range
+  that tops out at $750. Nobody can tell where a headshot was taken.</p>
+  <p style="font-size:13px;color:var(--muted)">Also: digital delivery is now standard and printed headshots
+  are largely obsolete — platforms are digital-first. Don't pay for prints unless an in-person general
+  specifically asks.</p>
+
+  <h3>The year-one total — and why it reframes the whole plan</h3>
+  <p><strong>Being an actor costs roughly $1,350–$2,000 in year one, before housing.</strong> (~$40/mo
+  platforms + ~$850–1,500 one-time for headshots, reel, self-tape gear, and the occasional workshop.)</p>
+  <p><strong>Break-even: 6–9 union background days at $231, or 1.6–2.3 commercial sessions at $855.20.</strong>
+  Two commercial bookings pay for your entire year of being a professional actor.</p>
+  <p>Now put that next to the housing numbers:</p>
+
+  <div class="tablewrap"><div class="tablescroll">
+  <table>
+    <thead><tr><th></th><th class="num">Per year</th><th>Share of total</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>Being an actor (platforms, headshots, reel, gear)</td><td class="num">$1,350–$2,000</td><td>10–26%</td></tr>
+      <tr><td>Housing — at your mother's</td><td class="num">$0</td><td>—</td></tr>
+      <tr><td>Housing — OKC shared 3BR</td><td class="num">$5,772</td><td class="warn">74%</td></tr>
+      <tr><td>Housing — Dallas shared 3BR</td><td class="num">$8,400–$9,900</td><td class="warn">83–88%</td></tr>
+      <tr><td>Housing — mid-tier van, year 1</td><td class="num">$11,600</td><td class="warn">85–90%</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p class="tap-hint">scroll table &rarr;</p>
+
+  <div class="hero-quote">
+    <p class="big">Housing is <strong>74–90%</strong> of the entire cost of being an actor.</p>
+    <p class="small">The career itself is cheap — two commercial bookings cover it. This is why the housing
+    question was worth every hour of this research, and it is also the clearest possible argument for Phase 0:
+    the single highest-leverage financial decision in your acting career is where you sleep, and right now
+    you sleep somewhere free.</p>
+  </div>
+
+  <h3>What to skip</h3>
+  <ul>
+    <li>⛔ <strong>Monthly training-studio memberships.</strong> An OKC studio runs $349/mo on recurring
+    cycles. That is subscription revenue for the studio, not an industry requirement — occasional
+    $60–150 workshops cover the genuine need at a fraction of the cost. At $349/mo you would spend
+    $4,188/year on class alone, more than twice the entire rest of your career budget and close to a year
+    of OKC rent.</li>
+    <li>⛔ Project Casting's paid tier, and Backstage/Casting Frontier until Actors Access + Casting
+    Networks + Central Casting genuinely aren't producing enough volume.</li>
+    <li>⛔ Printed headshots.</li>
+  </ul>
+
+  <div class="callout">
+    <span class="tag">🚨 On agents — protect yourself</span>
+    Legitimate agents take commission (10% union / up to 20% non-union) — they do <strong>not</strong>
+    charge upfront fees. Any "agent" asking for money to sign you, or requiring you to buy their
+    photographer or their classes, is running a scam. This is the most common way aspiring actors get
+    taken, and you are exactly the demographic it targets.
+  </div>
+</section>
+
+<section id="running">
+  <h2>How To Actually Run This</h2>
+  <p>Everything above is strategy. This part is about whether the strategy survives contact with how you
+  actually work — and on past evidence, this is the part that decides it.</p>
+  <p><strong>An acting career is the single most unbounded-time activity there is.</strong> There is no
+  syllabus, no due date, no one who notices if you don't submit this week. Submissions, training,
+  self-tapes, agent research — all of it expands to fill whatever time exists and produces nothing in
+  particular. We already know what happens to unbounded work in your life: it doesn't get done, and not
+  because you don't want it.</p>
+  <p>So the plan has to be scheduled, named, and finite — the same way the bed build and the book arbitrage
+  work had to be.</p>
+
+  <h3>The weekly container</h3>
+  <div class="schedule">
+    <div class="scard">
+      <div class="sname">Submissions</div>
+      <div class="swhen">Mon + Thu morning · 45 min each</div>
+      <div class="sdone"><b>Done means:</b> every open DFW role matching your type, submitted. Not "browsed."</div>
+    </div>
+    <div class="scard">
+      <div class="sname">Self-tape</div>
+      <div class="swhen">As auditions arrive · 90 min</div>
+      <div class="sdone"><b>Done means:</b> one take you'd show someone, uploaded. Not the perfect take.</div>
+    </div>
+    <div class="scard">
+      <div class="sname">Craft</div>
+      <div class="swhen">One fixed evening · 2 hr</div>
+      <div class="sdone"><b>Done means:</b> class, or scene work with a partner. On the calendar like a shift.</div>
+    </div>
+    <div class="scard">
+      <div class="sname">Market</div>
+      <div class="swhen">Friday · 30 min</div>
+      <div class="sdone"><b>Done means:</b> check casting notices, agency news, one new contact made.</div>
+    </div>
+    <div class="scard">
+      <div class="sname">Money</div>
+      <div class="swhen">Friday · 30 min</div>
+      <div class="sdone"><b>Done means:</b> log income, check gym/insurance/platform subscriptions, update the runway number.</div>
+    </div>
+  </div>
+  <p style="font-size:13.5px;color:var(--muted)">Five named sessions, about six hours a week. That is a real
+  acting career at the volume a working actor actually operates at — not the 40-hour fantasy that produces
+  burnout and then nothing.</p>
+
+  <h3>Two rules from things that have already failed</h3>
+  <p><strong>1. Submissions are a pull, not a push.</strong> A perfectly-worded reminder to submit has
+  produced zero submissions before. What has actually worked is being asked "what step are we on now?" So
+  the Monday/Thursday session isn't a notification — it's me opening the casting sites, having the roles
+  already filtered, and asking you which one you want to read for first. The friction has to be gone before
+  the session starts, not reduced.</p>
+  <p><strong>2. Every session ends explicitly.</strong> An hour with no end time can't be defended from
+  family, and an undefended hour gets taken. "I'm in my submissions block until 10:45" is a thing you can
+  say out loud. "I'm working on my acting stuff" isn't.</p>
+
+  <h3>What I'll track</h3>
+  <p>The number that actually predicts whether this works is <strong>submissions per week</strong>, not
+  bookings. Bookings are downstream and mostly out of your control; submissions are entirely in it. If
+  submissions hold above roughly 5–8/week, the bookings eventually show up. If submissions go to zero for
+  three weeks, the plan has stopped — regardless of what the spreadsheet says, and regardless of what
+  vehicle you're sleeping in.</p>
+  <p style="font-size:13.5px;color:var(--muted)">I'll put the submission count on your board and keep it
+  there. It's the one metric on this page I can hold for you.</p>
 </section>
 
 <section id="partner">
@@ -817,6 +1018,8 @@ part — which is that I can't currently afford to pay $800 a month for anything
       <tr><td><code>research/03-cities-south.md</code></td><td>OKC, Tulsa, Houston, San Antonio, Albuquerque, New Orleans</td></tr>
       <tr><td><code>research/04-cities-major.md</code></td><td>Chicago, NYC, LA — incl. vehicle-dwelling legality per city</td></tr>
       <tr><td><code>research/05-cities-dfw-austin-atlanta.md</code></td><td>DFW, Austin, Atlanta</td></tr>
+      <tr><td><code>research/07-incentive-caps-verified.md</code></td><td>Verified film incentive caps and sunsets, five states ranked</td></tr>
+      <tr><td><code>research/08-actor-operating-costs.md</code></td><td>Platforms, headshots, reel, training, representation, self-tape BOM</td></tr>
       <tr><td><code>research/raw-01</code> … <code>raw-04</code></td><td>Unedited researcher output, every source URL</td></tr>
       <tr><td><code>cad/rigs3d.html</code></td><td>Interactive 3D interiors of all four vehicles, itemized</td></tr>
     </tbody>
@@ -844,7 +1047,7 @@ part — which is that I can't currently afford to pay $800 a month for anything
 
 <script>
 (function(){
-  var KEY = 'actingplan-phase0-v1';
+  var KEY = 'actingplan-phase0-v2'; // v2: item order changed (8 items, SETC fix + Actors Access added) — don't reuse v1 ticks
   var list = document.getElementById('phase0list');
   var resetBtn = document.getElementById('resetChecklist');
   if(!list) return;
