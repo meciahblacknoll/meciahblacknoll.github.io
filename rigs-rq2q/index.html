@@ -474,7 +474,7 @@ const cmpTotal=V.reduce((a,v)=>a+v.ext.W,0)+132;
 function select(id){ compare=(id==='compare'); if(!compare) cur=id; vehBar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
   for(const v of V) v.root.position.set(compare?v.cmpX:0,0,0); cmpLabels.visible=compare; applyVis();
   const v=V.find(x=>x.id===cur);
-  camFrom={eye:camera.position.clone(),tgt:tgt.clone()}; camTo=compare?{eye:P(cmpTotal/2+30,-350,170),tgt:P(cmpTotal/2,120,25)}:v.cam; camT=0;
+  camFrom={eye:camera.position.clone(),tgt:tgt.clone()}; const asp=canvas.clientWidth/Math.max(1,canvas.clientHeight), far=asp<1.1?1.75:asp<1.5?1.25:1; camTo=compare?{eye:P(cmpTotal/2+30*far,-350*far,170*far),tgt:P(cmpTotal/2,120,25)}:v.cam; camT=0;
   panel.innerHTML=compare?PANEL.compare():PANEL[v.id](v); panel.scrollTop=0;
   const ch=CHECKS.find(c=>c.id===cur); const pass=ch?ch.checks.every(k=>k.pass):true;
   hud.innerHTML=compare?'All four at true scale, rear doors on the near line. Slide the body opacity to see the interiors.':`<b>${v.name}</b> · inside ${v.L} x ${v.Wmax} x ${v.H} in · body ${v.ext.L} x ${v.ext.W} x ${v.ext.H} in · standing ${v.stand?'yes':'no'}${v.camDist?` · camera to subject ${v.camDist.toFixed(0)} in`:''} · <span style="color:${pass?'#3f7a4a':'#b0392e'}">${ch.checks.filter(k=>k.pass).length}/${ch.checks.length} geometry checks pass</span>`;
