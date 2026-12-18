@@ -99,6 +99,12 @@ ol.phase0 .txt{flex:1;font-size:14px}
 .tier.mine{border:1px dotted var(--muted);background:var(--chip)}
 .tier.mine .tag{color:var(--muted)}
 
+/* ---- resolved / closed items ---- */
+.resolved{color:var(--muted)}
+.resolved .struck{text-decoration:line-through}
+.resolved .closed-badge{display:inline-block;color:var(--ok);font-weight:700;background:color-mix(in srgb, var(--ok) 14%, var(--panel));
+  border-radius:999px;padding:1px 9px;font-size:11.5px;letter-spacing:.03em;margin-left:4px;text-decoration:none}
+
 footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
 
 @media (min-width:600px){
@@ -382,13 +388,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
     <tbody>
       <tr class="hl"><td>DFW</td><td>TMIIIP 25%→31%, $300M/biennium, sunsets 2035</td><td>True hub, growing — Sheridan's whole slate</td><td class="num">$1,201–1,350</td><td class="num">$700–825</td><td class="ok">✅ Dallas Theater Center</td></tr>
       <tr><td>Austin</td><td>same (statewide)</td><td>Hub, indie/festival skew — no episodic anchor</td><td class="num">$1,176–1,421</td><td class="num">~$750–900 (ASSUMED)</td><td class="warn">❌ none</td></tr>
-      <tr class="hl"><td>OKC</td><td>20–30% rebate</td><td>Drive-in. Prairie Surf Studios demolished 2025–26</td><td class="num">$965</td><td class="num">$481</td><td class="warn">❌</td></tr>
+      <tr class="hl"><td>OKC</td><td>20–30% rebate, $30M/yr, sunset Jun 30 2031</td><td>Drive-in. Prairie Surf Studios demolished 2025–26</td><td class="num">$965</td><td class="num">$481</td><td class="warn">❌</td></tr>
       <tr><td>Tulsa</td><td>same</td><td>Drive-in, smaller</td><td class="num">$908</td><td class="num">$491</td><td class="warn">❌</td></tr>
       <tr><td>Houston</td><td>TX program</td><td>Drive-in; real corporate/industrial market</td><td class="num">$1,192</td><td class="num">$629</td><td class="ok">✅ Alley Theatre</td></tr>
       <tr><td>San Antonio</td><td>TX program</td><td>Drive-in, thinner than Houston</td><td class="num">$1,072</td><td class="num">$603</td><td class="warn">❌</td></tr>
-      <tr><td>Albuquerque</td><td>"up to 40% refundable"</td><td>True hub — NBCUniversal/Netflix. Not right-to-work</td><td class="num">$1,267</td><td class="num">$643</td><td class="warn">❌</td></tr>
+      <tr class="hl"><td>Albuquerque</td><td>Up to 40% refundable, ~$140M/yr rising to $160M, NO sunset</td><td>True hub — NBCUniversal/Netflix. Not right-to-work</td><td class="num">$1,267</td><td class="num">$643</td><td class="warn">❌</td></tr>
       <tr><td>Atlanta</td><td>30%, uncapped, no sunset</td><td>⚠️ Volume HALVED — $4B→$2.3–2.6B. Marvel left. Recovery 2027–28</td><td class="num">$1,550–1,750</td><td class="num">~$850</td><td class="ok">✅ Alliance</td></tr>
-      <tr><td>New Orleans</td><td>⚠️ unverified — possible cap cut to $10–25M</td><td>Uncertain pending that answer</td><td class="num">$1,224</td><td class="num">$560</td><td class="warn">❌</td></tr>
+      <tr class="hl"><td>New Orleans</td><td class="ok">✅ $125M/yr, ceiling raised to 40%, through 2031</td><td>Legacy hub; politically the shakiest program of the five</td><td class="num">$1,224</td><td class="num">$560</td><td class="warn">❌</td></tr>
     </tbody>
   </table>
   </div></div>
@@ -403,11 +409,43 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 16px}
   <p><strong>Austin is a real market with the wrong work shape for you.</strong> Indie and festival work
   builds a reel; it doesn't reliably pay rent.</p>
 
+  <h3 style="color:var(--ok)">✅ Both incentive blockers are now closed</h3>
+  <p><strong>Louisiana — the feared collapse didn't happen.</strong> The suspected cut
+  from ~$150M to ~$10–25M was wrong. The actual cut was $150M → $125M/year (HB 2, Nov
+  2024 special session, effective FY26). Then the 2025 regular session made it richer:
+  Act 44 / SB 232 (June 2025) raised the ceiling to 40%, eliminated the $20M
+  per-project cap and the $3M per-person payroll cap, and extended the program through
+  2031. Still transferable at 90% face / 88% net.</p>
+
   <div class="callout">
-    <span class="tag">⚠️ Verify before deciding</span>
-    Louisiana's actual current credit cap (the single highest-impact unresolved fact in the research) and
-    New Mexico's exact 2025-revised cap.
+    <span class="tag">⚠️ Louisiana's caveat</span>
+    It survived an 87–12 House repeal vote in Nov 2024, which makes it the politically
+    shakiest program of the five despite currently having the richest per-project terms.
   </div>
+
+  <p><strong>New Mexico — the most durable incentive of the five.</strong> "Up to 40%"
+  confirmed: 25% base + 10% rural + 5% TV series + 5% soundstage/QPF (the TV and QPF
+  uplifts don't stack). The annual cap is on a pre-set automatic upward ramp — ~$130M
+  (FY25) → $140M (FY26) → $150M (FY27) → $160M (FY28+) — with no sunset date at all. No
+  hard resident-hire quota; resident labor is incentivized by rate differential instead
+  (25% resident vs 15% nonresident below-the-line).</p>
+
+  <div class="callout">
+    <span class="tag">⚠️ New Mexico's catch</span>
+    It's the one state here that is NOT right-to-work — the Taft-Hartley on-ramp you'd
+    rely on in TX/OK/GA doesn't work the same way there.
+  </div>
+
+  <p><strong>Oklahoma — corrected, and it's better than the earlier pass assumed.</strong>
+  The Filmed in Oklahoma Act runs $30M/year (split $22.5M for budgets ≥$7.5M, $7.5M for
+  $50K–$7.5M) with a sunset of June 30, 2031 — not 2027 as a stale note suggested.
+  Smallest pool of the five by a wide margin, so it won't absorb a big production — but
+  it is stable and it is not about to expire.</p>
+
+  <p style="font-size:13.5px;color:var(--muted)"><strong>Durability ranking going into
+  2027:</strong> New Mexico (no sunset, auto-rising cap) &gt; Georgia (uncapped, no
+  sunset) &gt; Texas (2035) &gt; Oklahoma (2031, small) &gt; Louisiana (2031, rich but
+  politically exposed).</p>
 
   <h3>Hard dates</h3>
   <div class="tablewrap"><div class="tablescroll">
@@ -732,10 +770,13 @@ part — which is that I can't currently afford to pay $800 a month for anything
   <div class="tier thin">
     <span class="tag">⚠️ Thin — flagged, being verified now</span>
     <ul>
-      <li>The incentive caps and appropriations for Oklahoma, New Mexico, and Louisiana.
-      Rates are confirmed; the dollars behind them aren't. Louisiana especially — a 2025
-      cut from ~$150M to ~$10–25M/yr is suspected but unproven. A verification pass is
-      running as this is written.</li>
+      <li class="resolved"><span class="struck">Incentive caps and appropriations for Oklahoma, New Mexico, and Louisiana —
+      rates confirmed, dollars behind them unproven.</span><span class="closed-badge">✅ now verified</span><br>
+      See "Both incentive blockers are now closed" above. Louisiana is $125M/yr through
+      2031 (not the feared $10–25M), New Mexico ~$140M/yr rising with no sunset,
+      Oklahoma $30M/yr to June 30 2031. New Mexico's cap figures are well-corroborated
+      but not bill-text confirmed — the "2025 SB 2 / HB 6" framing doesn't match any
+      real bill; the ramp traces to 2023's HB 547 instead.</li>
       <li>Municipal code section numbers for Dallas, Houston, San Antonio — from
       secondary aggregators, not Municode. The substance (box trucks are restricted) is
       consistent across every source; the section numbers may be off.</li>
@@ -787,8 +828,8 @@ part — which is that I can't currently afford to pay $800 a month for anything
   <ol class="filelist">
     <li>🚨 Box-truck-specific insurance quote — the highest-value unknown. Phone call.</li>
     <li>🚨 Your loan disbursement dates — only you can pull these. studentaid.gov.</li>
-    <li>Louisiana's current film credit cap — possible 2025 cut from ~$150M to ~$10–25M.</li>
-    <li>New Mexico's exact 2025-revised cap — "up to 40%" confirmed, cap structure not.</li>
+    <li class="resolved"><span class="struck">Louisiana's film credit cap</span><span class="closed-badge">✅ CLOSED</span> — $125M/yr, 40% ceiling, through 2031.</li>
+    <li class="resolved"><span class="struck">New Mexico's cap</span><span class="closed-badge">✅ CLOSED</span> — ~$140M/yr on an auto-rising ramp, no sunset.</li>
     <li>Primary municipal code text for Dallas §31-13, Houston §28-11, San Antonio §21-70 — all from
     secondary aggregators.</li>
     <li>A live, locally-headquartered talent agency in Houston, San Antonio, Albuquerque, New Orleans —
