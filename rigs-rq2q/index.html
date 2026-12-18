@@ -68,7 +68,7 @@ footer a{color:var(--muted)}
   </div>
   <span class="lbl">Body</span><div id="opwrap"><button id="op-0">Interior only</button><button id="op-30" class="on">X-ray</button><button id="op-100">Solid</button><input id="op" type="range" min="0" max="100" value="30" aria-label="vehicle body opacity"><span id="opv">30%</span></div>
 </div>
-<footer id="credits">Vehicle bodies are stand-ins for proportion, not the exact model years: <b>SUV</b> and <b>Car</b> by <a href="https://quaternius.com/">Quaternius</a> (CC0 1.0, <a href="https://poly.pizza/m/xsMtZhBkxL">poly.pizza/m/xsMtZhBkxL</a>, <a href="https://poly.pizza/m/unqqkULtRU">poly.pizza/m/unqqkULtRU</a>); <b>Generic Van</b> by PuKkBuMXDD (<a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, <a href="https://poly.pizza/m/BbRojf2v3H">poly.pizza/m/BbRojf2v3H</a>); <b>Truck</b> by Poly by Google (<a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, <a href="https://poly.pizza/m/edJLxRGWFzS">poly.pizza/m/edJLxRGWFzS</a>). Each was scaled to the published exterior dimensions and stretched or roof-raised at a few cut planes to hit them; the interiors are measured, the bodies are approximate.</footer>
+<footer id="credits">Vehicle bodies are stand-ins for proportion, not the exact model years: <b>Terrano</b> by Muhammad Reyhan (<a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, <a href="https://poly.pizza/m/fWGNi96ckzn">poly.pizza/m/fWGNi96ckzn</a>); <b>Car</b> by <a href="https://quaternius.com/">Quaternius</a> (CC0 1.0, <a href="https://poly.pizza/m/unqqkULtRU">poly.pizza/m/unqqkULtRU</a>); <b>Generic Van</b> by PuKkBuMXDD (<a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, <a href="https://poly.pizza/m/BbRojf2v3H">poly.pizza/m/BbRojf2v3H</a>); <b>Truck</b> by Poly by Google (<a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, <a href="https://poly.pizza/m/edJLxRGWFzS">poly.pizza/m/edJLxRGWFzS</a>). Each was scaled to the published exterior dimensions and stretched or roof-raised at a few cut planes to hit them; the interiors are measured, the bodies are approximate.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -154,8 +154,8 @@ function human(g,pose,x,y,z,opts={}){const sk=opts.ghost?M.ghost:M.skin, cl=opts
 const GROUPS=['shell','insul','furn','elec','studio','human','dims','roof','notes'];
 const V=[
 {id:'mdx',name:'2014 Acura MDX (owned)',short:'MDX',L:79,W:45,Wmax:45,H:28.5,f:0,stand:false,
- ext:{glb:'mdx.glb',L:193.6,W:77.2,H:67.6,floorH:31,rearOff:10,yaw:1,maxSy:1.1,cutsL:[[0.07,0.25],[0.5,0.5],[0.93,0.25]],roofCut:0.5,model:'SUV',author:'Quaternius',lic:'CC0 1.0',url:'https://poly.pizza/m/xsMtZhBkxL',
-  dims:'193.6 x 77.2 x 67.6 in (Acura 2014 MDX press kit / CarsDirect)',note:'A generic low-poly three-row crossover standing in for the 3G MDX. It carries the MDX\'s length, width and height exactly; the roofline and face are generic. Cargo floor set 31 in off the ground and 10 in in from the bumper (ASSUMED, typical mid-size SUV).'},
+ ext:{glb:'terrano.glb',L:193.6,W:77.2,H:67.6,floorH:31,rearOff:10,yaw:1,maxSy:1.06,cutsL:[[0.06,0.1],[0.5,0.7],[0.93,0.2]],roofCut:0.55,model:'Terrano',author:'Muhammad Reyhan',lic:'CC-BY 3.0',url:'https://poly.pizza/m/fWGNi96ckzn',
+  dims:'193.6 x 77.2 x 67.6 in (Acura 2014 MDX press kit / CarsDirect)',note:'A low-poly 1990s Nissan Terrano standing in for the 3G MDX: it is the one permissively licensed SUV whose natural proportions match the MDX\'s height-to-width (it needed only 5 in of stretch and no roof raise), so it reads as a tall three-row SUV at a glance. It is boxier and more upright than the real MDX, whose roofline is sleeker. Cargo floor set 31 in off the ground and 10 in in from the bumper (ASSUMED, typical mid-size SUV).'},
  src:'Owner tape measure, 3G MDX with 2nd and 3rd rows folded: 79 x 45 x 28.5 in, height is at the centre and drops toward the sides (AcuraZine). 90.9 cu ft spec is Acura\'s. The brief\'s 90 x 45 x 33 was too generous on length and height.',
  build(g,v){ const {L,W,H}=v;
   // sleep platform 30 wide on the driver side, 10 in of storage under it, 3 in foam
@@ -177,8 +177,8 @@ const V=[
   dimLine(g.dims,[-4,0,0],[-4,L,0],'79 in'); dimLine(g.dims,[0,-4,0],[W,-4,0],'45 in'); dimLine(g.dims,[-4,-4,0],[-4,-4,H],'28.5 in at centre');
  }},
 {id:'tesla',name:'Tesla Model Y, Camp Mode',short:'Model Y',L:72,W:41,Wmax:44,H:29,f:0,stand:false,
- ext:{glb:'modely.glb',L:187,W:75.6,H:63.9,floorH:29,rearOff:12,yaw:1,maxSy:1.1,cutsL:[[0.07,0.2],[0.5,0.6],[0.93,0.2]],roofCut:0.5,model:'Car',author:'Quaternius',lic:'CC0 1.0',url:'https://poly.pizza/m/unqqkULtRU',
-  dims:'187.0 x 75.6 x 63.9 in (Tesla; Edmunds lists 64.0 high)',note:'A generic low-poly liftback standing in for the Model Y. Length, width and height match the Y; the real car has a taller, rounder glasshouse than this stand-in. Load floor 29 in off the ground (owner measurement on TMC), cargo starts 12 in in from the bumper (ASSUMED).'},
+ ext:{glb:'modely.glb',L:187,W:75.6,H:63.9,floorH:29,rearOff:12,yaw:1,maxSy:1.04,wheelScale:1.12,cutsL:[[0.06,0.12],[0.5,0.68],[0.93,0.2]],roofCut:0.5,model:'Car',author:'Quaternius',lic:'CC0 1.0',url:'https://poly.pizza/m/unqqkULtRU',
+  dims:'187.0 x 75.6 x 63.9 in (Tesla; Edmunds lists 64.0 high)',note:'A generic low-poly liftback standing in for the Model Y, with the wheels enlarged 12% and the body side raised to lift the beltline. Length, width and height match the Y; the real car has a taller, rounder glasshouse than this stand-in. Load floor 29 in off the ground (owner measurement on TMC), cargo starts 12 in in from the bumper (ASSUMED).'},
  src:'Flat floor with the 2nd row folded about 72 in; roughly 41 in between the wheel wells (44 in max); about 29 in of height at the front dropping to a 26 in hatch opening (TesModsParts, owner mattress guides). The brief\'s 76 x 40 x 30 ran long.',
  build(g,v){ const {L,W,Wmax,H}=v;
   // wheel wells pinch the floor to 41 in
@@ -331,7 +331,12 @@ for(const v of V){ const {L,Wmax,H}=v; const tol=0.05; const out=[]; const ok=(n
   ok('bed fits the floor',bed.x[0]>=-tol&&bed.x[1]<=Wmax+tol&&bed.y[0]>=-tol&&bed.y[1]<=L+tol&&bed.z[0]>=-tol,`bed ${fmt(bed)}`);
   const lie=main.find(h=>h.userData.pose==='lie'); const lb=planBox([lie]); ok('lying figure fits',lb.x[0]>=-tol&&lb.x[1]<=Wmax+tol&&lb.y[0]>=-tol&&lb.y[1]<=L+tol&&lb.z[1]<=H+tol,`70 in figure ${fmt(lb)}; spare along its length ${r1(v.id==='van'||v.id==='box'?Wmax-(lb.x[1]-lb.x[0]):L-(lb.y[1]-lb.y[0]))} in`);
   if(v.stand){ const st=main.find(h=>h.userData.pose==='stand'); const sb=planBox([st]); const ceil=H-(v.id==='van'?1.5:2.5); ok('standing head clears the finished ceiling',sb.z[1]<ceil,`head top ${r1(sb.z[1])} in vs ceiling panel at ${r1(ceil)} in: ${r1(ceil-sb.z[1])} in clear`); v.headroom=ceil-sb.z[1]; }
-  else { const gb=planBox([ghost]); ok('sitting up does NOT fit',gb.z[1]>H,`seated head top ${r1(gb.z[1])} in vs ${H} in roof: ${r1(gb.z[1]-H)} in through the roof`); v.headroom=H-gb.z[1]; }
+  else { const gb=planBox([ghost]); ok('sitting up does NOT fit',gb.z[1]>H,`seated head top ${r1(gb.z[1])} in vs ${H} in roof: ${r1(gb.z[1]-H)} in through the roof`); v.headroom=H-gb.z[1];
+    // announce the ghost: a leader from the top of its head to a label well above the roof, so a head through a solid roof reads as information, not a glitch
+    const hx=(gb.x[0]+gb.x[1])/2, hy=(gb.y[0]+gb.y[1])/2, top=gb.z[1], ext=v.ext; const lz=ext.H-ext.floorH+14;
+    v.g.human.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(hx,hy,top),P(hx,hy,lz-3)]),new THREE.LineBasicMaterial({color:0xb0392e})));
+    const dot=new THREE.Mesh(new THREE.SphereGeometry(0.9,8,6),new THREE.MeshBasicMaterial({color:0xb0392e})); dot.position.copy(P(hx,hy,top)); v.g.human.add(dot);
+    label(v.g.human,`sitting up: head ${r1(gb.z[1]-H)} in through the roof`,P(hx,hy,lz),40,'#fff','rgba(176,57,46,0.95)'); }
   if(v.camDist) ok('studio geometry inside shell',planBox([v.g.studio]).y[1]<=L+tol,`camera to subject ${r1(v.camDist)} in, subject ${r1(v.bdDist)} in off the backdrop`);
   CHECKS.push({id:v.id,checks:out,interior:fmt(interior)}); }
 window.__checks=CHECKS;
@@ -356,6 +361,17 @@ const fitVehicle=function(gltfScene,spec){
   b=box(); s=b.getSize(new THREE.Vector3()); const c=b.getCenter(new THREE.Vector3());
   each((x,y,z)=>[x-c.x,y-b.min.y,z-b.max.z]);        // ground at y=0, rear (max z) at 0, centred in x. body spans z in [-L,0]
   b=box(); s=b.getSize(new THREE.Vector3());
+  // 2b. SUV stance: bigger wheels (scaled about each wheel's own footprint) and a body lift above them
+  if(spec.wheelScale||spec.lift){ const ws=spec.wheelScale||1, lift=spec.lift||0, Hn=s.y;
+    for(const m of root.children){ m.geometry.computeBoundingBox(); const bb=m.geometry.boundingBox; const mats=Array.isArray(m.material)?m.material:[m.material]; const c=mats[0].color; const lum=0.3*c.r+0.59*c.g+0.11*c.b;
+      const wheel=/wheel|tire|tyre/i.test(m.userData.src||'')||(bb.max.y<0.46*Hn&&lum<0.3&&(bb.max.y-bb.min.y)>0.25*Hn); const p=m.geometry.attributes.position; m.userData.wheel=wheel;
+      if(!wheel){ for(let i=0;i<p.count;i++) p.setY(i,p.getY(i)+lift); }
+      else { // a wheel mesh may hold one wheel or all four: group vertices by quadrant about the mesh centre and scale each about its own footprint centre
+        const cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2, wide=(bb.max.x-bb.min.x)>0.5*s.x, long=(bb.max.z-bb.min.z)>0.4*s.z; const q={};
+        for(let i=0;i<p.count;i++){ const k=(wide?(p.getX(i)<cx?'L':'R'):'')+(long?(p.getZ(i)<cz?'F':'B'):''); (q[k]=q[k]||{n:0,x:0,z:0}); q[k].n++; q[k].x+=p.getX(i); q[k].z+=p.getZ(i); }
+        for(let i=0;i<p.count;i++){ const k=(wide?(p.getX(i)<cx?'L':'R'):'')+(long?(p.getZ(i)<cz?'F':'B'):''); const o=q[k]; const ox=o.x/o.n, oz=o.z/o.n; p.setXYZ(i,ox+(p.getX(i)-ox)*ws,p.getY(i)*ws,oz+(p.getZ(i)-oz)*ws); } }
+      p.needsUpdate=true; m.geometry.computeBoundingBox(); }
+    b=box(); s=b.getSize(new THREE.Vector3()); }
   const hNeed=spec.H/s.y; const sy=Math.min(spec.maxSy||1.1,Math.max(1,hNeed)); if(sy>1) each((x,y,z)=>[x,y*sy,z]);
   b=box(); s=b.getSize(new THREE.Vector3());
   // 3. stretch along z at cut planes. cuts: [frac of length from the REAR (0=rear bumper,1=nose), weight]
@@ -371,7 +387,7 @@ const fitVehicle=function(gltfScene,spec){
   if(Math.abs(dH)>0.01) each((x,y,z)=>y>cutH?[x,y+dH,z]:null);
   for(const m of root.children){ m.geometry.computeVertexNormals(); }
   b=box(); s=b.getSize(new THREE.Vector3());
-  root.userData.fit={size:[s.x,s.y,s.z],min:[b.min.x,b.min.y,b.min.z],max:[b.max.x,b.max.y,b.max.z],stretch:dL,roofRaise:dH,sy,k};
+  root.userData.fit={maxSy:spec.maxSy,wheels:root.children.filter(m=>m.userData.wheel).length,size:[s.x,s.y,s.z],min:[b.min.x,b.min.y,b.min.z],max:[b.max.x,b.max.y,b.max.z],stretch:dL,roofRaise:dH,sy,k};
   return root;
 };
 
