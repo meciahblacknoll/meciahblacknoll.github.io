@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>779 ADU Utilities</title>
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#fffdf8; --ink:#17181a; --muted:#5f6670; --faint:#8d949e; --line:#d8d2c6;
+  --wallT:#efe8d8; --wallR:#dcd2bd; --wallL:#c3b8a0; --wallS:#7c7363;
+  --slabT:#ded7c7; --slabR:#c8bfac; --slabL:#b3a890; --grade:#e3e8dd; --gradeS:#c2cbb8;
+  --glass:#cfe0e8;
+  --halo:#f4f1ea;
+  --elec:#c07c12; --cold:#1b74b8; --hot:#cf3425; --drain:#13804a; --vent:#7140cb;
+  --hvac:#0a8585; --heat:#cf5f12; --air:#3a67cf;
+  --warnbg:#fdf0d8; --warnink:#7a4b06; --warnline:#e0b45c;
+}
+:root[data-theme="dark"]{
+  --bg:#101318; --panel:#171c23; --ink:#eef2f7; --muted:#a2acb8; --faint:#78828e; --line:#2a313a;
+  --wallT:#4b5563; --wallR:#39414d; --wallL:#2a313b; --wallS:#9aa6b4;
+  --slabT:#333a45; --slabR:#272d36; --slabL:#1d222a; --grade:#1a2019; --gradeS:#38463a;
+  --glass:#2b3b47;
+  --halo:#101318;
+  --elec:#f5b645; --cold:#5cb8f5; --hot:#ff7d6d; --drain:#46d487; --vent:#bd92f8;
+  --hvac:#32d8d8; --heat:#ffa25c; --air:#8bb0ff;
+  --warnbg:#2e2412; --warnink:#f3c97a; --warnline:#6b5424;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;}
+.wrap{max-width:1760px;margin:0 auto;padding:18px 16px 40px}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+h1{font-size:19px;margin:0 0 3px;letter-spacing:-.2px}
+.sub{font-size:12.5px;color:var(--muted);margin:0;max-width:720px;line-height:1.5}
+.banner{margin:10px 0 14px;padding:10px 13px;border:1px solid var(--warnline);background:var(--warnbg);
+  color:var(--warnink);border-radius:7px;font-size:12.5px;line-height:1.55}
+.banner b{letter-spacing:.3px}
+.controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}
+button{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);cursor:pointer;line-height:1.2}
+button:hover{border-color:var(--faint)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.sys[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+:root[data-theme="dark"] button.sys[aria-pressed="true"]{color:#0c0f13}
+.spacer{flex:1}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+@media (max-width:1180px){.body{grid-template-columns:1fr}}
+.figbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;padding:11px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sw{width:17px;height:4px;border-radius:2px;display:inline-block}
+.swd{width:17px;height:0;border-top:3px dashed currentColor;display:inline-block}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 15px}
+.card h2{font-size:13px;margin:0 0 9px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.card h3{font-size:13.5px;margin:13px 0 5px}
+.card h3:first-child{margin-top:0}
+.card p,.card li{font-size:12.4px;line-height:1.62;color:var(--ink);margin:0 0 8px}
+.card li{margin-bottom:5px}
+.card ul{margin:0 0 9px;padding-left:17px}
+.card .m{color:var(--muted)}
+.blk{border-left:3px solid var(--line);padding:2px 0 2px 11px;margin:0 0 11px}
+.blk.or{border-left-color:var(--faint)}
+.blk.ok{border-left-color:var(--hot)}
+.blk.inf{border-left-color:var(--elec)}
+.blk .h{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:3px}
+.tag{display:inline-block;font-size:9.5px;letter-spacing:.7px;font-weight:700;padding:1px 5px;border-radius:3px;
+  border:1px solid currentColor;vertical-align:1px;margin-right:5px}
+.t-PLAN{color:var(--drain)} .t-INFERRED{color:var(--elec)} .t-CODE{color:var(--cold)} .t-OKC{color:var(--hot)}
+table{border-collapse:collapse;width:100%;font-size:11.8px}
+td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase}
+.foot{margin-top:16px;font-size:11.5px;color:var(--faint);line-height:1.6;max-width:1100px}
+.lbl{cursor:pointer}
+.lbl:hover .lt{font-weight:700}
+g.dim{opacity:.26}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>MODEL 779 ADU &mdash; utilities design study</h1>
+    <p class="sub">Derek Sherrell / ThatADUguy two-bedroom plan set (<em>ADU-810sf-2bdrm.pdf</em>, titled <b>MODEL 779 ADU</b>, 779 sf living, 28&prime;-0&Prime; &times; 27&prime;-10&Prime;, 829 sf with porch). Two bedrooms, two bathrooms. Plan geometry below is taken from sheets A0.0&ndash;A4.0 and N-1. <b>The utilities are not.</b></p>
+  </div>
+  <div style="display:flex;gap:7px">
+    <button id="theme">Light / dark</button>
+  </div>
+</header>
+
+<div class="banner">
+  <b>THIS IS A DESIGN STUDY, NOT A DOCUMENTATION OF THE PLANS.</b><br>
+  The plan set contains <b>no MEP sheets</b>. Its index is A0.0 cover, A0.1 site, A1.0 / A1.1 floor plans + elevations, A2.0 foundation &amp; framing, A3.0 roof, A4.0 sections &amp; details, N-1 notes. There is <b>no electrical sheet, no plumbing sheet and no mechanical sheet</b> &mdash; no panel schedule, no circuit layout, no riser diagram, no DWV routing, no duct plan. Every run, trap, circuit and duct drawn here was placed by inference and is marked <span class="tag t-INFERRED">INFERRED</span>. Only the items marked <span class="tag t-PLAN">PLAN</span> appear on the drawings. <span class="tag t-CODE">CODE</span> items come from the code basis printed on sheet A0.0. The plans are drawn to <b>Oregon</b> codes; <b>Oregon codes do not transfer to Oklahoma City</b> &mdash; every panel separates the Oregon basis from the OKC delta.
+</div>
+
+<div class="controls">
+  <button class="sys" data-sys="elec"  style="--c:var(--elec)">Electrical</button>
+  <button class="sys" data-sys="water" style="--c:var(--cold)">Water supply</button>
+  <button class="sys" data-sys="dwv"   style="--c:var(--drain)">Drain / waste / vent</button>
+  <button class="sys" data-sys="hvac"  style="--c:var(--hvac)">HVAC + ventilation</button>
+  <span style="width:10px"></span>
+  <button id="all">Show all four</button>
+  <button id="none">Building only</button>
+  <span class="spacer"></span>
+  <button id="rooms" aria-pressed="true">Room names</button>
+</div>
+
+<div class="body">
+  <div class="figbox">
+    <svg id="fig" viewBox="0 0 1600 936" role="img" aria-label="Isometric cutaway of the 779 sf ADU showing inferred utility systems"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside id="side"></aside>
+</div>
+
+<p class="foot" id="foot"></p>
+
+</div>
+
+<script>
+/* ============================ projection ============================ */
+const S=15.0, OX=800, OY=322, C30=0.8660254;
+const P=(x,y,z)=>[OX+(x-z)*C30*S, OY+(x+z)*0.5*S - y*S];
+const f1=n=>Math.round(n*10)/10;
+const pt=(x,y,z)=>{const q=P(x,y,z);return f1(q[0])+','+f1(q[1]);};
+
+/* ============================ building ============================ */
+const W=28, D=27.833, WT=0.458, WT4=0.292, PLATE=8, CUT=3.45, LOW=2.25;
+const CRAWL=-3.0, GRADE=-2.55, RIDGEZ=14.0, RIDGEY=14.2, PITCH=5/12, OH=1.33;
+const roofY = z => RIDGEY - Math.abs(z-RIDGEZ)*PITCH;
+
+const shapes=[];   // {sys, d, svg, under}
+const labels=[];   // {sys, id, name, tag, qual, a:[x,y,z], key}
+const HIT={};      // id -> detail html
+
+function sh(sys,d,svg,under,bg){shapes.push({sys,d,svg,under:!!under,bg:!!bg});}
+function lab(sys,name,tag,qual,a,key,detail){
+  const id='L'+labels.length;
+  labels.push({sys,id,name,tag,qual,a,key:!!key});
+  if(detail) HIT[id]=detail;
+  return id;
+}
+
+function box(x0,x1,y0,y1,z0,z1,o){
+  o=o||{};
+  const t=o.t||'var(--wallT)', r=o.r||'var(--wallR)', l=o.l||'var(--wallL)',
+        s=o.s||'var(--wallS)', sw=o.sw==null?0.7:o.sw, op=o.op==null?1:o.op;
+  const top=[pt(x0,y1,z0),pt(x1,y1,z0),pt(x1,y1,z1),pt(x0,y1,z1)].join(' ');
+  const rf =[pt(x1,y1,z0),pt(x1,y0,z0),pt(x1,y0,z1),pt(x1,y1,z1)].join(' ');
+  const lf =[pt(x0,y1,z1),pt(x1,y1,z1),pt(x1,y0,z1),pt(x0,y0,z1)].join(' ');
+  return '<g opacity="'+op+'">'
+    +'<polygon points="'+rf+'" fill="'+r+'" stroke="'+s+'" stroke-width="'+sw+'"/>'
+    +'<polygon points="'+lf+'" fill="'+l+'" stroke="'+s+'" stroke-width="'+sw+'"/>'
+    +'<polygon points="'+top+'" fill="'+t+'" stroke="'+s+'" stroke-width="'+sw+'"/></g>';
+}
+const dep=(x0,x1,z0,z1)=>((x0+x1)/2+(z0+z1)/2);
+function B(sys,x0,x1,y0,y1,z0,z1,o){const un=(o&&o.un!==undefined)?o.un:(y1<=0.12);
+  sh(sys,dep(x0,x1,z0,z1)+(o&&o.db||0),box(x0,x1,y0,y1,z0,z1,o),un,o&&o.bg);}
+
+function pipe(sys,pts,col,w,o){
+  o=o||{};
+  const d=pts.map((p,i)=>(i?'L':'M')+pt(p[0],p[1],p[2])).join(' ');
+  let s='<path d="'+d+'" fill="none" stroke="var(--halo)" stroke-width="'+(w+3)+'" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>';
+  s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+(o.op?' opacity="'+o.op+'"':'')+'/>';
+  let mx=-1e9,my=-1e9,ny=1e9; pts.forEach(p=>{mx=Math.max(mx,p[0]+p[2]);my=Math.max(my,p[1]);ny=Math.min(ny,p[1]);});
+  // anything that dives into the crawlspace is x-rayed so the run stays readable end to end
+  sh(sys,mx+(o.db||0.4),s,my<=0.12||ny<=-0.3);
+}
+function node(sys,x,y,z,r,col,o){
+  o=o||{};
+  const q=P(x,y,z);
+  let s='<circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="'+(r+1.8)+'" fill="var(--halo)" opacity="0.9"/>';
+  s+='<circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="'+r+'" fill="'+(o.hollow?'var(--panel)':col)+'" stroke="'+col+'" stroke-width="1.8"/>';
+  sh(sys,x+z+(o.db||0.5),s,y<=0.12);
+}
+
+/* ---- wall builder with openings ---- */
+function wall(dir,x,z,t,len,y0,y1,opens,o){
+  opens=(opens||[]).slice().sort((a,b)=>a.at-b.at);
+  const segs=[]; let u=0;
+  opens.forEach(p=>{ if(p.at>u+0.02) segs.push([u,p.at]); u=Math.max(u,p.at+p.w); });
+  if(u<len-0.02) segs.push([u,len]);
+  segs.forEach(([a,b])=>{
+    if(dir==='x') B('base',x+a,x+b,y0,y1,z,z+t,o); else B('base',x,x+t,y0,y1,z+a,z+b,o);
+  });
+  opens.forEach(p=>{
+    const sill=Math.min(p.sill||0,y1), head=p.head==null?y1:p.head;
+    if(sill>y0+0.04){ if(dir==='x') B('base',x+p.at,x+p.at+p.w,y0,sill,z,z+t,o); else B('base',x,x+t,y0,sill,z+p.at,z+p.at+p.w,o); }
+    if(head<y1-0.04){ if(dir==='x') B('base',x+p.at,x+p.at+p.w,head,y1,z,z+t,o); else B('base',x,x+t,head,y1,z+p.at,z+p.at+p.w,o); }
+    // glass pane for windows that are cut through
+    if(sill>y0+0.04 && head<y1-0.04){
+      const g={t:'var(--glass)',r:'var(--glass)',l:'var(--glass)',s:'var(--wallS)',sw:0.6,op:0.75};
+      if(dir==='x') B('base',x+p.at,x+p.at+p.w,sill,head,z+t*0.4,z+t*0.6,g); else B('base',x,x+t,sill,head,z+p.at,z+p.at+p.w,g);
+    }
+  });
+}
+
+/* ---- ground, crawl, floor ---- */
+(function(){
+  // grade plane
+  const g=[pt(-6,GRADE,-6.5),pt(W+7,GRADE,-6.5),pt(W+7,GRADE,D+7),pt(-6,GRADE,D+7)].join(' ');
+  sh('base',-9999,'<polygon points="'+g+'" fill="var(--grade)" stroke="var(--gradeS)" stroke-width="1"/>',false,true);
+
+  // stemwall / crawl perimeter (8" stemwall, ~3 ft crawl)
+  const sw={t:'var(--slabT)',r:'var(--slabR)',l:'var(--slabL)',s:'var(--wallS)',sw:0.7,bg:true};
+  B('base',0,W,CRAWL,0,0,0.667,{...sw,db:-60});
+  B('base',0,0.667,CRAWL,0,0.667,D,{...sw,db:-60});
+  B('base',W-0.667,W,CRAWL,0,0.667,D,{...sw,db:-58});
+  B('base',0.667,W-0.667,CRAWL,0,D-0.667,D,{...sw,db:-58});
+  // crawl vents (A0.0 note: 1 sf per 150 sf, within 3 ft of each corner)
+  const vt={t:'var(--wallS)',r:'var(--wallS)',l:'var(--wallS)',s:'var(--wallS)',sw:0.6,op:0.42,bg:true};
+  [[2.2,0],[W-4.2,0],[2.2,D-0.667],[W-4.2,D-0.667]].forEach(([vx,vz])=>
+    B('base',vx,vx+2,-1.5,-0.75,vz,vz+0.667,{...vt,db:-57}));
+  [[0,2.6],[0,D-4.6],[W-0.667,2.6],[W-0.667,D-4.6]].forEach(([vx,vz])=>
+    B('base',vx,vx+0.667,-1.5,-0.75,vz,vz+2,{...vt,db:-57}));
+  lab('base','Crawlspace vents','PLAN','A0.0: 1 sq ft per 150 sq ft of underfloor area, within 3 ft of each corner',[1.0,-1.1,3.6],true,
+   '<p>Sheet A0.0 states the underfloor ventilation rule directly: <b>1 square foot of net free vent per 150 square feet of underfloor area</b>, with an opening within 3 ft of each corner. At 779 sf that is about 5.2 sq ft of net free area.</p>'
+  +'<p class="m">This is the one <b>mechanical</b> number the plan set actually gives, and it is the one most likely to be wrong for Oklahoma &mdash; see the HVAC panel.</p>');
+})();
+
+/* ---- floor plate (translucent so crawl runs read through) ---- */
+function floorPlate(){
+  const q=[pt(0,0,0),pt(W,0,0),pt(W,0,D),pt(0,0,D)].join(' ');
+  return '<polygon points="'+q+'" fill="var(--slabT)" stroke="var(--wallS)" stroke-width="0.9" opacity="0.46"/>';
+}
+
+/* ---- exterior + interior walls ---- */
+(function(){
+  const EX={t:'var(--wallT)',r:'var(--wallR)',l:'var(--wallL)',s:'var(--wallS)'};
+  const IN={t:'var(--wallT)',r:'var(--wallR)',l:'var(--wallL)',s:'var(--wallS)',sw:0.6};
+  // far walls full height, near walls cut low (cutaway)
+  wall('x',0,0,WT,W,0,PLATE,[
+    {at:2.8,w:5,sill:3.0,head:7.0},{at:13.0,w:3,sill:6.0,head:7.0},{at:19.4,w:5,sill:2.0,head:7.0}],EX);
+  wall('z',0,WT,WT,D-2*WT,0,PLATE,[
+    {at:3.5-WT,w:5,sill:4.33,head:6.33},{at:19.2-WT,w:4,sill:3.6,head:6.6}],EX);
+  wall('x',0,D-WT,WT,W,0,LOW,[{at:11.2,w:3,sill:0,head:0}],EX);
+  wall('z',W-WT,WT,WT,D-2*WT,0,LOW,[],EX);
+  // interior partitions, cut at 3'-5"
+  const IW=[
+   ['x',WT,11.167,WT4,13.25-WT,[{at:0.9-WT,w:4}]],
+   ['x',16.25,11.167,WT4,W-WT-16.25,[{at:20.3-16.25,w:5}]],
+   ['z',10.46,WT,WT,11.167-WT,[{at:8.4-WT,w:2.5}]],
+   ['z',16.42,WT,WT4,11.167-WT,[{at:5.3-WT,w:2.5},{at:8.4-WT,w:2.5}]],
+   ['x',10.92,7.875,WT4,16.42-10.92,[]],
+   ['z',5.375,11.46,WT4,16.54-11.46,[]],
+   ['z',12.79,11.46,WT,16.54-11.46,[{at:0.74,w:2.33}]],
+   ['x',5.375,16.54,WT4,13.25-5.375,[]],
+   ['x',WT,13.46,WT4,5.375-WT,[]],
+   ['z',16.25,11.46,WT4,17.42-11.46,[{at:0.44,w:2.67}]],
+   ['z',19.83,11.46,WT4,15.46-11.46,[]],
+   ['x',16.25,15.17,WT4,19.83+WT4-16.25,[]],
+   ['x',19.83,14.0,WT4,W-WT-19.83,[]]
+  ];
+  IW.forEach(([d,x,z,t,l,o])=>wall(d,x,z,t,l,0,CUT,o,IN));
+  // porch slab + posts (A1.0: 10 x 5 entry gable on 6x6 posts)
+  const ps={t:'var(--slabT)',r:'var(--slabR)',l:'var(--slabL)',s:'var(--wallS)',sw:0.7,bg:true};
+  B('base',9.0,19.0,-0.46,0,D,D+5.0,{...ps,db:3});
+  B('base',9.6,10.1,0,8.2,D+4.2,D+4.7,{...ps,db:4});
+  B('base',17.9,18.4,0,8.2,D+4.2,D+4.7,{...ps,db:4});
+})();
+
+/* ---- roof wireframe ---- */
+function roofWire(){
+  const e0=-OH, e1=W+OH, f0=-OH, f1=D+OH;
+  const y0=roofY(f0), y1=roofY(f1);
+  const L=(a,b,o)=>{const A=a.split(','),Bb=b.split(',');
+    return '<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+Bb[0]+'" y2="'+Bb[1]+'" stroke="var(--wallS)" stroke-width="'+((o&&o.w)||1.2)+'" '+((o&&o.d)?'stroke-dasharray="'+o.d+'" ':'')+'opacity="'+((o&&o.o)||0.8)+'"/>';};
+  let s='';
+  // ghosted top plate line of the cut-away near walls, so the full box still reads
+  const P8=[pt(0,PLATE,0),pt(W,PLATE,0),pt(W,PLATE,D),pt(0,PLATE,D)];
+  s+=L(P8[0],P8[1],{d:'4 4',o:0.5})+L(P8[1],P8[2],{d:'4 4',o:0.5})+L(P8[2],P8[3],{d:'4 4',o:0.5})+L(P8[3],P8[0],{d:'4 4',o:0.5});
+  [[W,0],[W,D],[0,D]].forEach(([cx,cz])=>{ s+=L(pt(cx,LOW,cz),pt(cx,PLATE,cz),{d:'3 4',o:0.45}); });
+  // roof planes
+  const rear=[pt(e0,y0,f0),pt(e1,y0,f0),pt(e1,RIDGEY,RIDGEZ),pt(e0,RIDGEY,RIDGEZ)].join(' ');
+  const frnt=[pt(e0,RIDGEY,RIDGEZ),pt(e1,RIDGEY,RIDGEZ),pt(e1,y1,f1),pt(e0,y1,f1)].join(' ');
+  s+='<polygon points="'+rear+'" fill="var(--wallR)" fill-opacity="0.17" stroke="var(--wallS)" stroke-width="1.25" stroke-opacity="0.78"/>';
+  s+='<polygon points="'+frnt+'" fill="var(--wallT)" fill-opacity="0.15" stroke="var(--wallS)" stroke-width="1.25" stroke-opacity="0.78"/>';
+  // gable rake, both ends
+  [e0,e1].forEach(ex=>{ s+=L(pt(ex,y0,f0),pt(ex,RIDGEY,RIDGEZ),{w:1.3})+L(pt(ex,RIDGEY,RIDGEZ),pt(ex,y1,f1),{w:1.3}); });
+  // porch gable
+  const pA=pt(8.4,PLATE-0.8,D+5.6),pB=pt(19.6,PLATE-0.8,D+5.6),
+        pC=pt(8.4,PLATE-0.8,D-0.4),pD=pt(19.6,PLATE-0.8,D-0.4),
+        pR0=pt(8.4,PLATE+2.0,D+2.6),pR1=pt(19.6,PLATE+2.0,D+2.6);
+  s+=L(pA,pB,{d:'4 4',o:0.6})+L(pA,pR0,{d:'4 4',o:0.6})+L(pR0,pC,{d:'4 4',o:0.6})
+    +L(pB,pR1,{d:'4 4',o:0.6})+L(pR1,pD,{d:'4 4',o:0.6})+L(pR0,pR1,{d:'4 4',o:0.6});
+  return '<g>'+s+'</g>';
+}
+
+/* ====================================================================
+   SYSTEM 1 — ELECTRICAL      (all INFERRED unless noted)
+   ==================================================================== */
+(function(){
+  const E='var(--elec)';
+  const PX=W, PZ0=21.6, PZ1=24.2;
+  // service lateral in from the front-right
+  pipe('elec',[[W+6,-2.6,30],[W+1.6,-2.6,26.5],[W+0.35,-2.0,25.0],[W+0.35,1.2,24.6]],E,2.6);
+  lab('elec','Service lateral &mdash; OG&amp;E','INFERRED','Underground shown; an overhead drop to a weatherhead is just as likely. Depth, route and meter height are the utility&rsquo;s call, not the plan&rsquo;s.',[W+2.4,-2.3,27.2],true,
+   '<p>Nothing in the plan set shows how power reaches the building. Derek&rsquo;s own build used an <b>exterior all-in-one meter/main</b>; that is from the video transcripts, not the drawings.</p>'
+  +'<p><b>Underground vs overhead is an OG&amp;E decision</b> driven by distance from the existing service and whether the primary is already underground in that block. Second-meter cost for an ADU in OKC was never obtained &mdash; it is an open item in OKC-VIABILITY.md.</p>');
+
+  // meter / all-in-one panel
+  B('elec',PX,PX+0.62,1.1,5.4,PZ0,PZ1,{t:E,r:E,l:E,s:'var(--wallS)',sw:0.8,op:0.92,db:120});
+  lab('elec','All-in-one meter / main panel','INFERRED','Exterior, right (east) wall. 200 A. No panel schedule exists on any sheet.',[W+0.3,5.4,22.9],true,
+   '<p>There is <b>no panel schedule and no one-line diagram anywhere in the plan set</b>. The location shown follows Derek&rsquo;s as-built (exterior all-in-one combination meter/main on the side wall, next to the gas meter and the tankless water heater), which is in the video transcripts only.</p>'
+  +'<table><tr><th>Circuit</th><th>Size</th></tr>'
+  +'<tr><td>Mini-split outdoor unit(s)</td><td>240 V, 20 A &times; 1 (multi-zone) <i>or</i> &times; 3</td></tr>'
+  +'<tr><td>Cadet bath heater, hall bath</td><td>240 V, 20 A</td></tr>'
+  +'<tr><td>Cadet bath heater, master bath</td><td>240 V, 20 A</td></tr>'
+  +'<tr><td>Range</td><td>240 V, 50 A</td></tr>'
+  +'<tr><td>Kitchen small appliance</td><td>120 V, 20 A &times; 2, GFCI</td></tr>'
+  +'<tr><td>Bathroom receptacles</td><td>120 V, 20 A, GFCI</td></tr>'
+  +'<tr><td>Laundry</td><td>120 V, 20 A + dryer</td></tr>'
+  +'<tr><td>Dishwasher / disposal</td><td>120 V, 15&ndash;20 A, GFCI</td></tr>'
+  +'<tr><td>Lighting</td><td>120 V, 15 A &times; 2, AFCI</td></tr>'
+  +'<tr><td>Water heater (if electric)</td><td>240 V, 30 A</td></tr></table>'
+  +'<p class="m">Every row above is inferred from the fixtures the floor plan draws. None of it is on a sheet.</p>');
+
+  // ground rods
+  pipe('elec',[[W+0.35,1.1,23.5],[W+0.9,-2.3,25.8],[W+0.9,-5.6,25.8]],E,1.8,{dash:'4 3'});
+  pipe('elec',[[W+0.9,-2.6,25.8],[W+2.5,-2.6,25.8],[W+2.5,-5.6,25.8]],E,1.8,{dash:'4 3'});
+  lab('elec','Grounding electrode system','CODE','(2) 8 ft rods 6 ft apart + bond to the foundation rebar / water line',[W+2.0,-4.6,25.8],false,
+   '<p>Two driven rods are the default where a single rod cannot be shown to be under 25 ohms. In Oklahoma&rsquo;s red clay a concrete-encased electrode (Ufer) in the stemwall footing is usually the better and cheaper electrode &mdash; but the foundation detail that would have to carry it is exactly the detail that has to be <b>redesigned for expansive clay</b> anyway.</p>');
+
+  // feeder into crawl, then a crawl trunk under the wet-wall line
+  pipe('elec',[[W+0.3,1.1,23.0],[W-0.3,-1.2,23.0],[14.6,-1.2,23.0],[14.6,-1.2,10.0]],E,2.2);
+  lab('elec','Feeder + home-run bundle in the crawl','INFERRED','Through the right stemwall, then along the wet wall. Route not drawn.',[20.0,-1.2,23.0],false,
+   '<p>Running the home runs in the crawlspace is the obvious choice <b>because there is a crawlspace</b>. See the OKC delta: if expansive clay forces a PTI DC 10.5 post-tensioned slab, this trunk has to move into the attic or into the slab, and half the routing below changes with it.</p>');
+
+  // branch runs + devices
+  function dev(x,y,z,w2,d2,name,tag,qual,key,detail){
+    B('elec',x,x+w2,y,y+0.55,z,z+d2,{t:E,r:E,l:E,s:'var(--wallS)',sw:0.7,op:0.9,db:120});
+    return lab('elec',name,tag,qual,[x+w2/2,y+0.55,z+d2/2],key,detail);
+  }
+  // three mini-split disconnects on the rear wall
+  [1.4,3.6,5.8].forEach(z=>{
+    B('elec',W,W+0.55,2.7,4.3,z,z+1.4,{t:E,r:E,l:E,s:'var(--wallS)',sw:0.7,op:0.9,db:120});
+  });
+  pipe('elec',[[14.6,-1.2,10.0],[14.6,-1.2,3.9],[W-0.4,-1.2,3.9],[W+0.25,-0.3,3.9],[W+0.25,2.5,3.9]],E,2.0);
+  lab('elec','(3) mini-split disconnects','INFERRED','240 V, within sight of the outdoor unit(s). Plans draw three heads but no outdoor equipment at all.',[W+0.5,4.1,4.3],true,
+   '<p>Sheet A1.0 draws <b>three ductless heads</b> (bedroom&nbsp;2, master, hall). It draws <b>no outdoor units, no line-set routing and no disconnects</b>.</p>'
+  +'<p>Three heads can be fed two ways, and the electrical changes completely between them:</p>'
+  +'<ul><li><b>One multi-zone condenser</b> &mdash; one 240 V branch circuit, one disconnect.</li>'
+  +'<li><b>Three single-zone condensers</b> &mdash; three branch circuits, three disconnects, three sets of line sets and three condensate drains.</li></ul>'
+  +'<p>Three disconnects are drawn here because the brief asks for the worst case. <b>Which it is, is not knowable from the plans.</b></p>');
+
+  // Cadet bath heaters (PLAN items)
+  B('elec',5.67,5.95,4.0,5.5,12.9,14.4,{t:'var(--heat)',r:'var(--heat)',l:'var(--heat)',s:'var(--wallS)',sw:0.7,db:120});
+  B('elec',13.7,15.2,4.0,5.5,7.6,7.875,{t:'var(--heat)',r:'var(--heat)',l:'var(--heat)',s:'var(--wallS)',sw:0.7,db:120});
+  pipe('elec',[[14.6,-1.2,13.6],[6.4,-1.2,13.6],[5.9,0.2,13.6],[5.9,4.0,13.6]],E,1.8);
+  pipe('elec',[[14.6,-1.2,10.0],[14.4,-1.2,7.7],[14.4,0.2,7.7],[14.4,4.0,7.7]],E,1.8);
+  lab('elec','(2) Cadet resistance heaters','PLAN','A1.0 draws a Cadet wall heater in BOTH bathrooms. 240 V / 1500 W each, own circuit.',[6.0,5.5,13.6],true,
+   '<p>These are <b>on the drawings</b> &mdash; one of the very few mechanical items that is. They exist because the three ductless heads do not serve either bathroom.</p>'
+  +'<p>Each is a dedicated 240 V, 20 A circuit. At 1500 W each, that is <b>3 kW of straight resistance heat</b>, the least efficient heat in the building, in the two rooms with the highest moisture load.</p>'
+  +'<p class="m">In OKC this matters less for heating and more for the utility bill in a 3A climate where the bath heaters will get used on shoulder-season mornings all winter.</p>');
+
+  // range 240 V
+  B('elec',0.75,1.1,0.0,0.9,18.3,20.9,{t:E,r:E,l:E,s:'var(--wallS)',sw:0.7,db:120});
+  pipe('elec',[[14.6,-1.2,19.6],[1.4,-1.2,19.6],[1.0,0.0,19.6]],E,2.2);
+  lab('elec','Range circuit &mdash; 240 V / 50 A','INFERRED','A1.0 notes &ldquo;ELEC OVEN&rdquo;. Circuit size and route are not drawn.',[1.0,0.9,19.6],true,
+   '<p>The floor plan labels the appliance <b>ELEC OVEN</b>; the 2024 Shopping Guide lists a 24&Prime; Frigidaire range in both gas and electric. Derek&rsquo;s as-built used a 30-1/8&Prime; opening with <b>gas plus a 220 stub</b> &mdash; i.e. he hedged.</p>'
+  +'<p>Hedging the same way here means pulling the 50 A feeder <i>and</i> running a gas line, which is cheap at rough-in and expensive later.</p>');
+
+  // kitchen SABC + GFCI
+  pipe('elec',[[14.6,-1.2,22.6],[1.4,-1.2,22.6],[1.0,0.2,22.6],[1.0,3.3,22.6]],E,1.6);
+  lab('elec','Kitchen small-appliance circuits','CODE','(2) 20 A GFCI countertop circuits; dishwasher and disposal separate',[1.0,3.3,22.6],false,
+   '<p>Two 20 A small-appliance branch circuits serving the countertop receptacles is a code floor, not a design choice. GFCI protection for all kitchen counter receptacles likewise.</p>'
+  +'<p>The plan&rsquo;s galley kitchen runs along the left wall under the 4030 window. Derek&rsquo;s as-built added <b>&ldquo;a little L&rdquo;</b> so the sink faces downtown &mdash; that change adds counter length and therefore receptacle spacing, which is another reason this cannot be lifted from the drawings.</p>');
+
+  // bath GFCI
+  pipe('elec',[[14.6,-1.2,15.3],[11.9,-1.2,15.3],[11.9,0.2,15.3],[11.9,3.3,15.3]],E,1.6);
+  pipe('elec',[[14.6,-1.2,10.0],[12.2,-1.2,6.9],[12.2,0.2,6.9],[12.2,3.3,6.9]],E,1.6);
+  lab('elec','Bathroom receptacle circuits','CODE','20 A GFCI at each vanity; fan/light on a timer per the video spec',[12.1,3.3,6.9],false,
+   '<p>Each bathroom gets a 20 A GFCI circuit at the vanity. Derek specifies <b>timer switches on the bath fans</b> in the videos; that is a build decision, not a drawing.</p>'
+  +'<p>Note the interaction with the Cadet heaters: a 1500 W heater and a hair dryer on the same 20 A circuit is a nuisance trip waiting to happen, which is why the heaters are drawn here on their own circuits.</p>');
+
+  // laundry
+  pipe('elec',[[14.6,-1.2,12.6],[17.4,-1.2,12.6],[17.6,0.2,12.6],[17.6,3.2,12.6]],E,1.8);
+  lab('elec','Laundry 20 A + dryer','INFERRED','Full-size stacked W/D in the hall closet. Gas dryer in the guide &rarr; 120 V; electric &rarr; 240 V / 30 A.',[17.6,3.2,12.6],false,
+   '<p>The Shopping Guide names a <b>Whirlpool 7.4 cu ft vented GAS dryer</b>, which needs only a 120 V receptacle plus a gas line plus a vent through the wall. Swap to electric and a 240 V / 30 A circuit appears, and the panel gets tighter.</p>'
+  +'<p>This is a real fork: in OKC, gas is cheap and the gas line is already being run for a tankless water heater, so gas is likely the right answer here too &mdash; but it adds a dryer vent penetration that is not on any elevation.</p>');
+
+  // water heater optional circuit
+  pipe('elec',[[W+0.35,1.6,23.0],[W+0.35,2.8,19.4],[W+0.35,3.6,18.6]],E,1.8,{dash:'5 4'});
+  lab('elec','Water-heater circuit (only if electric)','INFERRED','Dashed: as-built is an EXTERIOR GAS tankless, so no circuit. A heat-pump WH needs 240 V / 30 A.',[W+0.5,3.9,18.4],false,
+   '<p>Drawn dashed because it may not exist. Sheet A0.0&rsquo;s water-heater menu allows gas UEF .90, an <b>electric heat-pump water heater at COP 2.0+</b>, or tankless at .80 UEF with drain-water heat recovery.</p>'
+  +'<p>If the HPWH option is taken, this circuit appears <i>and</i> the unit needs roughly 700 cu ft of air around it or ducting &mdash; which an 779 sf plan with no mechanical room does not obviously have.</p>');
+
+  // AFCI zone marker
+  lab('elec','AFCI coverage','CODE','All 120 V 15/20 A branch circuits serving habitable rooms',[8.0,3.6,8.5],false,
+   '<p>Combination AFCI protection for essentially every 120 V 15 and 20 A circuit in a dwelling unit is current code in both states. It is a breaker-cost line item (roughly $40&ndash;55 per breaker vs $8 standard) that a plan set with no panel schedule silently leaves out of the budget.</p>'
+  +'<p class="m">Across the schedule above that is on the order of <b>$300&ndash;500</b> of breakers nobody priced.</p>');
+})();
+
+/* ====================================================================
+   SYSTEM 2 — WATER SUPPLY
+   ==================================================================== */
+(function(){
+  const CO='var(--cold)', HO='var(--hot)';
+  const WX=13.40, HX=13.62;   // wet-wall trunk lines in the crawl
+  const CY=-1.45, HY=-1.15;
+
+  // service from the street meter (street is the front / +z side)
+  pipe('water',[[24,-3.2,D+8.5],[26.5,-3.2,D+4.5],[W+1.2,-2.6,26.5],[W+0.2,-1.9,25.2]],CO,2.6);
+  node('water',24,-3.0,D+8.5,5,CO,{hollow:true});
+  lab('water','1&Prime; service + city meter','INFERRED','Street side. Bury below the OKC 18&Prime; frost line. Tap fee never quoted.',[24,-3.0,D+8.6],true,
+   '<p>The plan set has <b>no site utility drawing</b> &mdash; A0.1 is a site plan, not a utility plan. Meter location, service size and route are all placed here by inference from where the street is.</p>'
+  +'<p><b>OKC water tap fee is an unresolved open item</b> in OKC-VIABILITY.md; it was never obtained. Call OKC Utilities with a specific lot before budgeting it.</p>');
+
+  // exterior shutoff + hose bibb
+  node('water',W+0.3,0.9,24.6,4.6,CO);
+  lab('water','Exterior main shutoff + hose bibb','INFERRED','Accessible, outside the thermal envelope, frost-free bibb',[W+0.4,0.9,24.6],true,
+   '<p>A shutoff a tenant can actually find matters more in a rental than in an owner-occupied house. Not on any sheet.</p>'
+  +'<p>In OKC a frost-free sillcock is enough at an 18&Prime; frost depth &mdash; but the <b>crawlspace</b> is the freeze risk here, not the bibb. See the OKC delta.</p>');
+
+  // into crawl, cold trunk down the wet wall
+  pipe('water',[[W+0.2,-1.9,25.0],[W-0.5,CY,24.6],[WX,CY,24.6],[WX,CY,1.3]],CO,2.2);
+  lab('water','&frac34;&Prime; PEX cold trunk','INFERRED','Through the right stemwall, then along the bath / master-bath wet-wall line',[WX,CY,3.0],true,
+   '<p>PEX-A with expansion rings; Derek used it for both units. It is freeze-tolerant (it will stretch before it splits) and fast to run, which is why it is the right call in a vented crawlspace.</p>'
+  +'<p>The trunk is drawn under the <b>same wall line as the waste main</b> &mdash; x&nbsp;&asymp;&nbsp;13&prime;, the bath/master-bath wet wall &mdash; because that is the only line in this plan where all three bathroom groups and the laundry are reachable from one run.</p>');
+
+  // tankless WH on the right wall (as-built, exterior)
+  B('water',W,W+0.55,2.6,6.1,17.0,19.2,{t:HO,r:HO,l:HO,s:'var(--wallS)',sw:0.8,op:0.9,db:120});
+  pipe('water',[[WX,CY,22.0],[W-0.4,CY,22.0],[W+0.28,-0.4,20.4],[W+0.28,2.8,19.0]],CO,1.9);
+  lab('water','Water heater &mdash; exterior tankless','PLAN','A0.0 menu: gas UEF .90 / electric HPWH COP 2.0+ / tankless .80 UEF with drain-water heat recovery',[W+0.5,6.1,18.1],true,
+   '<p><b>Sheet A0.0 gives the menu, not the choice.</b> The three allowed options are printed on the cover; which one gets installed is the builder&rsquo;s. Derek hung an <b>exterior gas tankless</b> on the side wall next to the meter and the panel, so that is what is drawn.</p>'
+  +'<p>The .80 UEF tankless option on A0.0 is only allowed <b>with Drain Water Heat Recovery</b> &mdash; a vertical copper heat exchanger on the shower drain. Nothing in the DWV layout as drawn leaves room for one, because a DWHR unit needs a <b>vertical</b> drain stack under a shower and this plan&rsquo;s showers drain almost horizontally into a 3 ft crawl.</p>'
+  +'<p class="m">That is a genuine conflict between the energy path on A0.0 and the geometry on A3.0, and it is invisible until somebody draws the plumbing.</p>');
+
+  // hot trunk
+  pipe('water',[[W+0.28,2.6,18.6],[W+0.28,-0.5,18.6],[W-0.5,HY,18.0],[HX,HY,18.0],[HX,HY,1.3]],HO,2.2);
+  pipe('water',[[HX,HY,18.0],[HX,HY,23.6],[2.0,HY,23.6],[1.5,HY,22.0]],HO,1.9);
+  lab('water','&frac34;&Prime; PEX hot trunk','INFERRED','From the exterior tankless, back along the wet wall and across to the kitchen',[HX,HY,16.6],false,
+   '<p>Look at the length of the kitchen hot run: the water heater is on the <b>right (east) wall</b> and the kitchen sink is in the <b>far left front corner</b> &mdash; roughly 30 ft of pipe around two corners.</p>'
+  +'<p>On a tankless with no recirculation that is a long, cold-water-wasting wait at the kitchen sink, every time. Options are a recirculation loop with a comfort valve, a small point-of-use heater under the sink, or moving the water heater &mdash; and none of those can be decided from a plan set with no plumbing sheet.</p>');
+
+  // fixture branches
+  const BR=[
+    [11.8,6.8,'Master vanity'],[12.5,1.5,'Master shower'],[12.9,4.7,'Master WC (cold)'],
+    [11.5,15.8,'Hall vanity'],[7.0,13.0,'Tub / shower'],[9.3,15.6,'Hall WC (cold)'],
+    [1.3,21.4,'Kitchen sink'],[17.6,12.6,'Laundry box']
+  ];
+  BR.forEach(([x,z])=>{
+    pipe('water',[[WX,CY,z],[x,CY,z],[x,0.1,z],[x,1.9,z]],CO,1.45);
+  });
+  [[11.8,6.8],[12.5,1.5],[11.5,15.8],[7.0,13.0],[1.3,21.4],[17.6,12.6]].forEach(([x,z])=>{
+    pipe('water',[[HX,HY,z],[x+0.28,HY,z],[x+0.28,0.1,z],[x+0.28,1.9,z]],HO,1.45);
+  });
+  lab('water','&frac12;&Prime; branches to 8 fixture groups','INFERRED','Master bath 3, hall bath 3, kitchen 2, laundry 1',[7.0,1.9,13.0],false,
+   '<p>Trunk-and-branch is drawn because it is what a crawlspace invites. The alternative is a <b>home-run PEX manifold</b> in the W/D closet &mdash; more pipe, less waiting for hot water, one shutoff per fixture, and no fittings buried where you cannot reach them.</p>'
+  +'<p>The manifold is the better answer <b>if the crawlspace does not survive the OKC foundation redesign</b>, because every buried fitting in a post-tensioned slab is a fitting nobody can ever get to.</p>');
+  node('water',17.6,2.5,12.6,4.2,CO);
+  lab('water','Laundry box + 2&Prime; standpipe','INFERRED','Hall closet. Full-size stacked W/D per the video spec.',[17.6,2.6,12.6],false,
+   '<p>Recessed washer box with hammer arrestors. The W/D closet is 3&prime;-7&Prime; wide by 3&prime;-9&Prime; deep &mdash; tight for a full-size stacked pair plus a box plus a standpipe plus a dryer vent, and nothing on the plan set confirms it fits.</p>');
+})();
+
+/* ====================================================================
+   SYSTEM 3 — DWV
+   ==================================================================== */
+(function(){
+  const DR='var(--drain)', VE='var(--vent)';
+  const MX=13.0, MY0=-0.95, MY1=-1.55;
+  const my=z=>MY0+(MY1-MY0)*(z-1.2)/(25.6-1.2);   // 2% fall toward the outlet
+
+  // main 3" ABS under the wet wall
+  pipe('dwv',[[MX,my(1.2),1.2],[MX,my(25.6),25.6]],DR,4.2);
+  pipe('dwv',[[MX,my(25.6),25.6],[W+0.4,-1.95,25.6]],DR,4.2);
+  pipe('dwv',[[W+0.4,-1.95,25.6],[W+3.2,-2.5,28.5],[W+5.0,-3.1,D+8]],DR,3.8);
+  lab('dwv','3&Prime; ABS waste main, 2% fall','INFERRED','Under the bath / master-bath wet wall, x &asymp; 13&prime;; out the right stemwall near the front corner',[MX,my(21),21],true,
+   '<p>The <b>only</b> plumbing note anywhere in the set is a sleeve on A3.0 marked <i>&ldquo;verify location&rdquo;</i>. Everything below is inference.</p>'
+  +'<p>The run is about 24&prime;-6&Prime; of 3&Prime; main. At the code minimum for 3&Prime; pipe (1/8&Prime; per foot under the IPC) that is 3&Prime; of fall; at the 1/4&Prime; per foot that is normal practice it is <b>6-1/8&Prime;</b>. The crawlspace is about 3 ft deep, so either fits &mdash; <b>but only because there is a crawlspace.</b></p>'
+  +'<p>Both bathrooms share one wall line at x&nbsp;&asymp;&nbsp;13&prime; (the bathR wall and the master-bath/master wall). That alignment is the single thing that makes a one-main layout possible in this plan, and it is the thing to protect if the plan is ever modified.</p>');
+  node('dwv',W+0.6,-2.0,25.8,5,DR,{hollow:true});
+  lab('dwv','Two-way cleanout at the wall','CODE','Plus a cleanout at the base of the stack and at each change of direction over 45&deg;',[W+0.8,-2.0,25.9],false,
+   '<p>Cleanouts at the building drain / building sewer junction, at the base of the stack, and at each 90&deg;. Cheap at rough-in; a wall demolition later.</p>');
+  lab('dwv','4&Prime; building sewer to the main','INFERRED','Route, depth and whether the lot even has gravity fall &mdash; not knowable from the plans',[W+4.4,-3.0,D+6],false,
+   '<p>Whether the sewer can run by gravity to the city main depends entirely on the lot, which has not been chosen. If it cannot, the answer is a <b>sewage ejector pit in the crawlspace</b>, which adds a pump, a 120 V circuit, an alarm and its own 2&Prime; vent &mdash; a change nothing in this plan set anticipates.</p>');
+
+  // fixture branches + traps
+  const FX=[
+    [12.9,4.7,0.17,'3',  'Master WC'],
+    [12.5,1.5,0.09,'2',  'Master shower'],
+    [11.8,6.8,0.09,'1.5','Master vanity'],
+    [9.3,15.6,0.17,'3',  'Hall WC'],
+    [7.0,13.0,0.09,'2',  'Tub / shower'],
+    [11.5,15.8,0.09,'1.5','Hall vanity'],
+    [1.3,21.4,0.09,'2',  'Kitchen sink'],
+    [1.1,23.5,0.09,'2',  'Dishwasher'],
+    [17.6,12.6,0.09,'2', 'Laundry standpipe']
+  ];
+  // collector branches
+  pipe('dwv',[[12.5,-1.0,1.5],[12.5,-1.0,4.0],[MX,my(4.5),4.5]],DR,2.3);
+  pipe('dwv',[[11.8,-1.0,6.8],[MX,my(6.6),6.6]],DR,2.0);
+  pipe('dwv',[[7.0,-1.0,13.0],[9.3,-1.0,13.0],[9.3,-1.15,15.6],[MX,my(15.6),15.6]],DR,2.6);
+  pipe('dwv',[[11.5,-1.0,15.8],[MX,my(15.9),15.9]],DR,2.0);
+  pipe('dwv',[[1.1,-0.85,23.5],[1.3,-0.9,21.4],[1.3,-1.05,18.0],[7.1,-1.2,18.0],[MX,my(18.0),18.0]],DR,2.4);
+  pipe('dwv',[[17.6,-1.0,12.6],[MX,my(12.6),12.6]],DR,2.2);
+  // traps: riser + small trap mark
+  FX.forEach(([x,z,r])=>{
+    pipe('dwv',[[x,-1.0,z],[x,-0.35,z],[x+0.22,-0.1,z],[x+0.22,0.45,z]],DR,r>0.12?2.6:1.9);
+    node('dwv',x+0.22,-0.1,z,3.1,DR);
+  });
+  lab('dwv','P-trap at every fixture','CODE','2&Prime; seal. Trap arm length to its vent is the number that gets missed.',[7.0,0.45,13.0],true,
+   '<p>Every trap holds a water seal, typically 2&Prime;. A vent breaks the vacuum behind a slug of draining water so the seal is not siphoned out. <b>Lose the seal and the room is connected to the sewer.</b></p>'
+  +'<p>The governing rule is the <b>maximum trap-arm length</b> from the trap weir to its vent, and it is brutally short:</p>'
+  +'<table><tr><th>Trap size</th><th>Max distance to vent (IPC 906.1)</th></tr>'
+  +'<tr><td>1-1/4&Prime;</td><td>5 ft</td></tr><tr><td>1-1/2&Prime;</td><td>6 ft</td></tr>'
+  +'<tr><td>2&Prime;</td><td>8 ft</td></tr><tr><td>3&Prime;</td><td>12 ft</td></tr></table>'
+  +'<p>The fixture that fails this test in this plan is the <b>master-bath group</b> &mdash; see the master-bath vent label.</p>');
+  lab('dwv','Kitchen branch runs 17 ft to the main','INFERRED','Kitchen sink + dishwasher on the far left wall, main on the right-hand wet wall',[4.5,-1.15,18.0],false,
+   '<p>The kitchen is on the <b>left (west) wall</b>; the only waste main in the building is on the <b>right-hand wet wall</b>. The 2&Prime; kitchen branch therefore has to cross most of the building &mdash; roughly 5 ft down the left wall and 12 ft across.</p>'
+  +'<p>That makes the kitchen far too distant to wet-vent off the main stack, which is why it needs its own vent through the roof. Two roof penetrations instead of one, on a plan set that shows neither.</p>');
+
+  // ---- vents ----
+  // main stack
+  pipe('dwv',[[MX,my(16.2),16.2],[MX,roofY(16.2)+0.75,16.2]],VE,3.0);
+  node('dwv',MX,roofY(16.2)+0.78,16.2,4,VE);
+  lab('dwv','3&Prime; main vent through roof','INFERRED','Rises inside the hall-bath wall &mdash; which the plan draws as 2&times;6, the only interior wall that is',[MX,roofY(16.2)+1.1,16.2],true,
+   '<p>This is the one inference the <b>drawings actually support</b>. On A1.0 the hall-bath wall at x&nbsp;=&nbsp;12&prime;-9-1/2&Prime; is drawn <b>2&times;6</b> while every other interior partition in the building is 2&times;4. A 2&times;4 wall cannot take a 3&Prime; stack; a 2&times;6 can. The plan is quietly telling you where the stack goes.</p>'
+  +'<p>Termination rules: at least 6&Prime; above the roof, at least 1 ft from a vertical surface, and <b>10 ft horizontally from (or 2 ft above) any openable window or air intake</b> &mdash; which includes the whole-house ventilation intake in the HVAC layer. Those two things are drawn on different layers here and on no sheet at all in the plan set, so nobody has ever checked them against each other.</p>');
+
+  // master-bath vent — the problem child
+  pipe('dwv',[[12.9,0.3,7.9],[12.9,9.1,7.9],[12.9,9.1,10.6],[12.9,roofY(10.6)+0.75,10.6]],VE,2.5);
+  node('dwv',12.9,roofY(10.6)+0.78,10.6,3.6,VE);
+  lab('dwv','2&Prime; master-bath vent &mdash; and a wall that will not take it','INFERRED','The WC is ~11 ft from the stack; a 3&Prime; trap arm maxes at 12 ft. The wall it would rise in is drawn 2&times;4.',[12.9,9.3,9.2],true,
+   '<p><b>This is the detail people get wrong.</b></p>'
+  +'<p>The master WC sits at about z&nbsp;=&nbsp;4&prime;-8&Prime;. The main stack is at about z&nbsp;=&nbsp;16&prime;-2&Prime;. That is roughly <b>11-1/2 ft</b> of trap arm on a 3&Prime; closet bend, against a 12 ft limit &mdash; technically inside it, with inches to spare, and only if the bend is perfect and the slope is exactly right. The master lavatory and shower, further along, are not inside it at all.</p>'
+  +'<p>So the master bath needs its own vent. The natural wall to run it in is the master-bath south wall at z&nbsp;=&nbsp;7&prime;-10-1/2&Prime;. <b>The plan draws that wall 2&times;4.</b> A 2&Prime; vent will not fit in a 2&times;4 wall with any cover left over the pipe.</p>'
+  +'<p>Three ways out, none of them on a drawing: make that one wall 2&times;6 (cheap, at framing, if somebody notices); furr it out 1&Prime; (ugly, and the pocket door next to it says no); or use an <b>air admittance valve</b> under the master lavatory &mdash; which is legal under the IPC that Oklahoma works from and historically restricted under the UPC-derived Oregon Plumbing Specialty Code the plan set names. <span class="tag t-OKC">OKC</span> Confirm with OKC Development Services before relying on it.</p>');
+
+  // kitchen vent
+  pipe('dwv',[[1.3,0.3,20.2],[0.9,2.2,20.2],[0.9,roofY(20.2)+0.75,20.2]],VE,2.3);
+  node('dwv',0.9,roofY(20.2)+0.78,20.2,3.4,VE);
+  lab('dwv','2&Prime; kitchen vent through roof','INFERRED','Rises in the left exterior wall (2&times;6). Too far from the stack to wet-vent.',[0.9,roofY(20.2)+1.1,20.2],false,
+   '<p>Rises in the <b>left exterior wall</b>, which is 2&times;6 and therefore actually fits it &mdash; but it has to dodge the king studs of the 4030 kitchen window, which is exactly where the counter and sink are.</p>'
+  +'<p>A second roof penetration on the front slope. Neither this one nor the main one appears on A3.0 or on any elevation, which means the roof plan as drawn is <b>incomplete, not wrong</b>.</p>');
+
+  // laundry vent tie-in
+  pipe('dwv',[[17.6,0.3,12.6],[17.6,5.6,12.6],[MX+0.25,5.6,12.6],[MX+0.25,5.9,15.9]],VE,1.9);
+  lab('dwv','Laundry vent tie-in above flood rim','CODE','A vent may not run horizontal until it is 6&Prime; above the flood-level rim it serves',[16.0,5.7,12.6],false,
+   '<p>The standpipe ties back into the main stack, but <b>not in the crawlspace</b> &mdash; the connection has to be at least 6&Prime; above the highest flood-level rim it serves, which is the top of the washer standpipe at roughly 36&ndash;42&Prime;.</p>'
+  +'<p>Shown here at about 5&prime;-7&Prime;, running through the W/D closet wall and the hall-bath wall. That is three walls and a ceiling cavity this plan set does not acknowledge the existence of.</p>');
+})();
+
+/* ====================================================================
+   SYSTEM 4 — HVAC + VENTILATION
+   ==================================================================== */
+(function(){
+  const HV='var(--hvac)', HT='var(--heat)', AI='var(--air)';
+  const headStyle={t:HV,r:HV,l:HV,s:'var(--wallS)',sw:0.8,op:0.93,db:121};
+
+  // three heads (PLAN) — bed 2, master, hall
+  B('hvac',10.08,10.46,6.25,7.05,3.9,6.8,headStyle);
+  B('hvac',16.71,17.09,6.25,7.05,3.9,6.8,headStyle);
+  B('hvac',9.40,12.30,6.25,7.05,16.83,17.21,headStyle);
+  lab('hvac','Head 1 &mdash; bedroom #2','PLAN','A1.0 draws a ductless head here. Mounting wall inferred.',[10.2,7.05,5.3],true,
+   '<p>On the drawings. The plan set specifies <b>three heads</b> &mdash; and that is the single most useful mechanical fact in it, because Derek&rsquo;s own as-built used <b>one 24,000 BTU Daikin head</b> for the whole unit and talks about the second head on camera as a $3,100 upgrade he skipped.</p>'
+  +'<p>The plan is more conservative than the builder was. <b>In Oklahoma City the plan is right and the builder is wrong</b> &mdash; see the OKC delta.</p>');
+  lab('hvac','Head 2 &mdash; master bedroom','PLAN','A1.0. Each bedroom gets its own head, which is the whole point.',[17.0,7.05,5.3],false,
+   '<p>A head inside the bedroom is what makes a closed bedroom door survivable. A single central head plus door undercuts does not move enough air to condition a room behind a closed door, and door undercuts do nothing at all for humidity.</p>');
+  lab('hvac','Head 3 &mdash; hall / great room','PLAN','Plan places the third head at the hall; the wall and the direction it faces are not dimensioned.',[10.9,7.05,17.2],false,
+   '<p>Drawn here on the hall-bath front wall facing the living/kitchen volume, because that is where the load actually is: the great room has the front slope vaulted, the 5050 and 3050 glazing, and the kitchen appliances.</p>'
+  +'<p class="m">The plan&rsquo;s own placement in the hall would blow conditioned air into a 3&prime;-6&Prime; corridor. That is almost certainly a drafting convenience, not an engineering position.</p>');
+
+  // outdoor unit + line sets
+  B('hvac',W+1.7,W+4.9,-2.55,0.6,1.6,4.0,{t:HV,r:HV,l:HV,s:'var(--wallS)',sw:0.8,op:0.85,db:121});
+  const LS=[[10.28,5.3],[16.90,5.3],[10.85,17.0]];
+  LS.forEach(([x,z])=>{
+    pipe('hvac',[[x,6.25,z],[x,0.2,z],[x,-0.85,z],[x,-0.85,2.8],[W-0.4,-0.85,2.8],[W+1.0,-0.7,2.8],[W+2.6,0.4,2.8]],HV,2.4);
+  });
+  lab('hvac','Line sets + outdoor unit(s)','INFERRED','Refrigerant, control wire and condensate. No outdoor equipment is drawn on ANY sheet.',[W+3.3,0.6,2.8],true,
+   '<p>Three heads means either one multi-zone condenser or three single-zone condensers. The plan set draws <b>neither</b>, and the difference is thousands of dollars, three electrical circuits instead of one, and three condensate drains instead of three (condensate is per-head either way).</p>'
+  +'<p>Shown routed down the wall, through the crawlspace and out the rear stemwall to a pad. The alternative &mdash; line sets on the outside of the siding in line-hide &mdash; is what most installers do, and it puts three visible chases on a rear elevation that was drawn without them.</p>');
+
+  // condensate
+  pipe('hvac',[[10.08,6.3,5.3],[9.6,5.4,5.3],[9.6,4.2,5.3],[0.2,4.0,5.3],[-1.2,3.6,5.3]],AI,1.6,{dash:'5 4'});
+  lab('hvac','Condensate drains','INFERRED','Gravity to the exterior, per head. The OKC failure point nobody budgets for.',[-1.0,3.6,5.3],true,
+   '<p>In Ashland the summer latent load is close to nothing, so a head makes very little condensate and a sloppy drain never shows up as a problem.</p>'
+  +'<p><b>In Oklahoma City each head will produce real, continuous condensate for four months a year.</b> That needs a properly sloped gravity drain to daylight, or a condensate pump with a float switch that kills the unit before it overflows, plus a secondary drain pan under any head over finished ceiling. None of this is on a sheet, and all of it is where ductless installs in humid climates fail.</p>');
+
+  // Cadet heaters shown in HVAC layer too
+  B('hvac',5.67,5.95,4.0,5.5,12.9,14.4,{t:HT,r:HT,l:HT,s:'var(--wallS)',sw:0.7,db:121});
+  B('hvac',13.7,15.2,4.0,5.5,7.6,7.875,{t:HT,r:HT,l:HT,s:'var(--wallS)',sw:0.7,db:121});
+  lab('hvac','Cadet resistance heaters, both baths','PLAN','A1.0. The heads do not serve either bathroom &mdash; this is the plan&rsquo;s admission of that.',[14.4,5.5,7.7],false,
+   '<p>Two 1500 W electric wall heaters, one per bathroom, drawn on the floor plan. They are the plan&rsquo;s own acknowledgement that three heads in three other rooms do not heat the bathrooms.</p>'
+  +'<p>They do nothing at all for humidity, which in an OKC bathroom is the actual problem.</p>');
+
+  // HRV in the W/D closet + ducts
+  B('hvac',16.9,19.4,5.3,6.9,12.3,14.4,{t:AI,r:AI,l:AI,s:'var(--wallS)',sw:0.8,op:0.9,db:121});
+  lab('hvac','HRV / whole-house ventilation unit','PLAN','A0.0 requires whole-house ventilation with &ge;66% sensible heat recovery. Location here is inferred.',[18.2,6.9,13.3],true,
+   '<p>Sheet A0.0 states the requirement: <b>3.0 ACH50 airtightness plus whole-house ventilation with at least 66% sensible heat recovery.</b> It does not say where the unit goes, how big it is, or where its ducts run.</p>'
+  +'<p>Placed here in the W/D closet because it is the only interior space with a flat 8&prime; ceiling, an attic above it, and a wall to the outside within a short duct run. A0.0 also requires <b>air handlers inside the thermal envelope</b> (N1103.3), which rules out hanging it in the vented crawlspace or the vented attic.</p>'
+  +'<p>That closet is also holding a full-size stacked washer/dryer, a laundry box, a standpipe and a dryer vent. <b>Something has to give, and no sheet shows the conflict.</b></p>');
+
+  const DUCT=[
+    [[18.2,7.55,13.3],[18.2,7.55,10.4],[13.9,7.75,6.4],[13.9,7.75,5.4]],   // exhaust master bath
+    [[18.2,7.55,13.3],[15.4,7.55,14.6],[10.0,7.75,14.6],[9.6,7.6,14.2]],   // exhaust hall bath
+    [[18.2,7.55,13.3],[18.2,7.55,11.0],[22.6,7.9,8.0],[22.6,7.9,6.2]],     // supply master
+    [[18.2,7.55,13.3],[16.8,7.55,12.0],[6.0,7.8,9.0],[5.2,7.8,7.4]],       // supply bed 2
+    [[18.2,7.55,13.3],[19.6,7.4,15.6],[19.6,7.4,19.4],[18.4,7.2,21.0]]     // supply great room
+  ];
+  DUCT.forEach(p=>pipe('hvac',p,AI,3.6,{op:0.88}));
+  lab('hvac','Ventilation ducts &mdash; R-8 in unconditioned space','PLAN','A0.0 / N1103.2: ducts in unconditioned space must be R-8; air handlers inside the envelope',[13.9,7.75,6.0],true,
+   '<p>The R-8 requirement is printed on A0.0 and it is the reason the duct layout matters here. Roughly half this building has a <b>flat 8&prime; ceiling with a vented R-49 attic</b> over it (bedroom 2, both baths, hall, closets) and half is <b>vaulted</b> (living, kitchen front slope, master).</p>'
+  +'<p>Ducts in the attic half are in unconditioned space and need R-8. Ducts in the vaulted half <b>have nowhere to go at all</b> &mdash; there is no attic over the great room. The great-room supply drawn here has to drop into a soffit, a bulkhead or a wall cavity, and that is a visible architectural change to a room the elevations draw clean.</p>'
+  +'<p class="m">This is the clearest example in the whole figure of why a plan set without an M sheet is not a finished plan set.</p>');
+
+  // exhaust terminations
+  node('hvac',W+0.3,5.6,13.0,4,AI,{hollow:true});
+  pipe('hvac',[[19.4,6.2,13.3],[W-0.2,5.8,13.0],[W+0.3,5.6,13.0]],AI,2.6);
+  lab('hvac','Intake / exhaust terminations','CODE','Keep 10 ft from the vent-through-roof terminals and from the dryer vent',[W+0.5,5.6,13.0],false,
+   '<p>The HRV&rsquo;s outdoor intake has to stay clear of the plumbing vents on the roof, the dryer vent, and the combustion vent of the exterior tankless water heater, all of which are on this same right-hand wall or the roof slope above it.</p>'
+  +'<p>Three of those four terminations are drawn in this figure and <b>none of them is drawn on any sheet of the plan set</b>, so nobody has ever checked them against each other.</p>');
+})();
+
+/* ghosted upper halves of the two cut-away near walls */
+function ghostNear(){
+  const zf=D-WT/2, xr=W-WT/2;
+  const f=[pt(0,LOW,zf),pt(W,LOW,zf),pt(W,PLATE,zf),pt(0,PLATE,zf)].join(' ');
+  const r=[pt(xr,LOW,0),pt(xr,LOW,D),pt(xr,PLATE,D),pt(xr,PLATE,0)].join(' ');
+  return '<g>'
+   +'<polygon points="'+r+'" fill="var(--wallR)" fill-opacity="0.13" stroke="var(--wallS)" stroke-width="0.9" stroke-opacity="0.4" stroke-dasharray="3 4"/>'
+   +'<polygon points="'+f+'" fill="var(--wallL)" fill-opacity="0.13" stroke="var(--wallS)" stroke-width="0.9" stroke-opacity="0.4" stroke-dasharray="3 4"/>'
+   +'</g>';
+}
+
+/* ============================ labels ============================ */
+const LGUT_X=336, RGUT_X=1264, LBEND=388, RBEND=1212;
+const TOPY=110, BOTY=886, LH=12.6, PAD=11;
+
+/* strip entities for length estimation only */
+const plain = s => s.replace(/&[a-zA-Z]+;/g,'x').replace(/<[^>]*>/g,'');
+function wrap(txt, maxChars){
+  const words=txt.split(' '); const out=[]; let cur='';
+  words.forEach(w=>{
+    const t=cur?cur+' '+w:w;
+    if(plain(t).length>maxChars && cur){out.push(cur);cur=w;} else cur=t;
+  });
+  if(cur) out.push(cur);
+  return out;
+}
+function labelLines(l){
+  // line 0: name. line 1: TAG + start of qual. line 2+: qual continued.
+  const first=wrap(l.qual, 48);
+  if(first.length<=1) return {q:[first[0]||''], n:2};
+  const rest=wrap(first.slice(1).join(' '), 60);
+  const q=[first[0]].concat(rest).slice(0,3);
+  return {q, n:1+q.length};
+}
+function labelH(l){ return labelLines(l).n*LH + PAD; }
+
+function layoutLabels(act){
+  const multi = [...act].filter(s=>s!=='base').length>1;
+  const vis=labels.filter(l=>act.has(l.sys) && (!multi || l.key));
+  const out=[];
+  ['L','R'].forEach(side=>{
+    let set=vis.map(l=>{const q=P(l.a[0],l.a[1],l.a[2]);return {...l,ax:q[0],ay:q[1],h:labelH(l)};})
+               .filter(l=>(l.ax<OX?'L':'R')===side)
+               .sort((a,b)=>a.ay-b.ay);
+    // capacity: drop non-key tail if total height overflows
+    const room=BOTY-TOPY;
+    const tot=a=>a.reduce((s,x)=>s+x.h,0);
+    while(tot(set)>room){
+      const i=set.map((s,ix)=>[s,ix]).filter(([s])=>!s.key).pop();
+      if(!i) break;
+      set.splice(i[1],1);
+    }
+    // place: top of block
+    let y=TOPY;
+    set.forEach(s=>{ s.ty=Math.max(y, Math.min(s.ay-s.h/2, BOTY-s.h)); y=s.ty+s.h; });
+    // if the stack ran past the bottom, pull the whole tail up
+    let over=(set.length? set[set.length-1].ty+set[set.length-1].h - BOTY : 0);
+    if(over>0){
+      for(let i=set.length-1;i>=0;i--){
+        set[i].ty-=over;
+        if(i>0 && set[i].ty < set[i-1].ty+set[i-1].h) over=set[i-1].ty+set[i-1].h-set[i].ty; else {over=0;break;}
+      }
+      if(set.length && set[0].ty<TOPY){ const d=TOPY-set[0].ty; let yy=TOPY;
+        set.forEach(s=>{s.ty=yy;yy+=s.h;}); }
+    }
+    set.forEach(s=>{s.side=side; s.ly=s.ty+LH;});
+    out.push(...set);
+  });
+  return out;
+}
+
+const SYSCOL={elec:'var(--elec)',water:'var(--cold)',dwv:'var(--drain)',hvac:'var(--hvac)',base:'var(--muted)'};
+function labelSVG(L){
+  let s='';
+  L.forEach(l=>{
+    const col=SYSCOL[l.sys];
+    const lx = l.side==='L'?LGUT_X:RGUT_X;
+    const bend = l.side==='L'?LBEND:RBEND;
+    const stub = l.side==='L'?lx+9:lx-9;
+    const anc = l.side==='L'?'end':'start';
+    const q=labelLines(l).q;
+    s+='<g class="lbl" data-id="'+l.id+'">';
+    s+='<rect x="'+(l.side==='L'?2:lx-6)+'" y="'+f1(l.ty-2)+'" width="342" height="'+f1(l.h)+'" rx="4" fill="var(--halo)" opacity="0.55"/>';
+    s+='<path d="M'+f1(l.ax)+','+f1(l.ay)+' L'+bend+','+f1(l.ly-4)+' L'+stub+','+f1(l.ly-4)+'" fill="none" stroke="'+col+'" stroke-width="1.15" opacity="0.85"/>';
+    s+='<circle cx="'+f1(l.ax)+'" cy="'+f1(l.ay)+'" r="3.2" fill="'+col+'" stroke="var(--halo)" stroke-width="1.4"/>';
+    s+='<text class="lt" x="'+lx+'" y="'+f1(l.ly)+'" text-anchor="'+anc+'" font-size="12.6" fill="var(--ink)">'+l.name+'</text>';
+    s+='<text x="'+lx+'" y="'+f1(l.ly+LH)+'" text-anchor="'+anc+'" font-size="10.3">'
+       +(l.side==='L'
+          // 2026-12-24 FIX: the right-anchored (left-gutter) branch used to append the
+          // tag AFTER the first wrapped chunk, so it landed mid-sentence and produced
+          // lines like "The OKC INFERRED failure point nobody budgets for." The tag is
+          // a prefix in both gutters now; right-alignment still reads correctly.
+          ? '<tspan fill="'+col+'" letter-spacing="0.7">'+l.tag+'</tspan><tspan fill="var(--faint)">&#160;&#160;'+q[0]+'</tspan>'
+          : '<tspan fill="'+col+'" letter-spacing="0.7">'+l.tag+'</tspan><tspan fill="var(--faint)">&#160;&#160;'+q[0]+'</tspan>')
+       +'</text>';
+    for(let i=1;i<q.length;i++)
+      s+='<text x="'+lx+'" y="'+f1(l.ly+LH*(i+1))+'" text-anchor="'+anc+'" font-size="10.3" fill="var(--faint)">'+q[i]+'</text>';
+    s+='</g>';
+  });
+  return s;
+}
+
+/* ============================ room names ============================ */
+const ROOMS=[['BEDROOM 2',5.0,5.4],['MASTER',22.2,5.4],['MASTER BATH',13.6,3.6],['BATH',9.3,14.0],
+  ['HALL',14.7,13.6],['W/D',18.1,13.3],['CL',2.9,12.5],['M. CLOSET',23.8,12.6],
+  ['KITCHEN',2.9,21.2],['LIVING / DINING',18.0,23.0],['PORCH',14.0,30.2]];
+function roomSVG(){
+  return ROOMS.map(([n,x,z])=>{const q=P(x,0.08,z);
+    return '<text x="'+f1(q[0])+'" y="'+f1(q[1])+'" text-anchor="middle" font-size="9.8" letter-spacing="1.2" '
+      +'stroke="var(--halo)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" fill="var(--muted)">'+n+'</text>';}).join('');
+}
+
+/* ============================ title block ============================ */
+function titleSVG(){
+  return '<g>'
+  +'<text x="22" y="30" font-size="14.5" font-weight="700" fill="var(--ink)">MODEL 779 ADU &mdash; UTILITIES DESIGN STUDY</text>'
+  +'<text x="22" y="48" font-size="11.2" fill="var(--muted)">779 sf living &middot; 28&prime;-0&Prime; &times; 27&prime;-10&Prime; &middot; 2 bed / 2 bath &middot; geometry from sheets A1.0, A2.0, A3.0</text>'
+  +'<text x="22" y="64" font-size="11.2" font-weight="700" fill="var(--hot)">THE PLAN SET HAS NO MEP SHEETS. EVERY RUN BELOW IS INFERRED UNLESS TAGGED &ldquo;PLAN&rdquo;.</text>'
+  +'<text x="1578" y="30" text-anchor="end" font-size="11.2" fill="var(--muted)">Oregon code basis (2021 ORSC / 2021 OPSC / 2020 OESC / 2019 OMSC)</text>'
+  +'<text x="1578" y="48" text-anchor="end" font-size="11.2" fill="var(--hot)">Oregon codes do NOT transfer to Oklahoma City</text>'
+  +'<text x="1578" y="64" text-anchor="end" font-size="11.2" fill="var(--faint)">Cutaway: near walls cut at 2&prime;-3&Prime;, partitions at 3&prime;-5&Prime;, floor translucent; crawlspace runs x-rayed through it</text>'
+  +'<line x1="22" y1="78" x2="1578" y2="78" stroke="var(--line)" stroke-width="1"/></g>';
+}
+
+/* ============================ render ============================ */
+let active=new Set(['elec','water','dwv','hvac']);
+let roomsOn=true, selected=null;
+
+function render(){
+  const act=new Set(['base',...active]);
+  const vis=shapes.filter(s=>act.has(s.sys)).sort((a,b)=>a.d-b.d);
+  let svg=titleSVG();
+  svg+='<g>'+vis.filter(s=>s.bg).map(s=>s.svg).join('')+'</g>';                     // grade, stemwall, vents, porch slab
+  svg+=floorPlate();                                                                 // translucent floor
+  svg+='<g>'+vis.filter(s=>!s.bg && !s.under).map(s=>s.svg).join('')+'</g>';        // walls + above-floor runs
+  svg+='<g>'+vis.filter(s=>!s.bg && s.under).map(s=>s.svg).join('')+'</g>';         // crawlspace runs, x-rayed
+  if(roomsOn) svg+=roomSVG();
+  svg+=ghostNear();
+  svg+=roofWire();
+  svg+=labelSVG(layoutLabels(act));
+  document.getElementById('fig').innerHTML=svg;
+  document.querySelectorAll('.lbl').forEach(g=>g.addEventListener('click',()=>{selected=g.dataset.id;sidebar();}));
+  buttons(); legend(); sidebar();
+}
+
+/* ============================ legend ============================ */
+const LEG=[
+ ['elec','var(--elec)','Electrical &mdash; feeders &amp; branch circuits'],
+ ['water','var(--cold)','Cold water (PEX)'],
+ ['water','var(--hot)','Hot water (PEX) &amp; water heater'],
+ ['dwv','var(--drain)','Drain / waste (ABS)'],
+ ['dwv','var(--vent)','Vent piping &amp; vent-through-roof'],
+ ['hvac','var(--hvac)','Refrigerant line sets &amp; ductless heads'],
+ ['hvac','var(--air)','Ventilation air &amp; condensate (dashed)'],
+ ['hvac','var(--heat)','Electric resistance heat (Cadet)']
+];
+function legend(){
+  const el=document.getElementById('legend');
+  let h=LEG.filter(l=>active.has(l[0])).map(l=>'<span><i class="sw" style="background:'+l[1]+'"></i>'+l[2]+'</span>').join('');
+  h+='<span style="color:var(--faint)"><i class="sw" style="background:var(--wallR)"></i>Building geometry from the plan sheets</span>';
+  el.innerHTML=h||'<span style="color:var(--faint)">No system shown &mdash; building geometry only, from sheets A1.0 / A2.0 / A3.0.</span>';
+}
+
+/* ============================ sidebar ============================ */
+const PANELS={
+ elec:{title:'Electrical',
+  or:'<b>2020 Oregon Electrical Specialty Code</b> is the basis printed on A0.0. Sheet A0.0 also fixes the loads indirectly through its equipment menu: a ductless heat pump as the primary zone, electric Cadet heaters in both baths, and a water heater that may be gas, electric heat-pump or tankless.',
+  ok:'Oklahoma City enforces the <b>National Electrical Code as adopted by the state</b>, not the Oregon amendments, and OG&amp;E &mdash; not the plan &mdash; decides service type, meter location and whether the lateral is overhead or underground. <b>OG&amp;E second-meter cost for an ADU was never obtained</b> and is an open item. Separately, a 115 mph ultimate design wind speed means the service mast, meter and disconnect detailing get looked at harder here than in interior southern Oregon.',
+  inf:'Everything except the two Cadet heaters and the &ldquo;ELEC OVEN&rdquo; note. There is no panel schedule, no one-line, no device layout and no load calculation anywhere in the set. The 200 A all-in-one on the right wall follows Derek&rsquo;s as-built from the video transcripts, not a drawing.'},
+ water:{title:'Water supply',
+  or:'<b>2021 Oregon Plumbing Specialty Code</b> (UPC-derived) on A0.0. A0.0 also gives the water-heater menu: gas at UEF .90, electric heat-pump at COP 2.0+, or tankless at .80 UEF <i>with drain-water heat recovery</i>. Nothing else about water is on any sheet.',
+  ok:'Oklahoma works from the <b>IPC family</b>, not the UPC &mdash; different fixture-unit tables, different sizing, different rules about what may be used where. Frost depth is only <b>18&Prime;</b>, so the service burial is shallow and cheap. The real OKC issue is the opposite of freezing: <b>if expansive clay forces a PTI DC 10.5 post-tensioned slab, the crawlspace disappears and every pipe drawn here goes into the ground before the concrete.</b> No access, no repairs, no changes. That single foundation decision rewrites this layer. Verify the current adopted plumbing code with OKC Development Services before sizing anything.',
+  inf:'All of it: the service route, the meter, the shutoff, the trunk-and-branch layout, the wet-wall alignment and every branch. The water-heater <i>type</i> is a menu on A0.0; the <i>location</i> on the right exterior wall is from the build videos.'},
+ dwv:{title:'Drain, waste and vent',
+  or:'<b>2021 Oregon Plumbing Specialty Code.</b> The only plumbing mark in the entire set is a sewer sleeve through a stemwall on A3.0 annotated <i>&ldquo;verify location&rdquo;</i>. That is the whole of it.',
+  ok:'Oklahoma&rsquo;s IPC basis changes the vent rules materially, and in one place it helps: <b>air admittance valves are permitted under the IPC</b> with conditions, and have historically been restricted under the UPC-derived Oregon code. An AAV is the cheapest fix for the master-bath vent problem this figure finds &mdash; confirm it with OKC Development Services first. OKC&rsquo;s winter design temperature of roughly 10&ndash;14&deg;F is <b>above</b> the threshold where vent terminals have to be upsized against frost closure, so 2&Prime; and 3&Prime; terminals are fine. And again: <b>a post-tensioned slab makes this layer permanent.</b> DWV in a crawlspace can be fixed; DWV in a PTI slab cannot.',
+  inf:'Every pipe, every trap, every vent, the fall, the outlet side, the cleanouts and the roof penetrations. Two things lean on the drawings: both bathrooms share one wall line at x &asymp; 13&prime;, and the hall-bath wall at x = 12&prime;-9-1/2&Prime; is the only interior wall the plan draws as 2&times;6 &mdash; which is where a 3&Prime; stack fits and nowhere else does.'},
+ hvac:{title:'HVAC and ventilation',
+  or:'A0.0 is unusually specific here. Equipment menu: gas furnace at 94%+ AFUE, air-source heat pump at HSPF 10.0 and 14.0 SEER, or ground-source at COP 3.5+; a ductless heat pump must hit <b>HSPF 10 minimum on the primary zone</b>. Envelope and air: <b>3.0 ACH50</b> plus whole-house ventilation with <b>&ge;66% sensible heat recovery</b>. Ducts per N1103.2/.3: <b>R-8 in unconditioned space, air handlers inside the thermal envelope</b>. Crawlspace: <b>1 sq ft of vent per 150 sq ft of underfloor area, within 3 ft of each corner</b>. And A1.0 draws three ductless heads plus a Cadet heater in each bathroom.',
+  ok:'<b>This is the layer OKC breaks.</b><br>&bull; <b>Design temperature.</b> Ashland sits at roughly 22&ndash;24&deg;F for 99% heating design; OKC is roughly <b>10&ndash;14&deg;F</b>. A standard Daikin Entra or Oterra head holds rated capacity only to about 17&deg;F and derates hard below it &mdash; plausibly to 50&ndash;70% of nameplate at OKC design. The Aurora / Hyper Heat line holds to 5&deg;F and operates to &minus;13&deg;F, at roughly <b>+$1,100 per head</b>. The Shopping Guide&rsquo;s generic pick is almost certainly the cheap line.<br>&bull; <b>Humidity.</b> Ashland summers are dry; OKC is zone 3A at about 99&deg;F DB / 77&deg;F WB. An oversized single head satisfies the thermostat fast, short-cycles, and never runs the 10&ndash;15 continuous minutes a coil needs to start condensing. The room reads 72&deg;F and feels wet. <b>This is why one head fails here and three do not.</b> Derek got away with one 24k head in Oregon and priced the second at $3,100; in OKC the plan&rsquo;s own three-head layout is the correct one.<br>&bull; <b>Condensate.</b> Near-zero latent load in Ashland means condensate is an afterthought. In OKC every head runs wet for four months. Gravity drains, secondary pans and float switches become real scope.<br>&bull; <b>The vented crawlspace.</b> A0.0&rsquo;s 1-in-150 venting rule is written for a dry climate. Pulling 77&deg;F wet-bulb summer air into a crawlspace under a 72&deg;F floor in Oklahoma condenses it on the joists. OKC practice leans to a <b>sealed, conditioned crawlspace</b> with a vapor barrier (allowed under IRC R408.3) &mdash; which directly contradicts the note on A0.0.<br>&bull; <b>And it may not be a crawlspace at all</b> if expansive clay forces a PTI DC 10.5 slab.<br>Get a Manual J run for Oklahoma design conditions. Do not carry a BTU-per-square-foot rule of thumb across from Ashland.',
+  inf:'The outdoor unit(s), every line set, every condensate drain, the HRV location and size, every duct, and all intake/exhaust terminations. On the drawings: three heads, two Cadet heaters, the crawlspace vent rule, the R-8 duct rule, the air-handler-inside-the-envelope rule, 3.0 ACH50 and 66% heat recovery.'}
+};
+function sidebar(){
+  const el=document.getElementById('side');
+  let h='';
+  if(selected && HIT[selected]){
+    const l=labels.find(x=>x.id===selected);
+    h+='<div class="card"><h2>Selected</h2><h3><span class="tag t-'+l.tag+'">'+l.tag+'</span>'+l.name+'</h3>'+HIT[selected]
+      +'<p style="margin-top:10px"><button onclick="window.__clr()">Clear</button></p></div>';
+  } else {
+    h+='<div class="card"><h2>How to read this</h2>'
+     +'<p>Tap any label on the figure for the reasoning behind that item. Toggle a single system to see all of its labels; with more than one system on, only the headline labels are drawn so nothing overlaps.</p>'
+     +'<p><span class="tag t-PLAN">PLAN</span> on a sheet. <span class="tag t-CODE">CODE</span> from the code basis printed on A0.0. <span class="tag t-INFERRED">INFERRED</span> placed by this study &mdash; not on any drawing.</p></div>';
+  }
+  const order=['elec','water','dwv','hvac'].filter(k=>active.has(k));
+  order.forEach(k=>{
+    const p=PANELS[k];
+    h+='<div class="card"><h2 style="color:'+SYSCOL[k]+'">'+p.title+'</h2>'
+     +'<div class="blk or"><div class="h">Oregon basis &mdash; what the plans actually say</div><p>'+p.or+'</p></div>'
+     +'<div class="blk ok"><div class="h">OKC delta</div><p>'+p.ok+'</p></div>'
+     +'<div class="blk inf"><div class="h">Inferred here</div><p>'+p.inf+'</p></div></div>';
+  });
+  if(!order.length) h+='<div class="card"><h2>Building only</h2><p>Geometry from sheets A1.0 (floor plan and openings), A2.0 (foundation, framing and header schedule) and A3.0 (roof and crawlspace framing). Turn a system on to see the design study.</p></div>';
+  el.innerHTML=h;
+}
+window.__clr=()=>{selected=null;sidebar();};
+
+/* ============================ controls ============================ */
+function buttons(){
+  document.querySelectorAll('button.sys').forEach(b=>b.setAttribute('aria-pressed', active.has(b.dataset.sys)?'true':'false'));
+  document.getElementById('rooms').setAttribute('aria-pressed', roomsOn?'true':'false');
+}
+document.querySelectorAll('button.sys').forEach(b=>b.addEventListener('click',()=>{
+  const s=b.dataset.sys;
+  if(active.has(s)&&active.size===1){active=new Set(['elec','water','dwv','hvac']);}
+  else {active=new Set([s]);}
+  selected=null; render();
+}));
+document.getElementById('all').addEventListener('click',()=>{active=new Set(['elec','water','dwv','hvac']);selected=null;render();});
+document.getElementById('none').addEventListener('click',()=>{active=new Set();selected=null;render();});
+document.getElementById('rooms').addEventListener('click',()=>{roomsOn=!roomsOn;render();});
+document.getElementById('theme').addEventListener('click',()=>{
+  const r=document.documentElement;
+  r.dataset.theme = r.dataset.theme==='dark'?'light':'dark';
+});
+
+document.getElementById('foot').innerHTML=
+ 'Building geometry (overall 28&prime;-0&Prime; &times; 27&prime;-10&Prime;, wall lines, openings, partition thicknesses, crawlspace stemwall, 5:12 roof and ridge, 10&prime; &times; 5&prime; entry porch) is taken from the plan set and from the measured model already built from it. '
++'Utility geometry is a design study by inference and must not be built from. '
++'Before anything is built in Oklahoma City this needs: a Manual J for OKC design conditions, a geotechnical report for the actual lot, a PE-stamped foundation design for expansive clay, a licensed plumber&rsquo;s DWV layout against the adopted Oklahoma plumbing code, and a panel schedule and load calculation from a licensed electrician. '
++'Sources: ADU-810sf-2bdrm.pdf sheets A0.0&ndash;A4.0 and N-1; OKC-VIABILITY.md; the ThatADUguy build transcripts.';
+
+render();
+</script>
+</body>
+</html>
