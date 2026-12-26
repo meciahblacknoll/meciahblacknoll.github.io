@@ -99,6 +99,10 @@ table.plan tr:last-child td{border:0}
   padding:10px 12px;border-radius:9px;margin:10px 0}
 ul.tips{margin:8px 0 0;padding-left:18px;font-size:14px}
 ul.tips li{margin:6px 0}
+details.setup summary{cursor:pointer;list-style:none;font-size:15px;padding:2px 0}
+details.setup summary::-webkit-details-marker{display:none}
+details.setup summary::after{content:' \25BE';color:var(--accent)}
+details.setup[open] summary::after{content:' \25B4'}
 footer{color:var(--muted);font-size:12px;margin:28px 0 20px;text-align:center}
 .steplist{display:flex;flex-wrap:nowrap;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .steplist button{flex:0 0 auto;white-space:nowrap}
@@ -120,13 +124,14 @@ footer{color:var(--muted);font-size:12px;margin:28px 0 20px;text-align:center}
   </div>
 </div>
 
-<div class="card pad" style="margin-top:12px;font-size:14px">
-  <strong>Set your page up first.</strong> Rule a rectangle <b>15&nbsp;cm wide by 20&nbsp;cm tall</b>
+<details class="card pad setup" style="margin-top:12px;font-size:14px">
+  <summary><strong>Set your page up first</strong> &mdash; the grid, in 2H (tap)</summary>
+  <p style="margin:8px 0 0">Rule a rectangle <b>15&nbsp;cm wide by 20&nbsp;cm tall</b>
   (6&nbsp;in &times; 8&nbsp;in works too) and divide it into <b>6 columns &times; 8 rows</b> of
-  2.5&nbsp;cm squares, in 2H, as lightly as you can. Letter the columns A&ndash;F across the top and
+  2.5&nbsp;cm squares, as lightly as you can. Letter the columns A&ndash;F across the top and
   number the rows 1&ndash;8 down the side, exactly like the grid here. Every instruction below
-  refers to those squares. You erase the grid at the very end.
-</div>
+  refers to those squares. You erase the grid at the very end.</p>
+</details>
 
 <div id="stage" class="stagewrap solo" style="margin-top:12px">
   <div id="boxDraw">
