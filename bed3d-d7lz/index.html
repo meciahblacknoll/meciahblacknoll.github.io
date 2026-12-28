@@ -12,8 +12,8 @@ const col=p=>/wall|floor/.test(p)?0xd8d2c6:/actuator|axle|bolt/.test(p)?0x55606a
 const add=(geo,p)=>{const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:col(p)}));g.add(m);m.add(new T.LineSegments(new T.EdgesGeometry(geo,30),new T.LineBasicMaterial({color:0x333333,transparent:true,opacity:.35})));return m};
 for(const [p,a,b,cz,x,y,z] of D.boxes)add(new T.BoxGeometry(x-a,y-b,z-cz),p).position.set((a+x)/2,(b+y)/2,(cz+z)/2);
 for(const [p,a,b,cz,x,y,z,w] of D.rods){const A=new T.Vector3(a,b,cz),B=new T.Vector3(x,y,z),v=B.clone().sub(A);const m=add(new T.CylinderGeometry(w/2,w/2,v.length(),20),p);m.position.copy(A).addScaledVector(v,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())}
-let az=.7,el=.35,px=null;const draw=()=>{const R=Math.max(270,190/c.aspect*1.6);c.position.set(R*Math.sin(az)*Math.cos(el),40+R*Math.sin(el),-30+R*Math.cos(az)*Math.cos(el));c.lookAt(0,40,-30);r.render(s,c)};
+let az=.7,el=.35,px=null;const draw=()=>{const R=Math.max(270,190/c.aspect*1.6);c.position.set(R*Math.sin(az)*Math.cos(el),40+R*Math.sin(el),-30-R*Math.cos(az)*Math.cos(el));c.lookAt(0,40,-30);r.render(s,c)};
 const e=r.domElement;e.onpointerdown=q=>{px=[q.clientX,q.clientY];e.setPointerCapture(q.pointerId)};e.onpointerup=()=>px=null;
-e.onpointermove=q=>{if(!px)return;az=Math.max(-1.5,Math.min(1.5,az-(q.clientX-px[0])*.008));el=Math.max(-.1,Math.min(1.4,el+(q.clientY-px[1])*.008));px=[q.clientX,q.clientY];draw()};
+e.onpointermove=q=>{if(!px)return;az=Math.max(-1.5,Math.min(1.5,az+(q.clientX-px[0])*.008));el=Math.max(-.1,Math.min(1.4,el+(q.clientY-px[1])*.008));px=[q.clientX,q.clientY];draw()};
 onresize=()=>{r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();draw()};draw();window.ok=D.boxes.length+D.rods.length;
 </script>
