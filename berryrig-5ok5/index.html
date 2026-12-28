@@ -143,7 +143,7 @@ async function show(name){
   const {geo,tris}=parseSTL(buf); geo.center();
   holder.clear();
   holder.add(new T.Mesh(geo,new T.MeshLambertMaterial({color:parseInt(i.color.slice(1),16),flatShading:true})));
-  radius=geo.boundingSphere.radius*2.7;
+  radius=geo.boundingSphere.radius*2.6/Math.min(1,cam.aspect);
   document.getElementById('mTri').textContent=tris;
   render();
 }
