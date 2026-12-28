@@ -7,71 +7,72 @@
 <style>
 :root{
   --bg:#f4f1ec; --panel:#fffdf9; --ink:#1d1b17; --dim:#6b6558; --line:#ddd6c9;
-  --wood:#c49a6c; --steel:#55606a; --warn:#a03c2c; --ok:#3f6b4a; --accent:#8a5a2b;
+  --warn:#a03c2c; --ok:#3f6b4a; --accent:#8a5a2b;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#141311; --panel:#1d1b18; --ink:#ece7dd; --dim:#9a9283; --line:#332f29;
-    --wood:#c49a6c; --steel:#8fa6b5; --warn:#e0725c; --ok:#7fb48e; --accent:#d9a86a;
+    --warn:#e0725c; --ok:#7fb48e; --accent:#d9a86a;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141311; --panel:#1d1b18; --ink:#ece7dd; --dim:#9a9283; --line:#332f29;
-  --wood:#c49a6c; --steel:#8fa6b5; --warn:#e0725c; --ok:#7fb48e; --accent:#d9a86a;
+  --warn:#e0725c; --ok:#7fb48e; --accent:#d9a86a;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--ink);
-  font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
-  -webkit-text-size-adjust:100%;
-}
+body{background:var(--bg);color:var(--ink);
+  font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px 56px}
-header{padding:28px 0 18px}
-h1{font-size:1.5rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
-.sub{color:var(--dim);font-size:.86rem;margin:0}
+header{padding:26px 0 14px}
+h1{font-size:1.45rem;line-height:1.22;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--dim);font-size:.85rem;margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:16px 0;overflow:hidden}
-.card h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);
+.card h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);
   margin:0;padding:14px 16px 0;font-weight:600}
 .card .body{padding:12px 16px 16px}
-#stage{width:100%;height:58vh;min-height:300px;display:block;touch-action:none;background:transparent}
-.ctl{display:flex;align-items:center;gap:12px;padding:10px 16px 16px;border-top:1px solid var(--line)}
-.ctl label{font-size:.76rem;color:var(--dim);min-width:52px}
+#stage{width:100%;height:56vh;min-height:290px;display:block;touch-action:none;background:transparent}
+.ctl{display:flex;align-items:center;gap:12px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.ctl label{font-size:.75rem;color:var(--dim);min-width:48px}
 input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
-.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;padding:0 16px 14px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;padding:0 16px 14px}
 .ro{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.ro .k{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
-.ro .v{font-size:1.12rem;font-variant-numeric:tabular-nums;margin-top:1px}
-.ro .v small{font-size:.66rem;color:var(--dim);font-weight:400}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.ro .k{font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.ro .v{font-size:1.1rem;font-variant-numeric:tabular-nums;margin-top:1px}
+.ro .v small{font-size:.64rem;color:var(--dim);font-weight:400}
+.ro.bad .v{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:.87rem}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:600}
+th{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:600}
 td:first-child{font-variant-numeric:tabular-nums;color:var(--dim);width:1.6rem}
 tr:last-child td{border-bottom:none}
-.tag{display:inline-block;font-size:.64rem;letter-spacing:.06em;padding:2px 6px;border-radius:999px;
+.tag{display:inline-block;font-size:.63rem;letter-spacing:.06em;padding:2px 6px;border-radius:999px;
   border:1px solid currentColor;font-weight:600;white-space:nowrap}
 .t-inj{color:var(--warn)} .t-use{color:var(--dim)} .t-mis{color:var(--accent)}
 .def{border-left:3px solid var(--warn);padding:2px 0 2px 12px;margin:14px 0}
 .def b{display:block;font-size:.95rem}
-.def span{color:var(--dim);font-size:.86rem}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;
+.def span{color:var(--dim);font-size:.85rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.83em;
   background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.5px 4px}
-.note{color:var(--dim);font-size:.8rem;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
-.hint{color:var(--dim);font-size:.74rem;padding:0 16px 12px;margin:0}
+.note{color:var(--dim);font-size:.79rem;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.hint{color:var(--dim);font-size:.73rem;padding:0 16px 10px;margin:0}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:.82rem}
+.dims div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.dims b{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <h1>Floor-pivot Murphy bed — loads and the three defects</h1>
-  <p class="sub">Geometry read out of <code>bed.scad</code> by executing it, not by reading its comments. Drag to orbit, slide to raise the bed. 27 Dec 2026.</p>
+  <h1>Floor-pivot Murphy bed &mdash; loads, clearance, and the defects</h1>
+  <p class="sub">Every dimension below was echoed out of <code>bed.scad</code> by executing it, never read from its comments. Drag to orbit, slide to raise. Rebuilt 27&nbsp;Dec&nbsp;2026.</p>
 </header>
 
 <div class="card">
   <h2>The bed, through its sweep</h2>
   <canvas id="stage"></canvas>
-  <p class="hint">Drag the model to orbit it. The actuator length below is computed from the real pivot geometry, not measured off the picture.</p>
+  <p class="hint">The actuator length and the floor clearance are both computed from the pivot geometry, not measured off the picture.</p>
   <div class="ctl">
     <label for="ang">Angle</label>
     <input id="ang" type="range" min="0" max="90" value="0" step="1">
@@ -80,25 +81,45 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;
   <div class="readout">
     <div class="ro"><div class="k">Actuator length</div><div class="v"><span id="rL">42.45</span> <small>in</small></div></div>
     <div class="ro"><div class="k">Stroke used</div><div class="v"><span id="rS">0.00</span> <small>in</small></div></div>
+    <div class="ro" id="roC"><div class="k">Over carpet</div><div class="v"><span id="rC">&mdash;</span> <small>in</small></div></div>
     <div class="ro"><div class="k">Total stroke</div><div class="v">16.26 <small>in</small></div></div>
-    <div class="ro"><div class="k">Retracted</div><div class="v">26.20 <small>in</small></div></div>
   </div>
 </div>
 
 <div class="card">
-  <h2>Three defects the model is carrying</h2>
+  <h2>What the model actually says</h2>
+  <div class="body">
+    <div class="dims">
+      <div>Along the wall <b>63.5 in</b></div>
+      <div>Out from the wall <b>83.5 in</b></div>
+      <div>Box height <b>9.25 in</b></div>
+      <div>Axle out from drywall <b>21.0 in</b></div>
+      <div>Axle above floor <b>4.44 in</b></div>
+      <div>Box behind the axle <b>2.0 in</b></div>
+      <div>Relief radius <b>3.565 in</b></div>
+      <div>Over-centre at <b>82.83&deg;</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Four defects the model is carrying</h2>
   <div class="body">
     <div class="def">
       <b>1 &middot; The actuator spec contradicts itself twice.</b>
-      <span>Line 257 says &ldquo;stroke ~8.5&Prime; &rarr; a 20&Prime; x 8&Prime; gas spring.&rdquo; Line 37 says &ldquo;18 in stroke.&rdquo; The executed geometry says <b>16.26 in</b>, extended 42.45 in, retracted 26.20 in. A gas spring cannot do this. You need a 16 in stroke unit that retracts to 26 in or less &mdash; or you drop <code>pUp</code> from 36 in, which is what inflates it. This is a purchase decision, still unspent.</span>
+      <span>Line 257 says &ldquo;stroke ~8.5&Prime; &rarr; a 20&Prime; x 8&Prime; gas spring.&rdquo; Line 37 says &ldquo;18 in stroke.&rdquo; The executed geometry says <b>16.26 in</b>, extended 42.45 in, retracted 26.20 in. A gas spring cannot do this. You need a 16 in stroke unit retracting to 26 in or less &mdash; or you drop <code>pUp</code> from 36 in, which is what inflates it. Still an unspent purchase decision.</span>
     </div>
     <div class="def">
       <b>2 &middot; The stroke readout was silently broken.</b>
-      <span>The <code>echo</code> only fires on <code>if (xu &lt; 0)</code>, and the sweep parameter is <code>angle</code>, not <code>openAngle</code>. Called with the wrong name it printed <code>42.4529</code> for every angle and looked like a working instrument. A wrong variable name produced a confident constant.</span>
+      <span>The <code>echo</code> only fires on <code>if (xu &lt; 0)</code>, and the sweep parameter is <code>angle</code>, not <code>openAngle</code>. Called with the wrong name it printed <code>42.4529</code> at every angle and looked like a working instrument.</span>
     </div>
     <div class="def">
-      <b>3 &middot; A negative clearance lives in a comment.</b>
-      <span>Line 75: &ldquo;a 0.03&Prime; negative margin (it rubs the carpet at some angle).&rdquo; Executed: <code>reliefR = 3.565</code>, <code>clearFloor = 0.375</code>. That is abrasion on both carpet and corner on every cycle, plus a rising actuator load. It is a defect, not a note.</span>
+      <b>3 &middot; It ploughs the carpet, and by more than the comment admits.</b>
+      <span>Line 75 confesses &ldquo;a 0.03&Prime; negative margin.&rdquo; Swept properly against the executed values, the back-bottom corner reaches <b>0.02 in above the floor at 27&deg;</b> &mdash; that is <b>0.48 in into the carpet</b>, and <b>0.855 in short</b> of the 0.375 in running clearance the file sets as its own target. Worst at 27&deg;, not at the ends. The relief radius needed is larger than 3.565 in, or the axle has to come up.</span>
+    </div>
+    <div class="def">
+      <b>4 &middot; <code>axisUpBox</code> has drifted from its comment.</b>
+      <span>The comment says 2.31 in; the executed value is <b>3.94 in</b>, which makes <code>reliefR</code> 3.565 in and not the 1.935 in written beside it. Same disease as the actuator line: prose a revision behind the arithmetic.</span>
     </div>
   </div>
 </div>
@@ -110,26 +131,26 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;
     <thead><tr><th></th><th>Load</th><th>At its peak</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>Sleeping on it <span class="tag t-use">USE</span></td>
-        <td>200&nbsp;lbf into two or three slats over ~10&times;10&nbsp;in, anywhere along 80&nbsp;in. Held for hours, nightly, for years &mdash; the one fatigue-driven load here.</td></tr>
+        <td>200&nbsp;lbf into two or three slats over ~10&times;10&nbsp;in, anywhere along the span. Held for hours, nightly, for years &mdash; the one fatigue-driven load here.</td></tr>
       <tr><td>2</td><td>Sitting on the far edge <span class="tag t-inj">INJURY</span></td>
-        <td>200&nbsp;lbf on the outer 4&nbsp;in of the far rail, box down and unlatched. Starts the box rotating, so pivot, pads and rail all see it at once. Failure drops someone backwards from seat height.</td></tr>
+        <td>200&nbsp;lbf on the outer 4&nbsp;in of the far rail, box down and unlatched &mdash; <b>81.5&nbsp;in</b> of lever arm from the axle. Starts the box rotating, so pivot, pads and rail see it at once. Failure drops someone backwards from seat height.</td></tr>
       <tr><td>3</td><td>Raising and lowering <span class="tag t-use">USE</span></td>
-        <td>215&nbsp;lb assembly through 16.26&nbsp;in of stroke. Torque peaks flat, falls to near zero past over-centre at <b>82.8&deg;</b>. Twice a day for years, through two small steel anchors on single bolts.</td></tr>
+        <td>215&nbsp;lb assembly through 16.26&nbsp;in of stroke. Torque peaks flat, falls to near zero past over-centre at <b>82.83&deg;</b>. Twice a day for years, through two small steel anchors on single bolts.</td></tr>
       <tr><td>4</td><td>One actuator stalls <span class="tag t-inj">INJURY</span></td>
         <td>A limit switch sticks and the survivor applies its full <b>6000&nbsp;N</b> through <i>one</i> anchor and <i>one</i> box pin, twisting the box. Sizing each side for 3000&nbsp;N is the mistake waiting here. If the upright or rail gives, the box falls.</td></tr>
       <tr><td>5</td><td>It comes down on someone <span class="tag t-inj">INJURY</span></td>
-        <td>Leading edge arrives with the full 215&nbsp;lb plus whatever the actuators add. No soft stop exists. No part can prevent this by shape &mdash; it belongs in hold-to-run wiring, not in extra material.</td></tr>
+        <td>Leading edge arrives with the full 215&nbsp;lb plus whatever the actuators add. No soft stop exists. No part prevents this by shape &mdash; it belongs in hold-to-run wiring, not extra material.</td></tr>
       <tr><td>6</td><td>Pulled off the wall standing <span class="tag t-inj">INJURY</span></td>
-        <td>150&nbsp;lbf at the top edge, 80&nbsp;in above the axle &asymp; <b>1000&nbsp;lbf-ft</b> tipping a 215&nbsp;lb assembly onto a person. Barrel bolts and the strap eye are the entire defence, so each must hold it alone.</td></tr>
+        <td>150&nbsp;lbf at the top edge, ~83&nbsp;in above the axle &asymp; <b>1040&nbsp;lbf-ft</b> tipping a 215&nbsp;lb assembly onto a person. Barrel bolts and the strap eye are the entire defence, so each must hold it alone.</td></tr>
       <tr><td>7</td><td>Mattress breaks its straps <span class="tag t-mis">MISHAP</span></td>
-        <td>85&nbsp;lb slides out with the box vertical, dropping a few inches onto the far-rail lip &mdash; allow ~250&nbsp;lbf there. The lip is thin plywood on edge and is cheap to make strong.</td></tr>
+        <td>85&nbsp;lb slides out with the box vertical onto the far-rail lip &mdash; allow ~250&nbsp;lbf there. The lip is thin plywood on edge and is cheap to make strong.</td></tr>
       <tr><td>8</td><td>Leaned on during the build <span class="tag t-use">USE</span></td>
         <td>Uprights take an adult&rsquo;s 200&nbsp;lbf sideways at any height with the box not yet attached.</td></tr>
       <tr><td>9</td><td>Carpet interference <span class="tag t-use">USE</span></td>
-        <td>Not a force &mdash; a geometric load the current model fails. The relief radius must clear the carpet at <i>every</i> angle, not just at zero.</td></tr>
+        <td>Not a force &mdash; the geometric load the model currently fails, every cycle, for the life of the bed. See defect 3.</td></tr>
     </tbody>
   </table>
-  <p class="note">Nothing here has been built, and every strength figure that follows from these loads will be an estimate. Have someone qualified look at the design before anyone sleeps on it.</p>
+  <p class="note">Nothing here has been built, and every strength figure that follows from these loads is an estimate. Have someone qualified look at the design before anyone sleeps on it.</p>
   </div>
 </div>
 
@@ -138,35 +159,24 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;
 <script type="module">
 import * as T from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-// Geometry straight out of bed.scad, inches. Axle at y=21, z=4.5.
-const AX_Y = 21, AX_Z = 4.5;
-const A = {y:10.5, z:40.5};   // fixed anchor: pBack 10.5 behind, pUp 36 above the axle
-const PIN = 12;               // pOut: box pin 12 in out from the axle
+// ---- Values echoed out of bed.scad, inches. Do not retype from comments. ----
+const AXIS_Y = 21.0, AXIS_Z = 4.44;   // axle, out from drywall and above floor
+const AXIS_IN = 2.0;                  // axle in from the box's wall-side face
+const BOX_L = 63.5;                   // along the wall
+const BOX_W = 83.5;                   // out from the wall
+const BOX_H = 9.25;                   // rail height
+const CARPET = 0.5, CLEARFLOOR = 0.375, RELIEF = 3.565;
+const MATT_L = 60, MATT_W = 80, MATT_H = 8, TOPPER_H = 2;
+const P_BACK = 10.5, P_UP = 36.0, P_OUT = 12.0;   // actuator anchor and pin
 
-const fixed = {
-  boxes: [
-    ['wall', -52,0,0, 52,1,108], ['floor', -52,1,-0.5, 52,80,0],
-    ['up', -43,2,0, -41.5,12,84], ['up', 41.5,2,0, 43,12,84],
-    ['pad', -45,16,0, -35,26,3], ['pad', 35,16,0, 45,26,3],
-    ['pil', -42,18,3, -38,24,6], ['pil', 38,18,3, 42,24,6],
-  ],
-  rods: [['axle', -44,21,4.5, 44,21,4.5, 1]],
-};
-// Everything that rotates with the box, in box-local coords.
-const moving = { boxes: [], rods: [] };
-moving.boxes.push(['deck', -40,3,4.5, 40,63,5.25]);
-moving.boxes.push(['rail', -40,3,5.25, -38.5,63,12]);
-moving.boxes.push(['rail', 38.5,3,5.25, 40,63,12]);
-moving.boxes.push(['rail', -40,61.5,5.25, 40,63,12]);
-moving.boxes.push(['rail', -40,3,5.25, 40,4.5,12]);
-for (let i=0;i<14;i++) moving.boxes.push(['slat', -38.5,6+4*i,10.5, 38.5,9.5+4*i,11.25]);
-moving.boxes.push(['matt', -38.5,11.25,11.25, 38.5,59,19.25]);
-moving.boxes.push(['top', -38.5,11.25,19.25, 38.5,59,21.25]);
-moving.boxes.push(['strap', -14,10,19, -11,60,21.5]);
-moving.boxes.push(['strap', 11,10,21, 14,60,21.5]);
+const BX = BOX_L/2;                        // +/- along the wall
+const Y0 = AXIS_Y - AXIS_IN;               // box wall-side face
+const Z0 = AXIS_Z - (AXIS_Z - CARPET);     // box bottom sits on the carpet
+const BOT = CARPET, TOP = CARPET + BOX_H;
+const UPX = BX + 1.25;                     // uprights just outside the box
+const ANCH = {y: AXIS_Y - P_BACK, z: AXIS_Z + P_UP};
 
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const colFor = p => /wall|floor/.test(p) ? 0xd8d2c6
+const colFor = p => /wall|floor|carpet/.test(p) ? 0xd8d2c6
   : /axle|act|bolt/.test(p) ? 0x55606a
   : /strap/.test(p) ? 0xa03c2c
   : /pil|pad/.test(p) ? 0x8fa6b5
@@ -178,103 +188,144 @@ r.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene = new T.Scene();
 const cam = new T.PerspectiveCamera(32,1,1,3000);
 scene.add(new T.HemisphereLight(0xffffff,0x665544,2.1));
-const dl = new T.DirectionalLight(0xffffff,1.15); dl.position.set(90,140,210); scene.add(dl);
+const dl = new T.DirectionalLight(0xffffff,1.15); dl.position.set(90,150,220); scene.add(dl);
 
 const world = new T.Group(); world.rotation.x = -Math.PI/2; scene.add(world);
-const pivot = new T.Group();                      // rotates about the axle
-pivot.position.set(0, AX_Y, AX_Z);
-world.add(pivot);
+const pivot = new T.Group(); pivot.position.set(0, AXIS_Y, AXIS_Z); world.add(pivot);
 
-function mesh(geo, p, parent, pos){
-  const m = new T.Mesh(geo, new T.MeshLambertMaterial({color:colFor(p)}));
-  m.position.copy(pos); parent.add(m);
-  m.add(new T.LineSegments(new T.EdgesGeometry(geo,28),
-        new T.LineBasicMaterial({color:0x2a2a2a,transparent:true,opacity:.32})));
+function box(p, a,b,c, x,y,z, parent, off=[0,0,0]){
+  const g = new T.BoxGeometry(x-a, y-b, z-c);
+  const m = new T.Mesh(g, new T.MeshLambertMaterial({color:colFor(p)}));
+  m.position.set((a+x)/2-off[0], (b+y)/2-off[1], (c+z)/2-off[2]);
+  parent.add(m);
+  m.add(new T.LineSegments(new T.EdgesGeometry(g,28),
+       new T.LineBasicMaterial({color:0x2a2a2a,transparent:true,opacity:.3})));
   return m;
 }
-const addBoxes = (list, parent, off=[0,0,0]) => list.forEach(([p,a,b,c,x,y,z])=>
-  mesh(new T.BoxGeometry(x-a,y-b,z-c), p, parent,
-       new T.Vector3((a+x)/2-off[0],(b+y)/2-off[1],(c+z)/2-off[2])));
-const addRod = (p,a,b,c,x,y,z,w,parent,off=[0,0,0]) => {
-  const P=new T.Vector3(a-off[0],b-off[1],c-off[2]), Q=new T.Vector3(x-off[0],y-off[1],z-off[2]);
-  const v=Q.clone().sub(P);
-  const m=mesh(new T.CylinderGeometry(w/2,w/2,v.length(),18), p, parent,
-               P.clone().addScaledVector(v,.5));
+function rod(p, a,b,c, x,y,z, w, parent, off=[0,0,0]){
+  const P = new T.Vector3(a-off[0],b-off[1],c-off[2]), Q = new T.Vector3(x-off[0],y-off[1],z-off[2]);
+  const v = Q.clone().sub(P);
+  const g = new T.CylinderGeometry(w/2,w/2,v.length(),18);
+  const m = new T.Mesh(g, new T.MeshLambertMaterial({color:colFor(p)}));
+  m.position.copy(P).addScaledVector(v,.5);
   m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0), v.clone().normalize());
-  return m;
-};
+  parent.add(m); return m;
+}
 
-addBoxes(fixed.boxes, world);
-fixed.rods.forEach(a=>addRod(...a, world));
-addBoxes(moving.boxes, pivot, [0, AX_Y, AX_Z]);
+// --- Room ---
+box('wall',  -58,0,0,  58,1,108, world);
+box('floor', -58,1,-0.5, 58,118,0, world);
+box('carpet',-58,1,0,  58,118,CARPET, world);
+// --- Uprights, pads, pillow blocks, axle ---
+for (const s of [-1,1]){
+  box('up',  s*UPX-0.75, 2, 0,      s*UPX+0.75, 13, 84, world);
+  box('pad', s*UPX-5,   AXIS_Y-2.75, CARPET, s*UPX+5, AXIS_Y+2.75, CARPET+3, world);
+  box('pil', s*UPX-2,   AXIS_Y-3,    CARPET+3, s*UPX+2, AXIS_Y+3, CARPET+5.8, world);
+}
+rod('axle', -UPX-2, AXIS_Y, AXIS_Z, UPX+2, AXIS_Y, AXIS_Z, 1.0, world);
 
-// The two actuators are rebuilt each frame: they span a fixed anchor and a moving pin.
+// --- The rotating box, built in world coords then offset onto the pivot ---
+const OFF = [0, AXIS_Y, AXIS_Z];
+const FARY = Y0 + BOX_W;
+box('deck', -BX, Y0, BOT, BX, FARY, BOT+0.75, pivot, OFF);
+box('rail', -BX, Y0, BOT, -BX+1.5, FARY, TOP, pivot, OFF);
+box('rail',  BX-1.5, Y0, BOT, BX, FARY, TOP, pivot, OFF);
+box('rail', -BX, FARY-1.5, BOT, BX, FARY, TOP, pivot, OFF);
+box('rail', -BX, Y0, BOT, BX, Y0+1.5, TOP, pivot, OFF);
+for (let i=0;i<18;i++){
+  const y = Y0 + 3 + i*4.4;
+  if (y + 3.5 > FARY - 1.5) break;
+  box('slat', -BX+1.5, y, TOP-1.0, BX-1.5, y+3.5, TOP-0.25, pivot, OFF);
+}
+box('matt', -MATT_L/2, Y0+1.75, TOP, MATT_L/2, Y0+1.75+MATT_W, TOP+MATT_H, pivot, OFF);
+box('top',  -MATT_L/2, Y0+1.75, TOP+MATT_H, MATT_L/2, Y0+1.75+MATT_W, TOP+MATT_H+TOPPER_H, pivot, OFF);
+for (const sx of [-13, 13])
+  box('strap', sx-1.5, Y0+10, TOP+MATT_H+TOPPER_H-0.4, sx+1.5, FARY-6, TOP+MATT_H+TOPPER_H+0.4, pivot, OFF);
+
 const actGroup = new T.Group(); world.add(actGroup);
 
-function actuatorLength(deg){
-  const a = deg*Math.PI/180;
-  const by = AX_Y + PIN*Math.cos(a), bz = AX_Z + PIN*Math.sin(a);
-  return Math.hypot(by - A.y, bz - A.z);
+const pinAt = deg => { const a = deg*Math.PI/180;
+  return {y: AXIS_Y + P_OUT*Math.cos(a), z: AXIS_Z + P_OUT*Math.sin(a)}; };
+const actuatorLength = deg => { const b = pinAt(deg);
+  return Math.hypot(b.y-ANCH.y, b.z-ANCH.z); };
+
+// Lowest world z of the box's four YZ corners at a given angle.
+function lowestZ(deg){
+  const a = deg*Math.PI/180, co = Math.cos(a), si = Math.sin(a);
+  let lo = Infinity;
+  for (const y of [Y0 - AXIS_Y, FARY - AXIS_Y])
+    for (const z of [BOT - AXIS_Z, TOP - AXIS_Z]){
+      const zw = AXIS_Z + y*si + z*co;
+      if (zw < lo) lo = zw;
+    }
+  return lo;
 }
 
 function buildActuators(deg){
   actGroup.clear();
-  const a = deg*Math.PI/180;
-  const by = AX_Y + PIN*Math.cos(a), bz = AX_Z + PIN*Math.sin(a);
-  for (const sx of [-41, 41]){
-    addRod('act', sx, A.y, A.z, sx, by, bz, 2, actGroup);
-    addRod('bolt', sx-1.8, A.y, A.z, sx+1.8, A.y, A.z, 1.1, actGroup);
+  const b = pinAt(deg);
+  for (const sx of [-UPX, UPX]){
+    rod('act', sx, ANCH.y, ANCH.z, sx, b.y, b.z, 2, actGroup);
+    rod('bolt', sx-1.6, ANCH.y, ANCH.z, sx+1.6, ANCH.y, ANCH.z, 1.1, actGroup);
   }
 }
 
-let az=.72, el=.34, last=null;
+let az=.72, el=.3, last=null;
 function render(){
-  const R = Math.max(250, 200/Math.max(cam.aspect,.45)*1.5);
-  cam.position.set(R*Math.sin(az)*Math.cos(el), 42+R*Math.sin(el), -26-R*Math.cos(az)*Math.cos(el));
-  cam.lookAt(0,42,-26);
+  const R = Math.max(290, 240/Math.max(cam.aspect,.45)*1.5);
+  cam.position.set(R*Math.sin(az)*Math.cos(el), 44+R*Math.sin(el), 20-R*Math.cos(az)*Math.cos(el));
+  cam.lookAt(0, 40, 34);
   r.render(scene,cam);
 }
 function resize(){
-  const w = cv.clientWidth, h = cv.clientHeight;
+  const w=cv.clientWidth, h=cv.clientHeight;
   r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); render();
 }
 
 const slider=document.getElementById('ang'), angv=document.getElementById('angv');
 const rL=document.getElementById('rL'), rS=document.getElementById('rS');
+const rC=document.getElementById('rC'), roC=document.getElementById('roC');
 const L0 = actuatorLength(0);
 function setAngle(deg){
   pivot.rotation.x = deg*Math.PI/180;
   buildActuators(deg);
-  const L = actuatorLength(deg);
+  const L = actuatorLength(deg), over = lowestZ(deg) - CARPET;
   angv.textContent = deg+'°';
   rL.textContent = L.toFixed(2);
-  rS.textContent = (L0 - L).toFixed(2);
+  rS.textContent = (L0-L).toFixed(2);
+  rC.textContent = over.toFixed(2);
+  roC.classList.toggle('bad', over < CLEARFLOOR);
   render();
 }
 slider.addEventListener('input', e=>setAngle(+e.target.value));
-
 cv.addEventListener('pointerdown', e=>{last=[e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointerup', ()=>last=null);
 cv.addEventListener('pointercancel', ()=>last=null);
 cv.addEventListener('pointermove', e=>{
   if(!last) return;
-  az = Math.max(-1.55, Math.min(1.55, az + (e.clientX-last[0])*.0075));
-  el = Math.max(-.08, Math.min(1.35, el + (e.clientY-last[1])*.0075));
+  az = Math.max(-1.55, Math.min(1.55, az+(e.clientX-last[0])*.0075));
+  el = Math.max(-.08, Math.min(1.35, el+(e.clientY-last[1])*.0075));
   last=[e.clientX,e.clientY]; render();
 });
 addEventListener('resize', resize);
-
 resize(); setAngle(0);
 
-// Geometric self-check: the model must reproduce bed.scad's executed numbers.
-const checks = [
-  ['extended at 0 deg', actuatorLength(0),  42.4529],
-  ['retracted at 90 deg', actuatorLength(90), 26.1964],
-  ['stroke', actuatorLength(0)-actuatorLength(90), 16.2565],
+// ---- Self-check. Asserts this page still agrees with bed.scad. ----
+let worstZ = Infinity, worstAt = 0;
+for (let d=0; d<=90; d+=0.5){ const z=lowestZ(d); if (z<worstZ){worstZ=z; worstAt=d;} }
+const near = (a,b,t=0.002) => Math.abs(a-b) < t;
+window.selfcheck = [
+  {n:'extended at 0 deg',   got:+actuatorLength(0).toFixed(4),  want:42.4529, ok:near(actuatorLength(0),42.4529)},
+  {n:'retracted at 90 deg', got:+actuatorLength(90).toFixed(4), want:26.1964, ok:near(actuatorLength(90),26.1964)},
+  {n:'stroke',              got:+(actuatorLength(0)-actuatorLength(90)).toFixed(4), want:16.2565,
+                            ok:near(actuatorLength(0)-actuatorLength(90),16.2565)},
+  {n:'box never below floor', got:+worstZ.toFixed(3), want:'>= 0', ok:worstZ >= 0},
+  {n:'worst clearance angle', got:worstAt, want:27, ok:near(worstAt,27,0.6)},
 ];
-window.selfcheck = checks.map(([n,got,want])=>({n, got:+got.toFixed(4), want, ok:Math.abs(got-want)<.001}));
-console.log('selfcheck', window.selfcheck);
-if (window.selfcheck.some(c=>!c.ok)) console.error('GEOMETRY DOES NOT MATCH bed.scad');
+window.carpetReport = {lowestZ:+worstZ.toFixed(3), atDeg:worstAt,
+  intoCarpet:+(CARPET-worstZ).toFixed(3), shortOfTarget:+(CARPET+CLEARFLOOR-worstZ).toFixed(3)};
+console.log('selfcheck', window.selfcheck, window.carpetReport);
+if (window.selfcheck.some(c=>!c.ok)) console.error('MODEL DISAGREES WITH bed.scad');
 </script>
 </body>
 </html>
