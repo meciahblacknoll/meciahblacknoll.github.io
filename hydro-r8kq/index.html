@@ -226,7 +226,11 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 
 /* ---------------- component data ---------------- */
 const C={
- barrel:{n:'Grow barrel',e:'plant',cat:'Vessel',spec:'30 L opaque dark barrel, lid with one large net cup of LECA clay pebbles. Water held at a fixed line partway up.',role:'The whole root zone. Opaque so no light reaches the water, which keeps algae out. Roots fill the volume and hang into the water; the gap between lid and water is the oxygen-rich zone where the thickest roots sit.',t:[['Volume','30 L'],['Water line','~78 % full'],['Media','LECA, rinsed'],['Refill policy','Top up only']],note:'<b>Never dump and refill.</b> Once established the roots are never lifted.'},
+ collar:{n:'Net pot collar',e:'print',cat:'Printed part',spec:'PETG ring, 350 mm across and 10 mm thick, with a 264 mm bore and a 25 mm skirt that locates in the lid cut. Two finger slots for lifting.',role:'Seats the net pot in the lid and carries the whole wet root mass. It is also the light seal: any gap here grows algae in the solution.',t:[['Mass','1120 g'],['Min wall','3.50 mm'],['Lid cut','Ø292 mm'],['Carries','~9 kg, continuously']],note:'<b>PETG, not PLA.</b> Nine kilos of wet LECA stands on this for years in damp air at 70 °F. PLA creeps under exactly that, and hydrolyses at pH 5.'},
+ gland:{n:'Probe gland',e:'print',cat:'Printed part',spec:'PETG plug for a 55 mm lid cut, carrying the pH (12 mm), EC (16 mm) and temperature (6 mm) probes on a 0.4 mm sliding fit. Three 4 mm chimneys and a cable-tie anchor.',role:'Gets three probes through one hole, keeps light out, and lets a yanked cable slide the probe instead of levering the glass.',t:[['Mass','146 g'],['Min wall','2.50 mm'],['Lid cut','Ø55 mm'],['Fit','sliding, 0.4 mm']],note:'<b>The hole is 55 mm, not 40.</b> At 40 mm the wall between the probes measured 0.8 mm. You cut this hole once, so check it before the hole saw comes out. The chimneys stop solution wicking down a cable to the controller.'},
+ bracket:{n:'Float switch bracket',e:'print',cat:'Printed part',spec:'PETG T-section, a 30 × 5 mm blade with a 10 × 9 mm spine, hooking the rim through a 34 mm notch and running 160 mm down the inside wall. M6 boss for a nylon thumb screw.',role:'Holds the mechanical float switch at the cutoff height. This is the only protection against a stuck valve that has no software in it.',t:[['Mass','55 g'],['Min wall','3.50 mm'],['Drop','160 mm'],['Retention','M6 thumb screw']],note:'<b>It used to just hang there.</b> Friction alone held it with about 0.27 N, against the 5–15 N of an ordinary cable snag — twenty to fifty times under. If it lifts, the cutoff height moves and nothing tells you. The thumb screw is why it stays.'},
+ foot:{n:'Air stone foot',e:'print',cat:'Printed part',spec:'PETG ring 180 mm across and 26 mm tall, with a crossbar and two open cradles holding the air stones 120 mm apart.',role:'Keeps the two stones apart and off the floor, so the bubble curtain rises under the whole root mass instead of in one column.',t:[['Mass','133 g'],['Min wall','2.70 mm'],['Stone spacing','120 mm'],['Clears net pot','555 mm']],note:'Wide and low so 150 kg of sloshing water cannot tip it when the barrel is moved.'},
+ barrel:{n:'Grow barrel',e:'plant',cat:'Vessel',spec:'200 L (55 gal) opaque dark barrel, 600 mm across and 720 mm tall, lid with one large net cup of LECA clay pebbles. Water held at a fixed line partway up.',role:'The whole root zone. Opaque so no light reaches the water, which keeps algae out. Roots fill the volume and hang into the water; the gap between lid and water is the oxygen-rich zone where the thickest roots sit.',t:[['Usable volume','196 L'],['Water line','153 L, 78 %'],['Media','LECA, rinsed'],['Refill policy','Top up only']],note:'<b>Never dump and refill.</b> Once established the roots are never lifted.<br><b>Corrected 28 Dec:</b> this card said 30 L. The barrel as drawn is 600 × 720 mm, which measures <b>196 L</b>. Mixing nutrient for 30 L would have made it about six times too strong.'},
  tree:{n:'Miracle berry tree',e:'plant',cat:'Plant',spec:'Synsepalum dulcificum. Slow woody shrub to small tree; glossy dark elliptical leaves; small red berries after flowering.',role:'The reason for everything else. An acid-loving, light-feeding tropical understory plant that fruits after a dry-then-wet swing.',t:[['Leaf target','glossy, dark green'],['Air','60–80 % RH, 72–85 °F'],['Light','~150 W LED, 12 h'],['Fruit trigger','14-day drought → refill']],note:'<b>Pruning:</b> chop the leader in half for two-branch regrowth. The split trunk here is that cut.'},
  reservoir:{n:'Reservoir',e:'water',cat:'Supply',spec:'60 L tank beside the barrel holding RO water plus the nutrient mix. Submersible pump sits on its floor.',role:'Two barrel-fulls of pre-mixed, pH-adjusted top-up water. The pump only runs when the controller opens the valve.',t:[['Volume','60 L'],['Water','RO / distilled, ~0 ppm start'],['Mix','Fe-EDDHA iron, NH4-leaning N'],['Pump','submersible, controller-switched']],note:'Tap water would drift pH up and lock out iron. <b>RO only.</b>'},
  feed:{n:'Feed line and solenoid',e:'water',cat:'Water path',spec:'Tube from reservoir pump through a normally-closed 12 V solenoid valve into the top of the grow barrel.',role:'The refill path. Valve and pump both have to be on for water to move; the float switch can cut the pump regardless of what the code says.',t:[['Valve','N.C. solenoid, 12 V'],['Opens when','level < threshold'],['Closes when','level at line, or timeout'],['Flow','gentle, onto LECA not roots']],note:'<b>Stuck open = flooded bedroom.</b> Hence normally-closed, a software timeout, and the float switch.'},
@@ -242,9 +246,9 @@ const C={
  ec:{n:'EC / TDS probe',e:'sensor',cat:'Sensor',spec:'Conductivity probe with isolated board. Reads nutrient strength as ppm.',role:'Keeps the feed light. The tree burns easily; low and steady beats strong and corrected.',t:[['Target','400–800 ppm'],['Trend','rises as water evaporates'],['Action','top up with plain RO when high']],note:'Light feeder. When in doubt, dilute.'},
  sht:{n:'Air temp / humidity',e:'sensor',cat:'Sensor',spec:'SHT31 digital sensor at canopy height.',role:'Switches the humidifier and warns when the room runs hot or dry.',t:[['Model','SHT31'],['RH target','60–80 %'],['Air temp','72–85 °F']],note:'Mounted at leaf height, not at the floor.'},
  leak:{n:'Leak-detection pad',e:'sensor',cat:'Safety',spec:'Conductive pad on the floor under the reservoir and barrel.',role:'Any water on the floor closes the pump, closes the valve and raises an alert.',t:[['Covers','barrel + reservoir footprint'],['Action','pump off, valve shut, alert']],note:'Second layer behind the float switch, for hoses and seams rather than overfill.'},
- dosing:{n:'Dosing pumps',e:'phase2',cat:'Optional · Phase 2',spec:'Three peristaltic pumps: pH down, nutrient A, nutrient B. Not installed in phase 1.',role:'Automates the weekly hand adjustment. Worth adding once the sensors have been trusted for a season.',t:[['Count','3 × peristaltic'],['Channels','pH down · Nute A · Nute B'],['Status','optional, phase 2']],note:'Shown faded. Hand-dosing a 30 L barrel is a two-minute weekly job.'}
+ dosing:{n:'Dosing pumps',e:'phase2',cat:'Optional · Phase 2',spec:'Three peristaltic pumps: pH down, nutrient A, nutrient B. Not installed in phase 1.',role:'Automates the weekly hand adjustment. Worth adding once the sensors have been trusted for a season.',t:[['Count','3 × peristaltic'],['Channels','pH down · Nute A · Nute B'],['Status','optional, phase 2']],note:'Shown faded. Hand-dosing a 196 L barrel is a two-minute weekly job — but mix for 196 L, not 30.'}
 };
-const ORDER=['barrel','tree','reservoir','feed','airpump','stones','controller','light','humid','level','float','temp','ph','ec','sht','leak','dosing'];
+const ORDER=['barrel','collar','gland','bracket','foot','tree','reservoir','feed','airpump','stones','controller','light','humid','level','float','temp','ph','ec','sht','leak','dosing'];
 const SENSORS=new Set(['level','float','temp','ph','ec','sht','leak','dosing']);
 
 /* ---------------- three setup ---------------- */
@@ -336,6 +340,52 @@ const leca=new THREE.InstancedMesh(lecaGeo,M.leca,170);
 {const d=new THREE.Object3D();for(let i=0;i<170;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(NR-0.016);d.position.set(Math.cos(a)*r,BH+0.028+Math.random()*0.012-(r>0.06?Math.random()*0.01:0),Math.sin(a)*r);d.rotation.set(Math.random()*3,Math.random()*3,0);const s=0.8+Math.random()*0.5;d.scale.set(s,s*0.85,s);d.updateMatrix();leca.setMatrixAt(i,d.matrix);}}
 leca.castShadow=true;barrel.add(leca);
 // water
+/* ---------------- printed parts (verified against the CAD model) ---------------- */
+M.petgA=new THREE.MeshStandardMaterial({color:0x2f6d5e,roughness:0.65,metalness:0.02});
+M.petgB=new THREE.MeshStandardMaterial({color:0x8a5a2b,roughness:0.65,metalness:0.02});
+const LIDTOP=BH+0.03;
+
+// collar: flange on the lid, skirt down through the cut
+const collarG=new THREE.Group();
+{const fl=new THREE.Mesh(new THREE.CylinderGeometry(0.175,0.175,0.010,56,1,false),M.petgA);fl.position.y=LIDTOP+0.005;fl.castShadow=true;
+ const bore=new THREE.Mesh(new THREE.CylinderGeometry(0.132,0.132,0.013,48,1,true),M.petgA);bore.position.y=LIDTOP+0.005;
+ const sk=new THREE.Mesh(new THREE.CylinderGeometry(0.145,0.145,0.025,48,1,true),M.petgA);sk.position.y=LIDTOP-0.0125;
+ collarG.add(fl,bore,sk);
+ for(const s of[-1,1]){const g=new THREE.Mesh(new THREE.BoxGeometry(0.014,0.004,0.013),M.slateDark);g.position.set(s*0.158,LIDTOP+0.0095,0);collarG.add(g);}
+}
+scene.add(collarG);reg('collar',collarG,new THREE.Vector3(0.168,LIDTOP+0.03,0.05));
+
+// gland: flange, spigot, three chimneys, tie anchor
+const glandG=new THREE.Group();const GX=0.230;
+{const fl=new THREE.Mesh(new THREE.CylinderGeometry(0.039,0.039,0.006,32),M.petgA);fl.position.set(GX,LIDTOP+0.003,0);fl.castShadow=true;
+ const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.0265,0.0265,0.022,28),M.petgA);sp.position.set(GX,LIDTOP-0.011,0);
+ glandG.add(fl,sp);
+ const ch=[[-0.013,0,0.0097],[0.009,0.010,0.0117],[0.010,-0.012,0.0067]];
+ for(const[dx,dz,r]of ch){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.004,20,1,true),M.petgA);c.position.set(GX+dx,LIDTOP+0.008,dz);glandG.add(c);}
+ const an=new THREE.Mesh(new THREE.BoxGeometry(0.013,0.008,0.009),M.petgA);an.position.set(GX-0.030,LIDTOP+0.010,0);glandG.add(an);
+}
+scene.add(glandG);reg('gland',glandG,new THREE.Vector3(GX+0.03,LIDTOP+0.05,0.02));
+
+// float bracket: hook over the rim, blade down the wall, thumb screw boss
+const brkG=new THREE.Group();const BX=-(BR+0.005);
+{const blade=new THREE.Mesh(new THREE.BoxGeometry(0.005,0.160,0.030),M.petgB);blade.position.set(BX+0.005,BH-0.080,0);
+ const spine=new THREE.Mesh(new THREE.BoxGeometry(0.009,0.146,0.010),M.petgB);spine.position.set(BX+0.0125,BH-0.087,0);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(0.030,0.005,0.030),M.petgB);top.position.set(BX-0.006,BH+0.042,0);
+ const outer=new THREE.Mesh(new THREE.BoxGeometry(0.005,0.045,0.030),M.petgB);outer.position.set(BX-0.019,BH+0.018,0);
+ const boss=new THREE.Mesh(new THREE.CylinderGeometry(0.010,0.010,0.006,20),M.petgB);boss.rotation.z=Math.PI/2;boss.position.set(BX-0.024,BH+0.024,0);
+ brkG.add(blade,spine,top,outer,boss);brkG.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+}
+scene.add(brkG);reg('bracket',brkG,new THREE.Vector3(BX-0.05,BH+0.07,0.02));
+
+// air stone foot on the barrel floor
+const footG=new THREE.Group();
+{const ring=new THREE.Mesh(new THREE.TorusGeometry(0.083,0.007,8,40),M.petgB);ring.rotation.x=Math.PI/2;ring.position.y=0.012;
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(0.180,0.006,0.022),M.petgB);bar.position.y=0.009;
+ footG.add(ring,bar);
+ for(const s of[-1,1]){const cr=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.026,20,1,true),M.petgB);cr.position.set(s*0.060,0.019,0);footG.add(cr);}
+}
+barrel.add(footG);reg('foot',footG,new THREE.Vector3(0.09,0.05,0.07));
+
 const WATER_R=BR*0.94;
 const water=new THREE.Mesh(new THREE.CylinderGeometry(WATER_R,WATER_R,1,48),M.water);barrel.add(water);
 // water line mark
