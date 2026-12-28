@@ -124,11 +124,20 @@ function parseSTL(buf){
   g.setAttribute('normal',new T.BufferAttribute(nor,3));
   g.computeBoundingBox();g.computeBoundingSphere();return {geo:g,tris:n};
 }
+// Pull back far enough that the bounding sphere clears BOTH fields of view.
+// A long diagonal part needs about 3.6x its radius, not 2.7x.
+function fitDistance(R){
+  const vHalf = cam.fov * Math.PI / 360;
+  const hHalf = Math.atan(cam.aspect * Math.tan(vHalf));
+  return 1.12 * R / Math.sin(Math.min(vHalf, hHalf));
+}
 function render(){
   cam.position.set(radius*Math.sin(az)*Math.cos(el),radius*Math.sin(el),radius*Math.cos(az)*Math.cos(el));
   cam.lookAt(0,0,0);r.render(scene,cam);
 }
-function resize(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();render();}
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const m=holder.children[0]; if(m) radius=fitDistance(m.geometry.boundingSphere.radius);
+  render();}
 async function show(name){
   cur=name;
   const i=INFO[name];
@@ -143,7 +152,7 @@ async function show(name){
   const {geo,tris}=parseSTL(buf); geo.center();
   holder.clear();
   holder.add(new T.Mesh(geo,new T.MeshLambertMaterial({color:parseInt(i.color.slice(1),16),flatShading:true})));
-  radius=geo.boundingSphere.radius*2.6/Math.min(1,cam.aspect);
+  radius=fitDistance(geo.boundingSphere.radius);
   document.getElementById('mTri').textContent=tris;
   render();
 }
@@ -158,5 +167,5 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
   show(b.dataset.p);}));
 addEventListener('resize',resize);
 resize(); show('collar');
-window.selfcheck={parts:Object.keys(INFO).length,shown:()=>cur};
+window.selfcheck={parts:Object.keys(INFO).length,shown:()=>cur,radius:()=>radius,fits:()=>{const m=holder.children[0];return m?+(radius/m.geometry.boundingSphere.radius).toFixed(2):null;}};
 </script></body></html>
