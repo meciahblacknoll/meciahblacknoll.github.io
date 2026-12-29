@@ -162,10 +162,13 @@ function hud(){
   setSol(S.sol); setRo(S.res);
 }
 
-let az=0.62, el=0.26, dist=2600, last=null, playing=true;
+let az=0.62, el=0.20, dist=4200, last=null, playing=true;
+// the whole rig spans ~1.7 m across and ~1.9 m tall; aim at its middle,
+// not the barrel, or the camera ends up underneath the grow light.
+const AIM=new T.Vector3(-157,235,-193);
 function render(){
-  cam.position.set(dist*Math.sin(az)*Math.cos(el), 300+dist*Math.sin(el), dist*Math.cos(az)*Math.cos(el));
-  cam.lookAt(0,120,0); r.render(scene,cam);
+  cam.position.set(AIM.x+dist*Math.sin(az)*Math.cos(el), AIM.y+dist*Math.sin(el), AIM.z+dist*Math.cos(az)*Math.cos(el));
+  cam.lookAt(AIM); r.render(scene,cam);
 }
 function resize(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);
   cam.aspect=w/h;cam.updateProjectionMatrix();render();}
@@ -185,7 +188,20 @@ fetch('built.json').then(x=>x.json()).then(d=>{
     const op=CLEAR[name];
     const mat=new T.MeshStandardMaterial({color:new T.Color(b.color),roughness:0.62,metalness:0.06,
       transparent:op!==undefined,opacity:op??1,side:op!==undefined?T.DoubleSide:T.FrontSide,depthWrite:op===undefined});
-    const m=new T.Mesh(shapes[b.shape],mat);
+    let geo=shapes[b.shape];
+    if(name==='tree'){
+      geo=geo.clone();
+      const pos=geo.attributes.position, col=new Float32Array(pos.count*3);
+      const wood=new T.Color(0x8a6b47), leaf=new T.Color(0x2f5d36), root=new T.Color(0xcbbfa6);
+      for(let i=0;i<pos.count;i++){
+        const z=pos.getZ(i);
+        const c = z>520 ? leaf : (z<-10 ? root : wood);
+        col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+      }
+      geo.setAttribute('color',new T.BufferAttribute(col,3));
+      mat.vertexColors=true;
+    }
+    const m=new T.Mesh(geo,mat);
     m.applyMatrix4(new T.Matrix4().fromArray(b.matrix));
     m.renderOrder = op!==undefined ? 2 : 1;
     world.add(m); (byName[name] ||= []).push(m);
@@ -215,7 +231,7 @@ cv.addEventListener('pointerup',()=>last=null); cv.addEventListener('pointercanc
 cv.addEventListener('pointermove',e=>{if(!last)return;
   az-=(e.clientX-last[0])*0.006; el=Math.max(-0.15,Math.min(1.25,el+(e.clientY-last[1])*0.006));
   last=[e.clientX,e.clientY];render();});
-cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(900,Math.min(6000,dist*(1+Math.sign(e.deltaY)*0.1)));render();},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(1200,Math.min(9000,dist*(1+Math.sign(e.deltaY)*0.1)));render();},{passive:false});
 addEventListener('resize',resize);
 
 // ---- the 30-day chart ----
