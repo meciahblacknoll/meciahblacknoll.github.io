@@ -128,7 +128,7 @@ const roMat =new T.MeshPhysicalMaterial({color:0x7fb0c9,transparent:true,opacity
 const sol=new T.Mesh(new T.CylinderGeometry(R_IN,R_IN,1,48),solMat);
 sol.rotation.x=Math.PI/2; world.add(sol);
 const ro=new T.Mesh(new T.BoxGeometry(RES_W,RES_D,1),roMat); world.add(ro);
-function setSol(L){const h=Math.max(L/L_PER_MM_BARREL,1);sol.scale.set(1,1,h);
+function setSol(L){const h=Math.max(L/L_PER_MM_BARREL,1);sol.scale.set(1,h,1);
   sol.position.set(0,0,FLOOR+h/2);}
 function setRo(L){const h=Math.max(L/L_PER_MM_RES,1);ro.scale.set(1,1,h);
   ro.position.set(-760,260,RES_FLOOR+h/2);}
