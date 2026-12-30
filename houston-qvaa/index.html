@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houston New Year</title>
+<style>
+:root{
+  --bg:#faf8f5; --card:#ffffff; --ink:#1c1a17; --muted:#6b6560;
+  --line:#e6e0d8; --accent:#9a5b2d; --accent-soft:#f3e7db;
+  --go:#2f6b4f; --go-soft:#e4f0e9; --warn:#a33a28; --warn-soft:#fae9e5;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161513; --card:#201e1b; --ink:#f0ece6; --muted:#a09a92;
+    --line:#332f2a; --accent:#d99558; --accent-soft:#2e2318;
+    --go:#7cc3a0; --go-soft:#1b2a22; --warn:#e8846d; --warn-soft:#2e1d18;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161513; --card:#201e1b; --ink:#f0ece6; --muted:#a09a92;
+  --line:#332f2a; --accent:#d99558; --accent-soft:#2e2318;
+  --go:#7cc3a0; --go-soft:#1b2a22; --warn:#e8846d; --warn-soft:#2e1d18;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 72px}
+header{margin-bottom:26px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:650}
+h1{font-size:30px;line-height:1.12;margin:.3em 0 .15em;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:15px}
+section{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:18px 16px;margin:14px 0;box-shadow:var(--shadow);
+}
+h2{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+   margin:0 0 14px;font-weight:700}
+h3{font-size:16px;margin:18px 0 7px}
+h3:first-of-type{margin-top:0}
+p{margin:.55em 0}
+.big{font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1}
+.big span{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:12px}
+tr.total td{font-weight:700;border-top:2px solid var(--line);border-bottom:none;padding-top:12px}
+.free{color:var(--go);font-weight:600}
+ol{margin:0;padding-left:0;list-style:none;counter-reset:s}
+ol li{
+  counter-increment:s;position:relative;padding:12px 0 12px 42px;
+  border-bottom:1px solid var(--line);
+}
+ol li:last-child{border-bottom:none;padding-bottom:0}
+ol li::before{
+  content:counter(s);position:absolute;left:0;top:11px;
+  width:27px;height:27px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);
+  font-size:13px;font-weight:700;display:grid;place-items:center;
+}
+ul{margin:.5em 0;padding-left:20px}
+li{margin:.35em 0}
+.tag{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-left:7px;
+  vertical-align:1px;
+}
+.tag.now{background:var(--warn-soft);color:var(--warn)}
+.tag.ok{background:var(--go-soft);color:var(--go)}
+.note{
+  background:var(--warn-soft);border-left:3px solid var(--warn);
+  padding:11px 13px;border-radius:0 8px 8px 0;margin:13px 0;font-size:14.5px;
+}
+.note strong{color:var(--warn)}
+.good{
+  background:var(--go-soft);border-left:3px solid var(--go);
+  padding:11px 13px;border-radius:0 8px 8px 0;margin:13px 0;font-size:14.5px;
+}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+.call{
+  display:inline-block;background:var(--accent);color:#fff;text-decoration:none;
+  padding:11px 18px;border-radius:9px;font-weight:650;font-size:15px;margin:4px 6px 4px 0;
+}
+.addr{font-size:14px;color:var(--muted);line-height:1.5}
+.say{
+  font-style:italic;background:var(--accent-soft);padding:10px 13px;
+  border-radius:8px;margin:9px 0;font-size:14.5px;
+}
+footer{margin-top:30px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Dec 30 → Jan 2 · 3 nights · 3 adults</div>
+  <h1>Houston New Year</h1>
+  <div class="sub">Meciah, Dirk &amp; Griffin · Cypress, TX</div>
+</header>
+
+<section>
+  <h2>What it costs</h2>
+  <div class="big">~$115<span> / person</span></div>
+  <table>
+    <tr><td>Hotel — 3 nights, booked direct<br><span class="addr">Kompose Key 10% off, less ~$30 welcome voucher</span></td><td>~$240</td></tr>
+    <tr><td>Breakfast — 3 people × 3 mornings</td><td class="free">$0</td></tr>
+    <tr><td>Parking</td><td class="free">$0</td></tr>
+    <tr><td>Groceries — H-E-B</td><td>$45–60</td></tr>
+    <tr><td>Two dinners out — after inKind</td><td>~$60</td></tr>
+    <tr><td>Fuel — Dirk's dad</td><td class="free">$0</td></tr>
+    <tr class="total"><td>Group total</td><td>~$345–360</td></tr>
+  </table>
+  <div class="good">
+    You also bank <strong>$100 inKind Cash Back</strong> within 24 hours of the first dinner. Spendable on this trip or back in OKC — but it expires around <strong>end of February</strong>.
+  </div>
+  <div class="note">
+    <strong>$200 deposit</strong> held on a credit card at check-in, refunded within 7 days. Not a cost — but make sure the card has headroom or it declines at the desk.
+  </div>
+</section>
+
+<section>
+  <h2>Tonight <span class="tag now">before bed</span></h2>
+  <ol>
+    <li><strong>Send Dirk &amp; Griffin your inKind referral links.</strong><br>
+      <span class="addr">They must click your link <em>before</em> creating an account. If either signs up on their own first, that $50 is gone permanently. This is the only step you can't undo.</span></li>
+    <li><strong>Open inKind and check three things.</strong><br>
+      <span class="addr">Does it say $50 or $25 per referral? What restaurants are near 77065? What's your current balance?</span></li>
+    <li><strong>Join Kompose Key</strong> — free, 21+, ~60 seconds.<br>
+      <span class="addr">Must be done before booking or the 10% and the welcome voucher don't apply.</span></li>
+    <li><strong>Call the hotel.</strong> Front desk is 24h.<br>
+      <a class="call" href="tel:+12816714155">(281) 671-4155</a></li>
+    <li><strong>Book direct</strong> at komposehotels.com — not Expedia.</li>
+    <li><strong>Screenshot the Expedia price the same day you book.</strong><br>
+      <span class="addr">Their price guarantee only counts a cheaper price found on the day of booking.</span></li>
+    <li><strong>Pack the pantry:</strong> rice, oats, lentils, dried beans, pasta, oil, peanut butter, coffee — <strong>and your spices.</strong><br>
+      <span class="addr">No cooler. No dry ice. The room has a full fridge and freezer.</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2>What to ask on the call</h2>
+  <div class="say">"I'm a Kompose Key member — what's your rate for December 30th to January 2nd, three adults?"</div>
+  <div class="say">"Is breakfast included on a direct booking?"</div>
+  <div class="say">"Can the 1,000 welcome points apply to the first night?"</div>
+  <div class="say">"Does the kitchen have a baking sheet, a sharp knife and a colander?"</div>
+  <div class="say">"How much is the deposit at check-in?"</div>
+</section>
+
+<section>
+  <h2>The hotel</h2>
+  <h3>Kompose Hotel Houston Cy-Fair</h3>
+  <p class="addr">13110 Wortham Center Drive, Houston, TX 77065<br>
+  9.2/10 on Expedia (1,129 reviews) · 8.8/10 on Booking (852)<br>
+  Formerly a Homewood Suites, fully renovated late 2025</p>
+  <a class="call" href="tel:+12816714155">Call (281) 671-4155</a>
+
+  <h3>In the room</h3>
+  <p>Full-size <strong>refrigerator and freezer · oven · stovetop · microwave · dishwasher</strong> · cookware · coffee machine. An oven and a dishwasher is unusual for a hotel — this is a real kitchen, so batch-cook.</p>
+  <p class="addr">Not itemized anywhere: sharp knife, baking sheet, colander. Assume they're missing until the front desk says otherwise.</p>
+
+  <div class="note">
+    <strong>Inspect the room before you unpack.</strong> Several dated guest reviews from Sept–Oct 2026 report mold in the bathroom, ants, and hair left in the shower and bed. The hotel scores well overall, but housekeeping is inconsistent. Photograph anything wrong and ask to move rooms immediately — not on day two.
+  </div>
+  <div class="note">
+    Keep your <strong>deposit receipt</strong>. One guest reported being asked to pay a second $150 mid-stay.
+  </div>
+</section>
+
+<section>
+  <h2>Food</h2>
+  <table>
+    <tr><td>3 × hotel breakfast buffet</td><td class="free">$0</td></tr>
+    <tr><td>2 × dinner out, via inKind</td><td>~$60 group</td></tr>
+    <tr><td>3 × cooked in the room</td><td>$45–60</td></tr>
+    <tr class="total"><td>Per person, per cooked meal</td><td>~$5</td></tr>
+  </table>
+  <p class="addr">A restaurant meal is $35–40 a head. The free breakfast buffet is three unlimited-calorie meals at zero cost — for a bulk, eat hard at it.</p>
+
+  <h3>H-E-B — your store <span class="tag ok">open Jan 1</span></h3>
+  <p class="addr">9503 Jones Road · 2.8 mi, 10 min from the hotel<br>
+  Open 6 AM – 11 PM daily, <strong>including New Year's Day</strong><br>
+  (281) 894-5361</p>
+  <p class="addr">Also nearby: Aldi (9251 Jones Rd, 3.0 mi) · Sam's Club (0.9 mi) · Walmart Supercenter (1.3 mi)</p>
+  <div class="good">
+    Texas charges <strong>no sales tax on groceries</strong>. Oklahoma City still charges 4.125%. Buy everything perishable here, not at home.
+  </div>
+</section>
+
+<section>
+  <h2>inKind — getting it right</h2>
+  <div class="note">
+    <strong>Split the bill in two, not three.</strong> Each half must clear <strong>$50 pre-tax</strong>. A three-way split puts everyone near $37, under the threshold — and then nothing triggers at all.
+  </div>
+  <ul>
+    <li><strong>Dirk and Griffin each pay one half, inside the app.</strong> Handing a card to the server kills both the discount and your referral.</li>
+    <li>Each of them uses their <strong>$25 off $50+</strong>. Your food rides along in their halves — settle up separately.</li>
+    <li>Your <strong>$100 posts within 24 hours</strong>, so the first dinner can fund the second one.</li>
+    <li><strong>Credit can't cover tip.</strong> Bring cash or a separate card both nights.</li>
+    <li>Pick a restaurant where $100+ pre-tax is natural. Don't pad the order to reach $50 — that spends a dollar to save fifty cents.</li>
+  </ul>
+  <p class="addr">OKC has inKind restaurants (Hacienda Tacos, Nashbird), so leftover credit isn't wasted when you get home.</p>
+</section>
+
+<section>
+  <h2>On the road</h2>
+  <p><strong>Fill up in Oklahoma.</strong> AAA today: Oklahoma $2.833/gal, Texas $2.934. About 10¢ cheaper — worth doing on the way out, not worth a detour.</p>
+  <p class="addr">450 miles / 7 hours from OKC. Closer to 250 miles if you're leaving from Frisco.</p>
+</section>
+
+<section>
+  <h2>If something goes wrong</h2>
+  <p><strong>Fallback hotel:</strong> WoodSpring Suites Willowbrook — <strong>$207 all-in</strong>, two full beds, kitchen, 8 miles out. Pay at property, free to cancel. Lower rated (6.0) and its own reviews mention hard mattresses, but it's open and it's cheap.</p>
+  <div class="note">
+    The cheap Kompose studio is <strong>non-refundable</strong> and there was <strong>one left</strong> when I checked. If it's gone, the next room up was $321 — at that point WoodSpring wins.
+  </div>
+</section>
+
+<footer>
+  Prices checked live 29 Dec 2026. The direct hotel rate is estimated — their<br>
+  booking engine wouldn't load, so the phone call is what confirms it.
+</footer>
+
+</div>
+</body>
+</html>
