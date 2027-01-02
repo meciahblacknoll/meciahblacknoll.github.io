@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can AI Transcribe Music</title>
+<style>
+:root{
+  --bg:#ffffff; --fg:#14161a; --muted:#5d6570; --line:#e3e6ea;
+  --card:#f7f8fa; --accent:#2f6df6; --good:#1d8a4e; --bad:#c23b2e; --warn:#b07500;
+  --chip:#eef1f6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1013; --fg:#e9ecf0; --muted:#9aa4b0; --line:#23272d;
+    --card:#161a1f; --accent:#6f9bff; --good:#49c07c; --bad:#ff7b6b; --warn:#e0a64a;
+    --chip:#1d222a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1013; --fg:#e9ecf0; --muted:#9aa4b0; --line:#23272d;
+  --card:#161a1f; --accent:#6f9bff; --good:#49c07c; --bad:#ff7b6b; --warn:#e0a64a;
+  --chip:#1d222a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:820px;margin:0 auto;padding:40px 16px 90px}
+header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:34px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px;letter-spacing:-0.02em}
+.sub{color:var(--muted);font-size:15px;margin:0}
+h2{font-size:21px;margin:42px 0 12px;letter-spacing:-0.01em}
+h3{font-size:16px;margin:26px 0 8px}
+p{margin:0 0 14px}
+a{color:var(--accent)}
+.lede{font-size:18px;line-height:1.6}
+.verdict{
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:10px;padding:18px 18px 6px;margin:0 0 10px;
+}
+.verdict p:last-child{margin-bottom:14px}
+.chip{
+  display:inline-block;background:var(--chip);border-radius:999px;
+  padding:3px 10px;font-size:12.5px;color:var(--muted);margin:0 6px 6px 0;
+  white-space:nowrap;
+}
+table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:14.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.good{color:var(--good);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+.warn{color:var(--warn);font-weight:600}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin-bottom:7px}
+.note{
+  font-size:14px;color:var(--muted);background:var(--card);
+  border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:14px 0;
+}
+.bar{height:7px;background:var(--chip);border-radius:4px;overflow:hidden;min-width:90px;margin-top:5px}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:4px}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+footer a{word-break:break-word}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Can frontier AI actually transcribe music?</h1>
+  <p class="sub">Research brief · 1 January 2027 · what the benchmarks say versus what the hype says</p>
+</header>
+
+<p class="lede">Short answer: <strong>yes, as of about three weeks ago — and that is genuinely new.</strong> The "ChatGPT is incredibly capable at breaking music down" thing you heard is real, but it dates from December 2026, not before, and it comes with one specific failure mode that will bite you.</p>
+
+<div class="verdict">
+  <p><strong>The one-line verdict.</strong> GPT-6.3 Astra gets the <em>notes</em> right at roughly professional-tool level (84% pitch+onset F1, best of 23 frontier models tested). It gets the <em>timing alignment</em> wrong often enough that you cannot trust an unchecked output. Dedicated transcription tools still win on reliability; Astra wins on musical interpretation and on anything involving singing.</p>
+</div>
+
+<h2>What changed in December 2026</h2>
+
+<p>Before <strong>GPT-6.3 Astra</strong> (released 11 Dec 2026), ChatGPT did not hear audio — it routed recordings through a speech transcriber. Ask it for chords from an MP3 and it produced fluent, confident, <em>invented</em> notation. That was the correct warning for about two years, and most advice online still reflects it.</p>
+
+<p>Astra's headline architectural change is <strong>native audio tokenization</strong>: sound is encoded as tokens the same way text and images are, not converted to text first. That is the mechanism behind the capability jump. Claude Opus 5.5 and Gemini 4 have comparable native audio input.</p>
+
+<h2>The independent numbers</h2>
+
+<p>From <strong>AudioGram</strong> (arXiv 2612.22854, Dec 2026) — 23 frontier LLMs, music transcription scored as pitch + onset F1:</p>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Model</th><th>Pitch + onset F1</th><th></th></tr></thead>
+<tbody>
+<tr><td>GPT-6.3 Astra</td><td class="num good">84.17%</td><td><div class="bar"><span style="width:84%"></span></div></td></tr>
+<tr><td>GPT-6.2 Astra</td><td class="num">82.03%</td><td><div class="bar"><span style="width:82%"></span></div></td></tr>
+<tr><td>Gemini 4 Argon</td><td class="num">68.76%</td><td><div class="bar"><span style="width:69%"></span></div></td></tr>
+<tr><td>Claude Opus 5.5</td><td class="num">67.41%</td><td><div class="bar"><span style="width:67%"></span></div></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The paper's own framing is the important part: these models show <em>"promising acoustic modeling capabilities but struggle with semantic recovery."</em> They reconstruct the acoustic surface better than they understand what it means. Note the inversion versus speech — for music, these models <strong>transcribe better than they generate</strong>; for speech it is the reverse.</p>
+
+<h2>Head to head against a dedicated tool</h2>
+
+<p>The most useful test is Klangio's — 140 one-minute recordings across 14 categories, identical audio to both, scored on pitch, rhythm, bar placement, time signature and key. <strong>Klangio is a competitor, so read this as adversarial-but-biased:</strong> the fact that GPT came this close in a test designed by its rival is the signal.</p>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Measure</th><th>Klangio</th><th>GPT-6.3 Astra</th></tr></thead>
+<tbody>
+<tr><td>Average F1</td><td class="num good">0.71</td><td class="num">0.67</td></tr>
+<tr><td>Category wins</td><td class="num good">11 / 14</td><td class="num">3 / 14</td></tr>
+<tr><td>Severe failures (&gt;0.4 gap)</td><td class="num good">2 clips</td><td class="num bad">15 clips</td></tr>
+<tr><td>Median processing time</td><td class="num good">7 sec</td><td class="num">3.3 min</td></tr>
+<tr><td>Guitar tabs produced</td><td class="num good">40 / 40</td><td class="num bad">0</td></tr>
+<tr><td>Singing transcription</td><td class="num">0.75</td><td class="num good">0.85</td></tr>
+<tr><td>Strummed guitar</td><td class="num good">0.93</td><td class="num bad">0.67</td></tr>
+<tr><td>Note F1, timing corrected</td><td class="num">0.82</td><td class="num good">0.87</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>The failure mode that matters</h3>
+<p><strong>77 of 140 MIDI files were misaligned by over one second — up to 9.3 seconds.</strong> That is the whole story in one number. Astra's note <em>identification</em> beats the dedicated tool (0.87 vs 0.82 once timing is fixed). Its note <em>placement in time</em> is what drags the score down. It hears the right notes and writes them in the wrong bar.</p>
+
+<p>The other real gap: <strong>strummed guitar and dense chamber textures.</strong> When many notes start simultaneously and blur, Astra degrades badly while a purpose-built model holds up.</p>
+
+<h2>Where AI is genuinely better than the tools</h2>
+<ul>
+  <li><strong>Singing.</strong> 0.85 vs 0.75. Monophonic voice over accompaniment is the thing classical AMT models are worst at, and the thing Astra is best at.</li>
+  <li><strong>Musical interpretation.</strong> It added staccato, slurs, dynamics and fermatas that Klangio simply omitted. It correctly identified keys through modulations.</li>
+  <li><strong>Harmonic analysis in prose.</strong> On explaining <em>why</em> a progression works — the thing you actually want for writing — Claude is reported clearly ahead of Astra and Gemini in depth, with Astra the most orderly and Gemini the most textbook-correct.</li>
+  <li><strong>Error detection in scores.</strong> Astra scored 100% on a music-theory error-detection test where GPT-5.6 and Gemini 3.1 Pro managed 65%.</li>
+</ul>
+
+<h2>Where it is still bad, on the record</h2>
+
+<p><strong>CMI-Bench v2</strong> (11 audio-LLMs, standard MIR metrics) is the sobering counterweight. Structured, time-stamped outputs are still near-catastrophic for general models:</p>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Task</th><th>Best audio-LLM</th><th>Supervised specialist</th></tr></thead>
+<tbody>
+<tr><td>Beat tracking</td><td class="num bad">23.69</td><td class="num good">88.3</td></tr>
+<tr><td>Melody extraction</td><td class="num bad">5.06</td><td class="num good">72.3</td></tr>
+<tr><td>Playing technique (guzheng)</td><td class="num bad">3.18</td><td class="num good">90.0</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>That 5.06 melody-extraction figure and the 84% above are not contradictory — they measure different things. CMI-Bench demands a dense, frame-by-frame, correctly-timestamped sequence. AudioGram scores whether the right notes were found. <strong>Finding the notes is solved. Placing them on a grid is not.</strong> Same conclusion as the Klangio timing result, arrived at independently.</p>
+
+<p>Also relevant: <strong>EARS-bench</strong> put Astra at 85.5% overall audio accuracy (4th place) but only <strong>61.8% on music-specific questions</strong> about chords and technique, and <strong>54%</strong> on music rendered from code where the exact notes were known. High-level musical questions are much weaker than raw note extraction.</p>
+
+<h2>Things to discount</h2>
+<ul>
+  <li><strong>Vendor accuracy tables.</strong> Songscription's blog reports itself first in an "October 2026 benchmark" at 59.4 vs Klangio's 48.3 — that is self-published by the winner and was not independently verified here. Treat it as marketing until someone else reproduces it.</li>
+  <li><strong>The viral musician test.</strong> A composer got "practically perfect" pitch and rhythm out of Astra on his own piano piece, including audio-only with no score. Real and encouraging — but it is one piece, solo piano, clean recording, by its own composer. Solo piano is the easiest case in all of automatic transcription; it is where a decade of research concentrated.</li>
+  <li><strong>Any pre-December-2026 advice.</strong> Most "ChatGPT cannot hear music, it will hallucinate your chords" articles are correct about the old architecture and obsolete about the new one.</li>
+  <li><strong>One unverified figure.</strong> An "83.8% note-level F1 on a Mendelssohn string quartet" number circulated in search results; the page it was attributed to publishes no F1 scores. Not carried forward here.</li>
+</ul>
+
+<h2>One more thing the research community knows</h2>
+<p>A systematic study of deep transcription models (Springer / JKU, Dec 2026) measured a <strong>20-point note-F1 drop from recording/sound differences and 14 points from genre change</strong>. Every AMT system is trained mostly on classical piano and quietly degrades outside it. So does Astra — which is exactly what the strummed-guitar and chamber-music gaps look like. Any accuracy number you see was measured on material the model was comfortable with.</p>
+
+<h2>What this means if you want to use it</h2>
+<ul>
+  <li><strong>Solo piano, solo voice, single-line instrument:</strong> Astra is now a real tool. Ask for MusicXML or LilyPond, not a text description.</li>
+  <li><strong>Always sanity-check bar placement and downbeats.</strong> This is the documented failure and it is invisible if you only read the notes. Open the output in notation software and play it against the recording.</li>
+  <li><strong>Strummed guitar, full band, dense polyphony:</strong> use a dedicated transcriber. Klangio produced guitar tabs on 40 of 40 clips; Astra produced zero.</li>
+  <li><strong>Best combined workflow:</strong> dedicated tool for the note grid and timing, then hand that output to an LLM for key, harmonic function, form and explanation. Play to each one's strength instead of asking either to do both.</li>
+  <li><strong>Give it a score image if you have one.</strong> Audio plus handwritten score beat audio alone in the composer's test — and with MIDI input instead of audio, chord-quality and transposition accuracy jumps to near-perfect. These models reason about symbols far better than they reason about waveforms.</li>
+</ul>
+
+<footer>
+  <p><strong>Sources</strong></p>
+  <p>
+    <a href="https://arxiv.org/html/2612.22854">AudioGram — Can Text-LLMs Directly Read and Write Audio? (arXiv 2612.22854)</a> ·
+    <a href="https://klang.io/blog/chatgpt-music-transcription-benchmark/">Klangio — Can ChatGPT Transcribe Music? GPT-6.3 vs Klangio</a> ·
+    <a href="https://arxiv.org/pdf/2506.12285">CMI-Bench (arXiv 2506.12285)</a> ·
+    <a href="https://www.lacuna.fm/blog/can-ai-understand-music">Lacuna — Can AI Understand Music</a> ·
+    <a href="https://sonicfield.org/gpt-6-3-astra-can-hear">Sonic Field — GPT-6.3 Astra Can Hear</a> ·
+    <a href="https://link.springer.com/article/10.1186/s13636-025-00428-z">Sound and Music Biases in Deep Music Transcription Models</a> ·
+    <a href="https://note.com/itaru_kitahara/n/nbde390bc9bf9?hl=en">Itaru Kitahara — transcription test, 15 Dec 2026</a> ·
+    <a href="https://venturebeat.com/technology/openai-launches-gpt-6-3-astra-with-native-audio-video-perception-and-24-hour-persistent-mode">VentureBeat — GPT-6.3 Astra launch</a> ·
+    <a href="https://arxiv.org/pdf/2610.05336">SheetSage2 (arXiv 2610.05336)</a> ·
+    <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/7f64034009f4a5fa417a57e1a987c5cd-Paper-Conference.pdf">Music Flamingo, ICLR 2026</a> ·
+    <a href="https://www.songscription.ai/blog/most-accurate-ai-music-transcription">Songscription (vendor self-report, discounted)</a>
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
