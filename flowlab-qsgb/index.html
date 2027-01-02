@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow Lab</title>
+<style>
+:root{
+  --bg:#0c0e11; --fg:#eceff3; --muted:#8b95a3; --line:#22272e;
+  --card:#14181d; --accent:#ffb340; --accent2:#6f9bff; --hot:#ff5f56;
+  --chip:#1b2027; --grid:#1a1f26; --onaccent:#120d02;
+}
+:root[data-theme="light"]{
+  --bg:#ffffff; --fg:#14161a; --muted:#5d6570; --line:#e3e6ea;
+  --card:#f7f8fa; --accent:#b06a00; --accent2:#2f6df6; --hot:#c23b2e;
+  --chip:#eef1f6; --grid:#f0f2f5; --onaccent:#ffffff;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#ffffff; --fg:#14161a; --muted:#5d6570; --line:#e3e6ea;
+    --card:#f7f8fa; --accent:#b06a00; --accent2:#2f6df6; --hot:#c23b2e;
+    --chip:#eef1f6; --grid:#f0f2f5; --onaccent:#ffffff;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:36px 16px 90px}
+header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+h1{font-size:29px;line-height:1.18;margin:0 0 8px;letter-spacing:-0.02em}
+.sub{color:var(--muted);font-size:15px;margin:0}
+h2{font-size:21px;margin:44px 0 12px;letter-spacing:-0.01em}
+h3{font-size:15.5px;margin:24px 0 7px}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px} li{margin-bottom:8px}
+.lede{font-size:18px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 17px;margin:16px 0}
+.card.accent{border-left:3px solid var(--accent)}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13.5px}
+
+/* transport */
+.transport{position:sticky;top:0;z-index:30;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:11px 0;margin-bottom:6px;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:8px;
+  border:1px solid var(--line);background:var(--chip);color:var(--fg);padding:8px 14px}
+button.primary{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:650}
+button:active{transform:translateY(1px)}
+button[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.tempo{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+input[type=range]{width:116px;accent-color:var(--accent)}
+#bpmv{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:600;min-width:2.6em}
+
+/* grid */
+.gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.sheet{min-width:660px}
+.barrow{display:flex;align-items:flex-start;gap:10px;margin:0 0 5px;padding:5px 0;border-radius:7px}
+.barrow.on{background:var(--grid)}
+.barno{width:24px;flex:none;text-align:right;color:var(--muted);
+  font:600 12px ui-monospace,Menlo,monospace;padding-top:11px;font-variant-numeric:tabular-nums}
+.slots{display:flex;gap:2px;flex:none}
+.sl{height:34px;border-radius:4px;background:var(--chip);
+  display:flex;align-items:center;justify-content:center;
+  font:600 10.5px/1 ui-monospace,Menlo,monospace;color:var(--fg);
+  overflow:hidden;opacity:.5;transition:background .06s,opacity .06s}
+.sl.has{opacity:1;background:var(--grid);border:1px solid var(--line)}
+.sl.beat{box-shadow:inset 0 2px 0 0 var(--accent2)}
+.sl.cur{background:var(--accent);color:var(--onaccent);opacity:1}
+.sl.empty{background:transparent;border:1px dashed var(--line);opacity:.35}
+.tag{flex:none;align-self:center;font-size:11.5px;color:var(--muted);
+  max-width:170px;line-height:1.35;padding-left:2px}
+.tag b{color:var(--accent);font-weight:650}
+.legend{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* lyric block */
+.lyr{background:var(--card);border:1px solid var(--line);border-radius:11px;
+  padding:16px 18px;margin:16px 0;font-size:15.5px;line-height:1.95}
+.lyr div{margin:0}
+.lyr .n{color:var(--muted);font:600 11px ui-monospace,Menlo,monospace;margin-right:9px}
+.r1{color:var(--accent);font-weight:650}
+.r2{color:var(--accent2);font-weight:650}
+.r3{color:#57c98a;font-weight:650}
+.r4{color:var(--hot);font-weight:650}
+
+table{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:14.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+footer{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+@media (max-width:420px){ h1{font-size:25px} .wrap{padding:26px 16px 80px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Flow Lab</h1>
+  <p class="sub">How elite rap flows are actually built — and a 16 written to demonstrate it. Press play, watch the grid.</p>
+</header>
+
+<p class="lede">The reason AI-written rap is corny is structural, not stylistic. A language model writes <em>sentences that happen to rhyme</em>. Rappers write <em>rhythms first</em>, then hunt words that fit the rhythm and carry a vowel. Get the order wrong and no amount of rewriting saves it.</p>
+
+<div class="card accent">
+  <p><strong>The method, in one line:</strong> scat the flow as nonsense syllables until it knocks, write it onto a 16-box grid, <em>then</em> find words. The grid is the composition. The words are casting.</p>
+</div>
+
+<h2>Why it comes out corny (the diagnostic)</h2>
+<p>Every one of these is a thing a model does by default and a thing good writers avoid:</p>
+<div class="scroll">
+<table>
+<thead><tr><th>The tell</th><th>What it sounds like</th><th>The fix</th></tr></thead>
+<tbody>
+<tr><td>End-stopping</td><td>Sentence ends exactly at the bar line, every bar. Nursery rhyme.</td><td>Enjambment — run the clause past the bar line and land the rhyme mid-phrase.</td></tr>
+<tr><td>Perfect rhyme on abstractions</td><td>pain/rain, grind/mind, fire/desire, game/fame</td><td>Assonance on concrete nouns. Match the <em>vowel</em>, let the consonants go free.</td></tr>
+<tr><td>Rhyming the last word only</td><td>One rhyme per bar, parked on beat 4.</td><td>Chains — 3 to 5 links per zone, displaced off the downbeat.</td></tr>
+<tr><td>Constant syllable count</td><td>Same density bar after bar. Flat.</td><td>Contrast: a 30-syllable bar next to a 2-syllable bar.</td></tr>
+<tr><td>Thesis statements</td><td>Telling you the theme. "I've been through so much pain."</td><td>One concrete object doing the work. A receipt. A dome light. Quarters.</td></tr>
+<tr><td>Metronomic placement</td><td>Everything dead on the grid.</td><td>Drag behind it, push ahead of it, leave holes.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>The techniques, named</h2>
+<ul>
+  <li><strong>The cadence cell.</strong> The single most underrated device. Establish a rhythmic figure, repeat it two or three times so the ear locks onto it, then <em>break it</em>. The break is the payoff; the repetition is what makes the break mean anything.</li>
+  <li><strong>Rhyme displacement.</strong> Amateurs land the rhyme on beat 4. Move it to the "&amp;" of 3 or the "a" of 4 and the bar stops sounding like a line of verse.</li>
+  <li><strong>Assonance chains.</strong> <code>idle → title → lied</code> is not a rhyme scheme in the school sense. It is one vowel (/aɪ/) held across three different consonant frames. This is the core anti-corny move.</li>
+  <li><strong>Caesura.</strong> Silence placed on purpose. Two syllables in a bar where the previous bar had thirteen.</li>
+  <li><strong>Enjambment.</strong> The clause does not respect the bar line. Chain the rhyme onto the <em>next</em> bar's downbeat.</li>
+  <li><strong>Triplets.</strong> Three notes per beat — a 12-box bar instead of 16. The skill isn't rapping in triplets; it's <em>switching</em>, so the grid itself seems to shift under you.</li>
+  <li><strong>Compression runs.</strong> 32nd notes. Thirty syllables in a bar, used once, as contrast. Never the whole verse.</li>
+  <li><strong>Pocket.</strong> Dragging behind the beat reads as weight and control; pushing ahead reads as urgency. Sitting dead-center reads as a drum machine.</li>
+  <li><strong>Stress conflict.</strong> Forcing a naturally unstressed syllable onto a strong beat. That friction is where bounce comes from.</li>
+</ul>
+
+<h2>The 16 — playable</h2>
+<p>Written to demonstrate all of the above. Hit <strong>Flow only</strong> to hear the rhythm with no words — that's the thing to learn first.</p>
+
+<div class="transport">
+  <button id="play" class="primary">▶ Play</button>
+  <button id="flowonly" aria-pressed="false">Flow only</button>
+  <button id="drums" aria-pressed="true">Drums</button>
+  <div class="tempo"><label for="bpm">BPM</label><input id="bpm" type="range" min="50" max="110" value="86"><span id="bpmv">86</span></div>
+  <button id="theme" title="Toggle theme">◐</button>
+</div>
+
+<div class="gridwrap"><div class="sheet" id="sheet"></div></div>
+<p class="legend">Blue top edge = a beat (1, 2, 3, 4). Dashed = rest. Bar 7 is a 12-box triplet bar; bar 11 is 32 boxes.</p>
+
+<h2>The words, with the chains marked</h2>
+<div class="lyr" id="lyr"></div>
+<p class="legend">
+  <span class="r1">/aɪ/</span> · <span class="r2">/iː/ and /ɪn/</span> · <span class="r3">/ɒ/ and /ɑr/</span> · <span class="r4">/oʊi/</span>
+</p>
+
+<h2>What each bar is doing</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Bar</th><th>Technique</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>1–2</td><td>Cadence cell established</td><td>Identical rhythm, 12 syllables each, content on beats 1–3, beat 4 empty. The ear locks.</td></tr>
+<tr><td>1–2</td><td>Rhyme displacement</td><td><em>idle / title</em> land on the "&amp;" of 3 — not on beat 4. Removes the sing-song.</td></tr>
+<tr><td>3</td><td>Cell varied</td><td>Pushes into beat 4 for the first time. Escalation before the break.</td></tr>
+<tr><td>4</td><td>Caesura</td><td>Two syllables. Fourteen boxes of silence. This is the loudest bar in the verse.</td></tr>
+<tr><td>5–6</td><td>Enjambment</td><td>Bar 6 ends on "that I" — no rhyme, no stop. The clause finishes in bar 7.</td></tr>
+<tr><td>6→7</td><td>Rhyme onto the downbeat</td><td><em>receipts</em> → <em>keep</em>, landing on the next bar's beat 1. Stitches the bars together.</td></tr>
+<tr><td>7</td><td>Triplet switch</td><td>12-box grid. <em>keep-in-the / DARK-in-the / CAR-with-the / DOME-light-OFF</em> — fills it exactly.</td></tr>
+<tr><td>8</td><td>Resolution</td><td>Back to 16. Rhyme parked hard on beat 4 for the first time — it lands because it's been withheld.</td></tr>
+<tr><td>9–10</td><td>Density swing</td><td>Bar 9 fills all 16 boxes; bar 10 uses 12 and leaves beat 4 open as a ramp.</td></tr>
+<tr><td>11</td><td>Compression run</td><td>30 syllables, 32nd notes, five-link chain: <em>finish / been in / minimum / dividend / kin again</em>.</td></tr>
+<tr><td>12</td><td>Caesura, reprise</td><td>One word. Answers bar 4 structurally.</td></tr>
+<tr><td>13–14</td><td>Cell returns</td><td>Same rhythm as each other — the cell device from bars 1–2, recalled to signal the ending.</td></tr>
+<tr><td>15</td><td>Drag</td><td>Starts on the "e" of 1, not beat 1. Behind the beat. Reads as weight.</td></tr>
+<tr><td>15→16</td><td>Enjambment, close</td><td>"rosary" spills into bar 16, then one word and out.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Now rework the wording — that's your half</h2>
+<div class="card">
+  <p>The content here is scaffolding. Night shift, a dead car, a light bill — it's concrete and image-led on purpose, but it isn't <em>yours</em>, and swapping it is the step that kills the last of the corniness.</p>
+  <p><strong>The constraint that makes it work:</strong> keep the grid, change the words. Each replacement has to (a) land the same number of syllables in the same boxes and (b) keep the vowel of the rhyme. So bar 2's "<span class="r1">title</span>" can become any /aɪ/ two-syllable word — <em>final, rival, Bible, idle, spiral</em> — but it cannot become "money." The rhythm is load-bearing.</p>
+  <p><strong>Where to hunt for words:</strong> objects you have actually touched this week. Not feelings. A receipt is a feeling with a serial number on it.</p>
+</div>
+
+<h2>Recording it</h2>
+<div class="card">
+  <p>Here is the reference beat — 86 BPM, two bars of count-in clicks, then 16 bars of kick/snare/hat. Record against this.</p>
+  <audio controls preload="none" src="beat86.mp3" style="width:100%;margin:4px 0 12px"></audio>
+  <p style="margin-bottom:14px"><a href="beat86.mp3" download>Download beat86.mp3</a> — load it in any recorder and do your takes against it. Practice order that actually works:</p>
+  <ul>
+    <li>Hit <strong>Flow only</strong> at 60 BPM and hum the rhythm with no words until you can do it without looking.</li>
+    <li>Come up to 72, then 86. Words last.</li>
+    <li>Record bars 1–8 and 9–16 as separate takes. Punch bar 4 and bar 12 in on their own — those two are the whole verse and they are unforgiving.</li>
+  </ul>
+</div>
+
+<footer>
+  <p>Built on a 16th-note grid at 86 BPM. Click, drums and highlighting are synthesized in the browser. The reference beat is a rendered mp3 on this page. Everything here is original writing.</p>
+</footer>
+
+</div>
+
+<script>
+const BARS = [
+ {sub:16, c:["SO","di","um","LIGHT","on","the","LOT","where","the","TRUCKS","i","dle","","","",""], t:"<b>cell A</b> · 12 syl, beat 4 empty"},
+ {sub:16, c:["COP","per","in","the","GUT","ter","worth","MORE","than","my","TI","tle","","","",""], t:"<b>cell A repeated</b> · rhyme on the &amp; of 3"},
+ {sub:16, c:["MA","ma","on","the","PHONE","wan","na","KNOW","if","I","ATE","","I","LIED","",""], t:"<b>cell varied</b> · pushes into 4"},
+ {sub:16, c:["said","","FULL","","","","","","","","","","","","",""], t:"<b>caesura</b> · 2 syllables"},
+ {sub:16, c:["POCK","et","full","of","PA","per","that","ain't","MON","ey","it's","re","CEIPTS","","",""], t:"<b>cell B</b> · lands on beat 4"},
+ {sub:16, c:["EV","","ry","","SIN","","gle","one","a","LIT","tle","SOR","ry","that","I",""], t:"<b>enjambment</b> · no rhyme, no stop"},
+ {sub:12, c:["keep","in","the","DARK","in","the","CAR","with","the","DOME","light","OFF"], t:"<b>triplets</b> · 12-box bar"},
+ {sub:16, c:["I","ain't","no","AU","thor","","I'm","a","MAN","who","KEPT","the","PLOT","","",""], t:"<b>resolution</b> · rhyme on 4"},
+ {sub:16, c:["TURN","the","KEY","","hear","the","MO","tor","say","a","PRAY","er","it","don't","FIN","ish"], t:"<b>full density</b> · all 16 boxes"},
+ {sub:16, c:["that's","the","CLO","sest","thing","to","CHURCH","","that","I","BEEN","in","","","",""], t:"<b>ramp</b> · beat 4 left open"},
+ {sub:32, c:["in","a","MIN","ute","I'm","a","me","CHAN","ic","of","the","MIN","i","mum","","","ad","MIN","is","ter","a","DIV","i","dend","of","NOTH","in'","to","my","KIN","a","GAIN"], t:"<b>32nd run</b> · 30 syllables"},
+ {sub:16, c:["A","","MEN","","","","","","","","","","","","",""], t:"<b>caesura</b> · answers bar 4"},
+ {sub:16, c:["PREACH","er","say","the","LORD","gon'","pro","VIDE","","","and","He","MIGHT","","",""], t:"<b>cell C</b>"},
+ {sub:16, c:["but","the","LIGHT","bill","came","CER","ti","fied","","","so","to","NIGHT","","",""], t:"<b>cell C repeated</b> · signals the end"},
+ {sub:16, c:["","I'm","a","GHOST","in","a","PARK","in'","lot","COUNT","in'","out","QUAR","ters","like","a"], t:"<b>drag</b> · starts on the e of 1"},
+ {sub:16, c:["RO","sa","ry","","","","","","SLOW","","ly","","","","",""], t:"<b>close</b> · enjambed in from 15"}
+];
+
+const LYRICS = [
+ ['Sodium light on the lot where the trucks ', ['idle','r1'], ','],
+ ['copper in the gutter worth more than my ', ['title','r1'], ','],
+ ['Mama on the phone wanna know if I ate — I ', ['lied','r1'], ','],
+ ['said ', ['full','r1'], '.'],
+ ["Pocket full of paper that ain't money, it's ", ['receipts','r2'], ','],
+ ['every single one a little sorry that I'],
+ [['keep','r2'], ' in the ', ['dark','r3'], ', in the ', ['car','r3'], ', with the dome light ', ['off','r3'], ','],
+ ["I ain't no author, I'm a man who kept the ", ['plot','r3'], '.'],
+ ["Turn the key, hear the motor say a prayer it don't ", ['finish','r2'], ','],
+ ['that\'s the closest thing to church that I ', ['been in','r2'], ','],
+ ['in a minute — I\'m a mechanic of the ', ['minimum','r2'], ', administer a ', ['dividend','r2'], ' of nothin\' to my ', ['kin again','r2'], ','],
+ ['A', ['men','r2'], '.'],
+ ["Preacher say the Lord gon' provide — and He ", ['might','r1'], ','],
+ ['but the light bill came certified, so to', ['night','r1'], ','],
+ ["I'm a ghost in a parkin' lot countin' out quarters like a"],
+ [['rosary','r4'], '. ', ['Slowly','r4'], '.']
+];
+
+/* ---------- render grid ---------- */
+const sheet = document.getElementById('sheet');
+const slotEls = [];
+BARS.forEach((b,bi)=>{
+  const row=document.createElement('div'); row.className='barrow'; row.dataset.bar=bi;
+  const no=document.createElement('div'); no.className='barno'; no.textContent=bi+1; row.appendChild(no);
+  const slots=document.createElement('div'); slots.className='slots';
+  const w = b.sub===32 ? 18 : (b.sub===12 ? 50 : 38);
+  const arr=[];
+  for(let i=0;i<b.sub;i++){
+    const s=document.createElement('div'); s.className='sl';
+    s.style.width=w+'px';
+    const txt=b.c[i]||'';
+    if(txt){ s.classList.add('has'); s.textContent=txt; } else { s.classList.add('empty'); }
+    const per = b.sub/4;
+    if(i % per === 0) s.classList.add('beat');
+    slots.appendChild(s); arr.push(s);
+  }
+  slotEls.push(arr);
+  row.appendChild(slots);
+  const tg=document.createElement('div'); tg.className='tag'; tg.innerHTML=b.t; row.appendChild(tg);
+  sheet.appendChild(row);
+});
+const rowEls=[...document.querySelectorAll('.barrow')];
+
+/* ---------- render lyrics ---------- */
+const lyr=document.getElementById('lyr');
+LYRICS.forEach((line,i)=>{
+  const d=document.createElement('div');
+  const n=document.createElement('span'); n.className='n';
+  n.textContent=String(i+1).padStart(2,'0'); d.appendChild(n);
+  line.forEach(p=>{
+    if(Array.isArray(p)){ const s=document.createElement('span'); s.className=p[1]; s.textContent=p[0]; d.appendChild(s); }
+    else d.appendChild(document.createTextNode(p));
+  });
+  lyr.appendChild(d);
+});
+
+/* ---------- audio ---------- */
+let ctx=null, playing=false, startAt=0, raf=null, schedTimer=null;
+let bpm=86, flowOnly=false, drumsOn=true;
+
+function thud(t,f,dur,gainv,type){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(f*0.25,30), t+dur);
+  g.gain.setValueAtTime(gainv,t);
+  g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noise(t,dur,gainv,hp){
+  const n=Math.floor(ctx.sampleRate*dur);
+  const buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=ctx.createBufferSource(); src.buffer=buf;
+  const f=ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp||1200;
+  const g=ctx.createGain(); g.gain.value=gainv;
+  src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+}
+function tick(t,hi){ thud(t, hi?1750:1150, 0.035, hi?0.22:0.13, 'square'); }
+
+function barSeconds(){ return 4*60/bpm; }
+
+function schedule(){
+  const bs=barSeconds();
+  // two-bar count-in
+  for(let i=0;i<8;i++) tick(startAt + i*(bs/4), i%4===0);
+  const t0 = startAt + 2*bs;
+  BARS.forEach((b,bi)=>{
+    const bt = t0 + bi*bs;
+    if(drumsOn){
+      thud(bt, 125, 0.34, 0.85);                 // kick 1
+      noise(bt + bs/2, 0.17, 0.45, 1500);        // snare 3
+      for(let e=0;e<8;e++) noise(bt + e*(bs/8), 0.03, 0.055, 6500); // hats
+    }
+    if(flowOnly){
+      const sd = bs/b.sub;
+      for(let i=0;i<b.sub;i++) if(b.c[i]) tick(bt + i*sd, i % (b.sub/4) === 0);
+    }
+  });
+  return t0 + BARS.length*bs;
+}
+
+function frame(){
+  if(!playing) return;
+  const bs=barSeconds(), t0=startAt+2*bs, now=ctx.currentTime;
+  slotEls.forEach(a=>a.forEach(s=>s.classList.remove('cur')));
+  rowEls.forEach(r=>r.classList.remove('on'));
+  if(now>=t0){
+    const pos=(now-t0)/bs, bi=Math.floor(pos);
+    if(bi>=0 && bi<BARS.length){
+      const b=BARS[bi], si=Math.floor((pos-bi)*b.sub);
+      rowEls[bi].classList.add('on');
+      if(slotEls[bi][si]) slotEls[bi][si].classList.add('cur');
+      if(bi!==frame.last){ rowEls[bi].scrollIntoView({block:'center',behavior:'smooth'}); frame.last=bi; }
+    }
+  }
+  raf=requestAnimationFrame(frame);
+}
+
+const playBtn=document.getElementById('play');
+function stop(){
+  playing=false; if(raf)cancelAnimationFrame(raf); if(schedTimer)clearTimeout(schedTimer);
+  if(ctx){ ctx.close(); ctx=null; }
+  slotEls.forEach(a=>a.forEach(s=>s.classList.remove('cur')));
+  rowEls.forEach(r=>r.classList.remove('on'));
+  playBtn.textContent='▶ Play'; frame.last=-1;
+}
+function start(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  startAt=ctx.currentTime+0.15;
+  const end=schedule();
+  playing=true; playBtn.textContent='■ Stop'; frame.last=-1; frame();
+  schedTimer=setTimeout(stop,(end-ctx.currentTime+0.4)*1000);
+}
+playBtn.onclick=()=> playing?stop():start();
+
+function toggle(id,set){
+  const el=document.getElementById(id);
+  el.onclick=()=>{
+    const v=el.getAttribute('aria-pressed')!=='true';
+    el.setAttribute('aria-pressed',v); set(v);
+    if(playing){ stop(); start(); }
+  };
+}
+toggle('flowonly',v=>flowOnly=v);
+toggle('drums',v=>drumsOn=v);
+
+const bpmEl=document.getElementById('bpm'), bpmv=document.getElementById('bpmv');
+bpmEl.oninput=()=>{ bpm=+bpmEl.value; bpmv.textContent=bpm; };
+bpmEl.onchange=()=>{ if(playing){ stop(); start(); } };
+
+document.getElementById('theme').onclick=()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  const dark=cur ? cur==='dark' : !window.matchMedia('(prefers-color-scheme: light)').matches;
+  document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+};
+</script>
+</body>
+</html>
